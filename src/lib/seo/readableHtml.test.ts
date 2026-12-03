@@ -55,6 +55,19 @@ describe("safeHref", () => {
 });
 
 describe("rowsToHtml", () => {
+  it("links a card heading when the whole card is the link", () => {
+    const html = rowsToHtml([
+      { type: "boxed", content: { title: "Services", cards: [
+        { title: "Pay Transparency", body: "<p>Bands.</p>", link_url: "/services/pay-transparency/" },
+        { title: "Labelled", link_url: "/x/", link_label: "Read more" },
+      ] } },
+    ]);
+    expect(html).toContain('<h3><a href="/services/pay-transparency/">Pay Transparency</a></h3>');
+    // A card with its own link label keeps the plain heading and the labelled link.
+    expect(html).toContain("<h3>Labelled</h3>");
+    expect(html).toContain('<a href="/x/">Read more</a>');
+  });
+
   it("prints every text block, card, price, Q&A and button of a page", () => {
     const rows = [
       { type: "hero", content: { eyebrow: "Services", title_lines: ["Internal", "<em>comms</em>"], subtitle: "For scale-ups.", answer: "A plain answer.", cta_label: "Book a call", cta_url: "/contact/" } },

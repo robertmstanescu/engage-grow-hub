@@ -259,7 +259,14 @@ function objectHtml(data, depth = 0) {
   const kicker = KICKER_KEYS.map((k) => plainText(data[k])).filter(Boolean);
   const head = headingOf(data);
   if (kicker.length) parts.push(`<p>${escapeHtml(kicker.join(" · "))}</p>`);
-  if (head) parts.push(`<${tag}>${escapeHtml(head.text)}</${tag}>`);
+  // A card whose whole box is the link (link_url with no label of its own,
+  // like the Services hub cards) links its heading, so a text reader and
+  // the prerender still see a real <a href>.
+  const boxHref = !plainText(data.link_label) && !plainText(data.link_text) ? safeHref(data.link_url) : "";
+  if (head) {
+    const text = escapeHtml(head.text);
+    parts.push(`<${tag}>${boxHref ? `<a href="${escapeHtml(boxHref)}">${text}</a>` : text}</${tag}>`);
+  }
   // A name that is not the heading (a quote's speaker) still prints.
   if (head && head.key !== "name" && plainText(data.name)) parts.push(`<p>${escapeHtml(plainText(data.name))}</p>`);
   for (const key of TEXT_KEYS) parts.push(textBlock(data[key]));
