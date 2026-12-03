@@ -37,6 +37,7 @@ import {
   workLlmsLines,
 } from "./lib/workSeo.mjs";
 import { htmlToBlocks, linkListHtml, readableMain, rowsHeading, rowsToHtml } from "./lib/readableHtml.mjs";
+import { relatedServiceFor } from "./lib/relatedService.mjs";
 import { buildPageTitle } from "./lib/seoTitle.mjs";
 import { buildLlmsTxt } from "./lib/llmsTxt.mjs";
 /** The public booking page (ContactRow DEFAULT_BOOKING_URL). */
@@ -264,7 +265,7 @@ async function main() {
       "cms_pages?status=eq.published&select=slug,title,meta_title,meta_description,og_image,page_rows,updated_at",
     ),
     rest(
-      "blog_posts?status=eq.published&select=slug,title,excerpt,content,meta_title,meta_description,og_image,cover_image,author_name,published_at,updated_at&order=published_at.desc",
+      "blog_posts?status=eq.published&select=slug,title,excerpt,content,meta_title,meta_description,og_image,cover_image,author_name,category,published_at,updated_at&order=published_at.desc",
     ),
     rest(
       `work_items?status=eq.published&select=${WORK_SELECT}&order=sort_order.asc`,
@@ -338,6 +339,12 @@ async function main() {
     name: founderName,
     url: aboutPage ? abs(cmsPagePath(aboutPage.slug)) : abs("/"),
   };
+  /** "Explore <service>" for a post in a service category; nothing for General. */
+  const relatedServiceLink = (category) => {
+    const service = relatedServiceFor(category);
+    return service ? `<p><a href="${service.path}">Explore ${service.name}</a></p>` : "";
+  };
+
   /** A post's author: the founder by @id, or a named person for older posts by someone else. */
   const authorFor = (post) => {
     const name = authorNameFor(post);
@@ -521,8 +528,13 @@ async function main() {
             [post.title, abs(path)],
           ]),
         ],
-        // The whole article, not a cut (US02).
-        readable: readableMain(post.title, [htmlToBlocks(post.excerpt), htmlToBlocks(post.content)]),
+        // The whole article, not a cut (US02), then the related service
+        // link the live page shows as its next step, so a crawler sees it too.
+        readable: readableMain(post.title, [
+          htmlToBlocks(post.excerpt),
+          htmlToBlocks(post.content),
+          relatedServiceLink(post.category),
+        ]),
       },
 
       sitemap: {
