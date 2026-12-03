@@ -265,7 +265,7 @@ async function main() {
       "cms_pages?status=eq.published&select=slug,title,meta_title,meta_description,og_image,page_rows,updated_at",
     ),
     rest(
-      "blog_posts?status=eq.published&select=slug,title,excerpt,content,meta_title,meta_description,og_image,cover_image,author_name,category,published_at,updated_at&order=published_at.desc",
+      "blog_posts?status=eq.published&select=slug,title,excerpt,content,page_rows,meta_title,meta_description,og_image,cover_image,author_name,category,published_at,updated_at&order=published_at.desc",
     ),
     rest(
       `work_items?status=eq.published&select=${WORK_SELECT}&order=sort_order.asc`,
@@ -344,6 +344,15 @@ async function main() {
     const service = relatedServiceFor(category);
     return service ? `<p><a href="${service.path}">Explore ${service.name}</a></p>` : "";
   };
+
+  /**
+   * Rows the owner saved around a post's article (a link line, a quote),
+   * without the article itself and the two shared default rows (the call
+   * to action and more posts), which say the same thing on every post.
+   */
+  const SHARED_POST_ROWS = new Set(["article", "cta_band", "from_the_blog"]);
+  const postOwnRows = (rows) =>
+    Array.isArray(rows) ? rowsToHtml(rows.filter((r) => r && !SHARED_POST_ROWS.has(r.type))) : "";
 
   /** A post's author: the founder by @id, or a named person for older posts by someone else. */
   const authorFor = (post) => {
@@ -528,11 +537,13 @@ async function main() {
             [post.title, abs(path)],
           ]),
         ],
-        // The whole article, not a cut (US02), then the related service
-        // link the live page shows as its next step, so a crawler sees it too.
+        // The whole article, not a cut (US02), the post's own saved rows,
+        // then the related service link the live page shows as its next
+        // step, so a crawler sees them too.
         readable: readableMain(post.title, [
           htmlToBlocks(post.excerpt),
           htmlToBlocks(post.content),
+          postOwnRows(post.page_rows),
           relatedServiceLink(post.category),
         ]),
       },
