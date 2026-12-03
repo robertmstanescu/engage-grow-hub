@@ -110,7 +110,10 @@ Rules that are easy to get wrong:
   `social_links` as the fallback for LinkedIn. The blog form does NOT
   ask for an author; never add those fields back to it.
   `scripts/prerender-seo.mjs` resolves the same way for the BlogPosting
-  schema. A post that was never arranged in the builder ends with two
+  schema, and prints the post's "Explore <service>" link after the
+  article (`scripts/lib/relatedService.mjs`, kept in step with
+  `serviceForCategory` by a test) so crawlers see the next step too; a
+  card whose whole box is its link gets a linked heading there. A post that was never arranged in the builder ends with two
   default rows (`article/postRows.ts`, `defaultPostExtras`): the dark
   call-to-action band (`cta_band` with `band_style: "room"`, its words
   read from the site's `contact` content) and three more posts
