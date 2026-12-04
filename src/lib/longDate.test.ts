@@ -25,3 +25,12 @@ describe("isBookingLabel", () => {
     expect(isBookingLabel(undefined)).toBe(false);
   });
 });
+
+describe("longDate in the prerender", () => {
+  it("words a date the same way as the live page", async () => {
+    const { longDate: prerenderLongDate } = await import("../../scripts/lib/readableHtml.mjs");
+    for (const v of ["2026-12-04", "2027-01-01", "2026-02-28", "", "2026-13-01", "soon"]) {
+      expect(prerenderLongDate(v)).toBe(longDate(v));
+    }
+  });
+});
