@@ -286,7 +286,9 @@ Rules that are easy to get wrong:
   round) but stay in the HTML (`forceMount`). The booking calendar sits
   beside the copy (the block can say "Under the text"); on a phone the
   copy is centred. Headings are Funnel Display and the
-  handwritten face is Playwrite Cuba (`'Playwrite CU'`); every quote
+  handwritten face is Playwrite Cuba (`'Playwrite CU'`), always at
+  `--fs-hand` (the hero's note under the buttons too: owner, 4 Dec 2026,
+  one line on a laptop); every quote
   (quote bands, testimonials, Work pull lines, any `blockquote`) is
   Literata (`--font-quote`, `.font-quote`, `QUOTE_FACE`, roman 400 to
   600 only) and handwritten notes keep Playwrite; saved text and

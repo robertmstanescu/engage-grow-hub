@@ -735,8 +735,12 @@ export const HeroView = ({
                 "--rise-dur": "1s", "--rise-delay": "1.3s",
                 fontFamily: "'Playwrite CU', cursive",
                 color: c.tagline_color || c.color_tagline || "hsl(var(--link))",
-                fontSize: 20,
+                // Owner, 4 Dec 2026: the note was too big and wrapped to two
+                // lines on a laptop. The shared handwritten token keeps it on
+                // one line on a laptop (1440px and up); narrower screens wrap evenly.
+                fontSize: "var(--fs-hand)",
                 lineHeight: 1.4,
+                textWrap: "balance",
                 transform: "rotate(-2deg)",
                 transformOrigin: "left center",
               } as React.CSSProperties}>
