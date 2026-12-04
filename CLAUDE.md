@@ -242,6 +242,10 @@ Rules that are easy to get wrong:
   `coverSize="large"` asks for 1200px at 4:5 so it is never an upscaled
   640px file), stacked below 1024px. The prerender prints all five
   (`workShowcaseCards`). Service pages keep `work_teaser`.
+  Home keeps one rhythm (owner, 4 Dec 2026): every row after the hero
+  has `spaceTop` and `spaceBottom` "tight", so section gaps match; the
+  hero's "In short" strip has the same fluid room above as below
+  (`.answer-strip-wrap`).
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no
