@@ -27,7 +27,7 @@ type CmsPageUpdate = Database["public"]["Tables"]["cms_pages"]["Update"];
  * columns, so this single helper performs the one unavoidable widening
  * (via `unknown`) at the boundary — every call site stays strict.
  */
-const rowsToJson = (rows: PageRow[]): Json => rows as unknown as Json;
+const rowsToJson = (rows: PageRow[]): NonNullable<Json> => rows as unknown as NonNullable<Json>;
 
 /**
  * Public-facing CMS page record. Mirrors the generated DB row but
