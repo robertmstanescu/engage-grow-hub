@@ -230,7 +230,10 @@ Rules that are easy to get wrong:
   page's FAQ block carries `last_checked` (YYYY-MM-DD, under "Last
   checked" in its editor); `FaqRow` prints "Last checked by <author
   profile name>, 4 December 2026." under the questions (`longDate` in
-  `lib/shortDate.ts`), and the prerender prints the same line.
+  `lib/shortDate.ts`), and the prerender prints the same line. The
+  prerender also prints the booking note and each work teaser's cards
+  (`workTeaserCards`, chosen as `WorkTeaserRow` chooses them, each
+  linking to its case study), so no section reaches a crawler empty.
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no

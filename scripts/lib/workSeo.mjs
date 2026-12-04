@@ -33,7 +33,7 @@ export const WORK_TYPES = { case: "Case study", artefact: "Artefact", playbook: 
 
 /** Columns the prerender needs from work_items. */
 export const WORK_SELECT =
-  "slug,title,summary,type,pillar,honesty_label,role_title,year,tags,cover_image,cover_image_alt,og_image,meta_title,meta_description,ai_summary,case_rows,published_at,updated_at";
+  "id,slug,title,summary,type,pillar,featured_home,honesty_label,role_title,year,tags,cover_image,cover_image_alt,og_image,meta_title,meta_description,ai_summary,case_rows,published_at,updated_at";
 
 const clean = (v, max = 400) => {
   const s = String(v ?? "")
