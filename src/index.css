@@ -2537,6 +2537,11 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
   /* The foot line rides the bottom of its row. */
   .align-cards .work-card-foot { align-self: end; }
 }
+/* "In short" strip under a hero: the same fluid room above as below, so
+   it never sits on the hero picture (owner, 4 Dec 2026: 6px was "very
+   close and I don't like it"). */
+.answer-strip-wrap { margin-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
+
 /* Work showcase (owner, 4 Dec 2026): one large card on the left, four
    small ones in a 2x2 grid on the right, the same height. The large
    card's picture grows to fill its card, so neither side ends in an
