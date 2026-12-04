@@ -51,6 +51,7 @@ const PAIRS: Record<string, { editor: string; renderer: string[] }> = {
   contact: { editor: read("widgets/contact/ContactAdmin.tsx"), renderer: ["site/rows/ContactRow.tsx", "widgets/contact/ContactFrontend.tsx"] },
   from_the_blog: { editor: read("widgets/from_the_blog/FromTheBlogAdmin.tsx"), renderer: ["widgets/from_the_blog/FromTheBlogRow.tsx"] },
   work_teaser: { editor: read("widgets/work_teaser/WorkTeaserAdmin.tsx"), renderer: ["widgets/work_teaser/WorkTeaserRow.tsx", "site/WorkCard.tsx"] },
+  work_showcase: { editor: read("widgets/work_showcase/WorkShowcaseAdmin.tsx"), renderer: ["widgets/work_showcase/WorkShowcaseRow.tsx", "widgets/work_showcase/schema.ts"] },
   world_map: { editor: read("widgets/world_map/WorldMapEditor.tsx"), renderer: ["widgets/world_map/WorldMapRow.tsx", "widgets/world_map/WorldMapArt.tsx", "widgets/world_map/resolve.ts"] },
   logo_cloud: { editor: component(NEW, "LogoCloudEditor"), renderer: ["site/rows/LogoCloudRow.tsx"] },
   testimonial: { editor: component(NEW, "TestimonialEditor"), renderer: ["site/rows/TestimonialRow.tsx"] },

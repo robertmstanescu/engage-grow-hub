@@ -339,6 +339,22 @@ export function workTeaserCards(data, workItems) {
   return pool.slice(0, limit);
 }
 
+/**
+ * The work items a work_showcase shows, as WorkShowcaseRow shows them:
+ * its ids in order (first = the large card), unique, at most five, only
+ * items the prerender knows (published).
+ */
+export function workShowcaseCards(data, workItems) {
+  const items = Array.isArray(workItems) ? workItems : [];
+  const ids = Array.isArray(data?.item_ids) ? data.item_ids : [];
+  const seen = new Set();
+  for (const id of ids) {
+    if (typeof id === "string" && id && !seen.has(id)) seen.add(id);
+    if (seen.size >= 5) break;
+  }
+  return [...seen].map((id) => items.find((i) => i && i.id === id)).filter(Boolean);
+}
+
 /** True for a button that books the free call (mirrors isBookingLabel). */
 const isBookingLabel = (label) => /\bbook a (free )?call\b/i.test(typeof label === "string" ? label : "");
 
@@ -353,6 +369,14 @@ function shownData(w, opts) {
   if (w.type === "from_the_blog" && !data.link_url) return { ...data, link_url: "/blog/" };
   if (w.type === "work_teaser") {
     const cards = workTeaserCards(data, opts.workItems).map((i) => ({
+      title: i.title,
+      description: i.summary,
+      link_url: `/work/${String(i.slug || "").replace(/^\/+|\/+$/g, "")}/`,
+    }));
+    return { ...data, items: cards };
+  }
+  if (w.type === "work_showcase") {
+    const cards = workShowcaseCards(data, opts.workItems).map((i) => ({
       title: i.title,
       description: i.summary,
       link_url: `/work/${String(i.slug || "").replace(/^\/+|\/+$/g, "")}/`,

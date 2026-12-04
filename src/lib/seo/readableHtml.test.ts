@@ -167,6 +167,18 @@ describe("rows as the live page shows them", () => {
   it("prints an automatic work teaser by pillar", () => {
     expect(rowsToHtml(v3("work_teaser", { mode: "auto", pillar: "mgr", limit: 3, title: "Work" }) as never, { workItems: work })).toContain("/work/first-90-days/");
   });
+  it("prints a work showcase's cards in its own order, large first", () => {
+    const html = rowsToHtml(v3("work_showcase", { title: "Selected work", item_ids: ["b", "missing", "a", "b"] }) as never, { workItems: work });
+    expect(html).toContain("<h2>Selected work</h2>");
+    expect(html.indexOf("/work/first-90-days/")).toBeLessThan(html.indexOf("/work/town-halls/"));
+    expect(html.match(/first-90-days/g)).toHaveLength(1);
+    expect(html).not.toContain("missing");
+  });
+  it("prints no booking note when the note is empty", () => {
+    const hero = v3("hero", { title_lines: ["Hi"], cta_label: "Book a free call", cta_url: "/#contact" });
+    expect(rowsToHtml(hero as never, { bookingNote: "" })).not.toContain("booking");
+    expect(rowsToHtml(v3("contact", { title_lines: ["Book"] }) as never, { bookingNote: "  " })).toBe(rowsToHtml(v3("contact", { title_lines: ["Book"] }) as never, {}));
+  });
   it("prints the booking note under the booking block and a booking hero only", () => {
     const opts = { bookingNote: "30 minutes on video." };
     expect(rowsToHtml(v3("contact", { title_lines: ["Book"] }) as never, opts)).toContain("<p>30 minutes on video.</p>");

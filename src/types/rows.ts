@@ -243,6 +243,7 @@ export const ROW_TYPES = [
   "cta_band",
   "from_the_blog",
   "work_teaser",
+  "work_showcase",
   "world_map",
 ] as const;
 

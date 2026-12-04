@@ -6,6 +6,7 @@ export declare function plainText(v: unknown): string;
 export declare function flattenWidgets(rows: unknown): { type: string; data: Record<string, unknown> }[];
 export declare function rowsToHtml(rows: unknown, opts?: { checker?: string; workItems?: unknown[]; bookingNote?: string }): string;
 export declare function workTeaserCards(data: unknown, workItems: unknown[]): Array<Record<string, unknown>>;
+export declare function workShowcaseCards(data: unknown, workItems: unknown[]): Array<Record<string, unknown>>;
 export declare function longDate(value: unknown): string;
 export declare function rowsHeading(rows: unknown): string;
 export declare function linkListHtml(entries: { href?: string; title?: string; summary?: string }[] | null | undefined): string;
