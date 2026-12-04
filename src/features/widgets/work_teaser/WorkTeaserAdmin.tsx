@@ -113,22 +113,10 @@ const WorkTeaserAdmin = ({ content, onChange }: Props) => {
         onChange={(v) => onChange("limit", Number(v) || 3)}
         options={[
           { label: "3", value: "3" },
-          { label: "5", value: "5" },
           { label: "6", value: "6" },
         ]}
       />
       <SelectField label="Card style" value={typeof c.default_style === "string" ? c.default_style : ""} onChange={(v) => onChange("default_style", v)} options={STYLE_OPTIONS} />
-      <MoreFields label="Layout">
-        <SelectField
-          label="Layout"
-          value={c.layout === "feature" ? "feature" : "grid"}
-          onChange={(v) => onChange("layout", v)}
-          options={[
-            { label: "Equal cards in rows of three", value: "grid" },
-            { label: "First card large, four small beside it", value: "feature" },
-          ]}
-        />
-      </MoreFields>
       {mode === "picked" && (
         <SectionBox group label="Cards, in order">
           {options.length === 0 && <p className="text-xs opacity-70">No work items yet — add them under Work in the admin.</p>}

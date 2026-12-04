@@ -49,12 +49,6 @@ export const workTeaserSchema = z.looseObject({
   types: z._default(z.array(z.string()), [] as string[]),
   /** How many cards. */
   limit: z._default(z.number(), 3),
-  /**
-   * grid = equal cards in rows of three; feature = the first card large
-   * on the left and the next four in a 2x2 grid beside it (Home, owner
-   * 4 Dec 2026). Stacked on phones either way.
-   */
-  layout: z._default(z.enum(["grid", "feature"]), "grid"),
   /** Row-level card style; empty = each item's own style. */
   default_style: str(),
   /** Picked cards, in order. */

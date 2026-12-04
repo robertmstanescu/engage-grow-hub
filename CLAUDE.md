@@ -222,8 +222,9 @@ Rules that are easy to get wrong:
 - `npm run build` rewrites `public/sitemap.xml`, `public/llms.txt` and
   `supabase/functions/mcp/index.ts`; do not commit those side effects
   unless the change is intentional.
-- One shared line sits under every "Book a free call" (owner, 4 Dec
-  2026): `site/BookingNote.tsx` (data in `site/bookingNoteText.ts`) reads `button_note` from the site's
+- One shared line can sit under every "Book a free call" (built 4 Dec
+  2026; the owner cleared the words the same day as fluff, so it prints
+  nothing, live or prerendered, while `button_note` is empty): `site/BookingNote.tsx` (data in `site/bookingNoteText.ts`) reads `button_note` from the site's
   `contact` content and prints it under a hero button whose label books
   the call (`isBookingLabel`) and under the booking block's button, at
   `--fs-small`, black on light. Change the words there, once. A service
@@ -234,12 +235,13 @@ Rules that are easy to get wrong:
   prerender also prints the booking note and each work teaser's cards
   (`workTeaserCards`, chosen as `WorkTeaserRow` chooses them, each
   linking to its case study), so no section reaches a crawler empty.
-  A work teaser's `layout: "feature"` (Home, owner 4 Dec 2026) puts the
-  first card large on the left and the next four in a 2x2 grid beside
-  it, the same height (the large card's picture grows; `.work-feature`
-  in `src/index.css`), stacked below 1024px; service pages keep `grid`.
-  The large card passes `coverSize="large"` to `WorkCard` (1200px at
-  4:5), so its stretched picture is never an upscaled 640px file.
+  Home's Selected work is a `work_showcase` row (owner, 4 Dec 2026):
+  `item_ids` in order, the first drawn large on the left and the next
+  four in a 2x2 grid beside it at the same height (`.work-showcase` in
+  `src/index.css`; the large card's picture grows, and `WorkCard`'s
+  `coverSize="large"` asks for 1200px at 4:5 so it is never an upscaled
+  640px file), stacked below 1024px. The prerender prints all five
+  (`workShowcaseCards`). Service pages keep `work_teaser`.
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no

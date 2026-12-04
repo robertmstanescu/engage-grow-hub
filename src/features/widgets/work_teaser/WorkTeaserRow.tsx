@@ -143,38 +143,18 @@ const WorkTeaserRow = ({ row }: { row: PageRow }) => {
             </span>
           )}
         </div>
-        {c.layout === "feature" && cards.length > 1 ? (
-          /* Feature layout (owner, 4 Dec 2026): the first card large on
-             the left, the next four in a 2x2 grid on the right, both
-             sides the same height (the large card's picture grows to
-             fill, so there is no empty band). Stacked on phones, large
-             card first. */
-          <div className="work-feature" style={revealStyle(isVisible, 0.3)}>
-            <div className="work-feature-main">
-              <WorkCard item={cards[0].item} style={cards[0].style} proofApproved={cards[0].proofApproved} coverSize="large" />
-            </div>
-            <ul className="work-feature-side grid grid-cols-1 sm:grid-cols-2 gap-5 align-cards">
-              {cards.slice(1, 5).map((card) => (
-                <li key={card.item.slug} className="align-card" style={WORK_CARD_SLOTS}>
-                  <WorkCard item={card.item} style={card.style} proofApproved={card.proofApproved} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          /* One or two cards keep the three-column card width and sit
-             centred (owner, 25 Nov 2026), instead of hugging the left. */
-          <ul
-            className={`grid grid-cols-1 md:grid-cols-3 gap-5 align-cards${cards.length < 3 ? " work-teaser-few" : ""}`}
-            style={{ ...revealStyle(isVisible, 0.3), ["--cards" as string]: String(cards.length) } as React.CSSProperties}
-          >
-            {cards.map((card) => (
-              <li key={card.item.slug} className="align-card" style={WORK_CARD_SLOTS}>
-                <WorkCard item={card.item} style={card.style} proofApproved={card.proofApproved} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* One or two cards keep the three-column card width and sit
+            centred (owner, 25 Nov 2026), instead of hugging the left. */}
+        <ul
+          className={`grid grid-cols-1 md:grid-cols-3 gap-5 align-cards${cards.length < 3 ? " work-teaser-few" : ""}`}
+          style={{ ...revealStyle(isVisible, 0.3), ["--cards" as string]: String(cards.length) } as React.CSSProperties}
+        >
+          {cards.map((card) => (
+            <li key={card.item.slug} className="align-card" style={WORK_CARD_SLOTS}>
+              <WorkCard item={card.item} style={card.style} proofApproved={card.proofApproved} />
+            </li>
+          ))}
+        </ul>
       </div>
     </RowSection>
   );
