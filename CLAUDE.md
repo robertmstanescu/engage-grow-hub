@@ -238,6 +238,8 @@ Rules that are easy to get wrong:
   first card large on the left and the next four in a 2x2 grid beside
   it, the same height (the large card's picture grows; `.work-feature`
   in `src/index.css`), stacked below 1024px; service pages keep `grid`.
+  The large card passes `coverSize="large"` to `WorkCard` (1200px at
+  4:5), so its stretched picture is never an upscaled 640px file.
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no
