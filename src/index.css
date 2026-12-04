@@ -2537,6 +2537,19 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
   /* The foot line rides the bottom of its row. */
   .align-cards .work-card-foot { align-self: end; }
 }
+/* Work teaser feature layout (owner, 4 Dec 2026): one large card on the
+   left, four small ones in a 2x2 grid on the right, the same height.
+   The large card's picture grows to fill its card, so neither side ends
+   in an empty band. Phones stack, large card first. */
+.work-feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.work-feature-main .work-card-title { font-size: var(--fs-lead-card-title); }
+@media (min-width: 1024px) {
+  .work-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .work-feature-main { display: flex; min-width: 0; }
+  .work-feature-main > .work-card { flex: 1 1 auto; }
+  .work-feature-main .work-card-cover { flex: 1 1 0; min-height: 16rem; aspect-ratio: auto; }
+  .work-feature-main .work-card-summary { flex-grow: 0; }
+}
 /* Dark style: light text on the deep plum card. */
 .work-card.mc-card-dark :is(.work-card-title, .work-card-quote, .work-card-number, .work-card-metric) { color: hsl(var(--deep-fg)); }
 .work-card.mc-card-dark :is(.work-card-summary, .work-card-note, .work-card-pillar) { color: hsl(var(--deep-fg) / 0.8); }

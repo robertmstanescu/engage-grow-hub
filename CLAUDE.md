@@ -234,6 +234,10 @@ Rules that are easy to get wrong:
   prerender also prints the booking note and each work teaser's cards
   (`workTeaserCards`, chosen as `WorkTeaserRow` chooses them, each
   linking to its case study), so no section reaches a crawler empty.
+  A work teaser's `layout: "feature"` (Home, owner 4 Dec 2026) puts the
+  first card large on the left and the next four in a 2x2 grid beside
+  it, the same height (the large card's picture grows; `.work-feature`
+  in `src/index.css`), stacked below 1024px; service pages keep `grid`.
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no
