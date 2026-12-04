@@ -240,7 +240,8 @@ Rules that are easy to get wrong:
   four in a 2x2 grid beside it at the same height (`.work-showcase` in
   `src/index.css`), stacked below 1024px. Its cards are `ShowcaseCard`:
   the picture is the card, with only the honesty chip and the title over
-  a dark fade (no summary, no number; his choice). The prerender prints
+  a dark fade (no summary, no number; his choice; the small cards' fade
+  covers the whole card so white text stays AA). The prerender prints
   all five with title, summary and link
   (`workShowcaseCards`). Service pages keep `work_teaser`.
   Home keeps one rhythm (owner, 4 Dec 2026): every row after the hero
