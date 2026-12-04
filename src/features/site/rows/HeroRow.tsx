@@ -31,7 +31,7 @@ const HeroRow = ({ row }: Props) => {
      (`answer_strip`); the footer keeps showing the same answer. */
   const answer = typeof c.answer === "string" ? c.answer.trim() : "";
   const strip = c.answer_strip && answer ? (
-    <div className="relative z-10 w-full max-w-[1280px] mx-auto row-container" style={{ marginTop: 6, paddingBottom: "clamp(24px, 3vw, 40px)" }}>
+    <div className="answer-strip-wrap relative z-10 w-full max-w-[1280px] mx-auto row-container">
       {/* Artboard ServiceIC, "In short": a 12-column glass strip, the
           label on two columns, the answer on ten, the pillar colour down
           the left edge. Stacks on a phone. */}
