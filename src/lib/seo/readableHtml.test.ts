@@ -150,3 +150,27 @@ describe("FAQ last checked", () => {
     expect(rowsToHtml(faq() as never, { checker: "Robert Stănescu" })).not.toContain("Last checked");
   });
 });
+
+describe("rows as the live page shows them", () => {
+  const v3 = (type: string, data: Record<string, unknown>) => [{ id: "r", columns: [{ cells: [{ widgets: [{ type, data }] }] }] }];
+  const work = [
+    { id: "a", slug: "town-halls", title: "Town Halls", summary: "Monthly sessions.", pillar: "ic", type: "case", featured_home: true },
+    { id: "b", slug: "first-90-days", title: "First 90 days", summary: "A playbook.", pillar: "mgr", type: "playbook", featured_home: false },
+  ];
+  it("prints a picked work teaser's cards with links", () => {
+    const html = rowsToHtml(v3("work_teaser", { mode: "picked", limit: 2, title: "Selected work", items: [{ work_item_id: "a" }, { work_item_id: "missing" }] }) as never, { workItems: work });
+    expect(html).toContain("<h2>Selected work</h2>");
+    expect(html).toContain('<h3><a href="/work/town-halls/">Town Halls</a></h3>');
+    expect(html).toContain("<p>Monthly sessions.</p>");
+    expect(html).not.toContain("First 90 days");
+  });
+  it("prints an automatic work teaser by pillar", () => {
+    expect(rowsToHtml(v3("work_teaser", { mode: "auto", pillar: "mgr", limit: 3, title: "Work" }) as never, { workItems: work })).toContain("/work/first-90-days/");
+  });
+  it("prints the booking note under the booking block and a booking hero only", () => {
+    const opts = { bookingNote: "30 minutes on video." };
+    expect(rowsToHtml(v3("contact", { title_lines: ["Book"] }) as never, opts)).toContain("<p>30 minutes on video.</p>");
+    expect(rowsToHtml(v3("hero", { title_lines: ["Hi"], cta_label: "Book a free call", cta_url: "/#contact" }) as never, opts)).toContain("30 minutes on video.");
+    expect(rowsToHtml(v3("hero", { title_lines: ["Hi"], cta_label: "See prices", cta_url: "/p/prices/" }) as never, opts)).not.toContain("30 minutes");
+  });
+});

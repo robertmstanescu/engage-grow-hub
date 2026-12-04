@@ -333,6 +333,10 @@ async function main() {
     founder: { name: authorProfile.name, photo: authorProfile.photo, linkedin: authorProfile.linkedin },
   });
   const founderName = (authorProfile.name || "").trim() || FOUNDER_NAME;
+  /* What rows need to print as the live page shows them: who a FAQ's
+     "Last checked" line credits, the work items a work teaser resolves
+     to, and the shared line under "Book a free call". */
+  const rowsOpts = { checker: founderName, workItems, bookingNote: section("contact").button_note || "" };
   /** The founder as Work items reference him (by @id). */
   const personLd = {
     "@id": founderId(origin),
@@ -352,7 +356,7 @@ async function main() {
    */
   const SHARED_POST_ROWS = new Set(["article", "cta_band", "from_the_blog"]);
   const postOwnRows = (rows) =>
-    Array.isArray(rows) ? rowsToHtml(rows.filter((r) => r && !SHARED_POST_ROWS.has(r.type))) : "";
+    Array.isArray(rows) ? rowsToHtml(rows.filter((r) => r && !SHARED_POST_ROWS.has(r.type)), rowsOpts) : "";
 
   /** A post's author: the founder by @id, or a named person for older posts by someone else. */
   const authorFor = (post) => {
@@ -401,7 +405,7 @@ async function main() {
       url: abs("/"),
       image: defaultImage,
       jsonLd: [faqLd(homeRows)].filter(Boolean),
-      readable: readableMain(rowsHeading(homeRows) || brandName, [rowsToHtml(homeRows)]),
+      readable: readableMain(rowsHeading(homeRows) || brandName, [rowsToHtml(homeRows, rowsOpts)]),
     },
     sitemap: { lastmod: sectionUpdatedAt("main_page_seo"), changefreq: "weekly", priority: "1.0" },
   });
@@ -472,7 +476,7 @@ async function main() {
       description,
       url: abs(path),
       image: absImage(page.og_image),
-      readable: readableMain(rowsHeading(rows) || page.title, [rowsToHtml(rows, { checker: founderName })]),
+      readable: readableMain(rowsHeading(rows) || page.title, [rowsToHtml(rows, rowsOpts)]),
       jsonLd: [
         isServicePage
           ? {
@@ -595,7 +599,7 @@ async function main() {
         readable: readableMain(workPage.header_title || "Work", [
           htmlToBlocks(workPage.header_subtitle),
           htmlToBlocks(workPage.answer),
-          rowsToHtml(workPage.rows_above),
+          rowsToHtml(workPage.rows_above, rowsOpts),
           linkListHtml(
             workItems.map((item) => ({
               href: `/work/${trailing(item.slug || "")}`,
@@ -603,7 +607,7 @@ async function main() {
               summary: plain(item.summary, 240),
             })),
           ),
-          rowsToHtml(workPage.rows_below),
+          rowsToHtml(workPage.rows_below, rowsOpts),
         ]),
       },
       sitemap: { lastmod: latestWorkTimestamp, changefreq: "weekly", priority: "0.8" },
@@ -633,7 +637,7 @@ async function main() {
               [item.title, abs(path)],
             ]),
           ].filter(Boolean),
-          readable: readableMain(item.title, [htmlToBlocks(item.summary), rowsToHtml(rows)]),
+          readable: readableMain(item.title, [htmlToBlocks(item.summary), rowsToHtml(rows, rowsOpts)]),
         },
         sitemap: { lastmod: item.updated_at, changefreq: "monthly", priority: "0.6" },
       });

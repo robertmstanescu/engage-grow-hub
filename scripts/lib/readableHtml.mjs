@@ -197,6 +197,7 @@ const TEXT_KEYS = [
   "visual_badge_label",
   "visual_badge_text",
   "note",
+  "booking_note",
   "legend_note",
   "startHere",
 ];
@@ -311,12 +312,65 @@ function objectHtml(data, depth = 0, opts = {}) {
 /** Row types that carry no copy of their own. */
 const SKIP_TYPES = new Set(["spacer", "divider", "embed", "video", "article"]);
 
+/** The work items a work_teaser shows, chosen as WorkTeaserRow chooses them. */
+export function workTeaserCards(data, workItems) {
+  const items = Array.isArray(workItems) ? workItems : [];
+  const limit = Number(data?.limit) > 0 ? Number(data.limit) : 3;
+  if (data?.mode === "picked") {
+    const picked = Array.isArray(data.items) ? data.items : [];
+    return picked
+      .map((entry) => {
+        const found = items.find((i) => i && i.id === entry?.work_item_id);
+        if (!found) return null;
+        const o = entry.overrides || {};
+        return { ...found, title: o.title || found.title, summary: o.summary || found.summary };
+      })
+      .filter(Boolean)
+      .slice(0, limit);
+  }
+  let pool = items;
+  if (data?.pillar) pool = pool.filter((i) => i.pillar === data.pillar);
+  const types = Array.isArray(data?.types) ? data.types : [];
+  if (types.length) pool = pool.filter((i) => types.includes(i.type));
+  if (!data?.pillar) {
+    const featured = pool.filter((i) => i.featured_home);
+    if (featured.length) pool = featured;
+  }
+  return pool.slice(0, limit);
+}
+
+/** True for a button that books the free call (mirrors isBookingLabel). */
+const isBookingLabel = (label) => /\bbook a (free )?call\b/i.test(typeof label === "string" ? label : "");
+
+/**
+ * A widget's data as the live page shows it: a work teaser carries the
+ * cards it resolves to (each linking to its case study), the booking
+ * block and a hero whose button books the call carry the shared booking
+ * note, and the recent-posts button goes to the blog index.
+ */
+function shownData(w, opts) {
+  const data = w.data || {};
+  if (w.type === "from_the_blog" && !data.link_url) return { ...data, link_url: "/blog/" };
+  if (w.type === "work_teaser") {
+    const cards = workTeaserCards(data, opts.workItems).map((i) => ({
+      title: i.title,
+      description: i.summary,
+      link_url: `/work/${String(i.slug || "").replace(/^\/+|\/+$/g, "")}/`,
+    }));
+    return { ...data, items: cards };
+  }
+  const note = plainText(opts.bookingNote || "");
+  if (note && (w.type === "contact" || (w.type === "hero" && isBookingLabel(data.cta_label)))) {
+    return { ...data, booking_note: note };
+  }
+  return data;
+}
+
 /** Every widget of a page, in reading order, as safe HTML. */
 export function rowsToHtml(rows, opts = {}) {
   return flattenWidgets(rows)
     .filter((w) => w && w.type && !SKIP_TYPES.has(w.type))
-    // The recent-posts row's button always goes to the blog index.
-    .map((w) => objectHtml(w.type === "from_the_blog" && w.data && !w.data.link_url ? { ...w.data, link_url: "/blog/" } : w.data, 0, opts))
+    .map((w) => objectHtml(shownData(w, opts), 0, opts))
     .filter(Boolean)
     .join("\n");
 }
