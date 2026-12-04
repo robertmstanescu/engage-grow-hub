@@ -14,7 +14,7 @@
  *   "name": "Ada Lovelace",
  *   "role": "Head of People · Engine Co.",
  *   "avatar": "…", "avatar_alt": "…",  // optional
- *   "name_url": "https://…"            // optional: the name links here
+ *   "name_url": "https://…" or "/work/…" // optional: the name links here
  * }
  * ───────────────────────────────────────────────────────────────────────── */
 
@@ -49,8 +49,12 @@ const QuoteBandRow = ({
   if (!c.quote) return null;
   const coverImage = c.cover_image?.trim() || undefined;
   /* The name can link to the person's own profile (proof that the
-     quote is real). Only a safe http(s) link is kept. */
-  const nameHref = /^https?:\/\//i.test(safeHref(c.name_url, "")) ? safeHref(c.name_url, "") : "";
+     quote is real), opened in a new tab, or to a page on this site (the
+     case study behind the quote, Home 4 Dec 2026), opened in place.
+     Only a safe http(s) link or a site path is kept. */
+  const safeName = safeHref(c.name_url, "");
+  const nameIsSitePath = /^\/(?!\/)/.test(safeName);
+  const nameHref = /^https?:\/\//i.test(safeName) || nameIsSitePath ? safeName : "";
 
   const innerContent = (
     <>
@@ -80,9 +84,15 @@ const QuoteBandRow = ({
               {c.name && (
                 <div className="font-display text-sm font-semibold">
                   {nameHref ? (
-                    <a href={nameHref} target="_blank" rel="noopener noreferrer" className="hover:opacity-80">
-                      {c.name}
-                    </a>
+                    nameIsSitePath ? (
+                      <a href={nameHref} className="hover:opacity-80">
+                        {c.name}
+                      </a>
+                    ) : (
+                      <a href={nameHref} target="_blank" rel="noopener noreferrer" className="hover:opacity-80">
+                        {c.name}
+                      </a>
+                    )
                   ) : (
                     c.name
                   )}

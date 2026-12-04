@@ -2,6 +2,8 @@ import type { PageRow } from "@/types/rows";
 import { safeHref } from "@/services/safeHref";
 import { HeroView } from "@/features/site/HeroSection";
 import Icon from "@/features/icons/Icon";
+import BookingNote from "@/features/site/BookingNote";
+import { isBookingLabel } from "@/features/site/bookingNoteText";
 
 interface Props {
   row: PageRow;
@@ -60,6 +62,7 @@ const HeroRow = ({ row }: Props) => {
           </div>
         ) : null
       }
+      buttonNote={isBookingLabel(c.cta_label) ? <BookingNote /> : null}
       trailing={
         c.cta_url && c.cta_label ? (
           <a

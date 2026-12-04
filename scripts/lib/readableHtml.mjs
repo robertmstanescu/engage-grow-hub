@@ -247,11 +247,31 @@ function linksOf(data) {
   return out.length ? `<p>${out.join(" · ")}</p>` : "";
 }
 
+const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** "2026-12-04" → "4 December 2026" (mirrors `longDate` in src/lib/shortDate.ts); "" otherwise. */
+export function longDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof value === "string" ? value.trim() : "");
+  if (!m) return "";
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+  return `${d} ${LONG_MONTHS[mo - 1]} ${y}`;
+}
+
+/** The FAQ's "Last checked" line, worded as the live page words it (FaqRow). */
+function lastCheckedHtml(data, checker) {
+  const on = longDate(data.last_checked);
+  if (!on) return "";
+  const by = plainText(checker || "");
+  return `<p>${escapeHtml(`Last checked${by ? ` by ${by}` : ""}, ${on}.`)}</p>`;
+}
+
 /**
  * One object (a widget's data or one item of a list) as blocks.
  * depth 0 → h2, deeper → h3. Recurses into lists up to three levels.
+ * `opts.checker` names who a "Last checked" line credits.
  */
-function objectHtml(data, depth = 0) {
+function objectHtml(data, depth = 0, opts = {}) {
   if (!data || typeof data !== "object") return "";
   if (depth > 3) return "";
   const parts = [];
@@ -283,6 +303,7 @@ function objectHtml(data, depth = 0) {
       }
     }
   }
+  if (depth === 0) parts.push(lastCheckedHtml(data, opts.checker));
   parts.push(linksOf(data));
   return parts.filter(Boolean).join("\n");
 }
@@ -291,11 +312,11 @@ function objectHtml(data, depth = 0) {
 const SKIP_TYPES = new Set(["spacer", "divider", "embed", "video", "article"]);
 
 /** Every widget of a page, in reading order, as safe HTML. */
-export function rowsToHtml(rows) {
+export function rowsToHtml(rows, opts = {}) {
   return flattenWidgets(rows)
     .filter((w) => w && w.type && !SKIP_TYPES.has(w.type))
     // The recent-posts row's button always goes to the blog index.
-    .map((w) => objectHtml(w.type === "from_the_blog" && w.data && !w.data.link_url ? { ...w.data, link_url: "/blog/" } : w.data, 0))
+    .map((w) => objectHtml(w.type === "from_the_blog" && w.data && !w.data.link_url ? { ...w.data, link_url: "/blog/" } : w.data, 0, opts))
     .filter(Boolean)
     .join("\n");
 }

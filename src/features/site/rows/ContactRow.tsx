@@ -6,6 +6,7 @@ import { useScrollReveal, revealStyle } from "@/hooks/useScrollReveal";
 import { RowEyebrow, RowTitle, RowSubtitle, RowBody, RowSection } from "./typography";
 import RowCoverCard from "@/features/site/RowCoverCard";
 import { trackConversion } from "@/services/conversions";
+import BookingNote from "@/features/site/BookingNote";
 
 const stripP = (html: string) => html.replace(/^<p>/, "").replace(/<\/p>$/, "");
 
@@ -123,6 +124,8 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
             {buttonText}
           </a>
         </div>
+        {/* The shared line under every "Book a free call" (owner, 4 Dec 2026). */}
+        <BookingNote className="mt-3 text-left" />
       </div>
     </div>
   );

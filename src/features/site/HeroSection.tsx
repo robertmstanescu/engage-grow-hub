@@ -308,6 +308,8 @@ export const HeroView = ({
   leading,
   /** Optional node rendered under the body (CMS hero rows use a CTA). */
   trailing,
+  /** Optional small print under the buttons (the shared booking note). */
+  buttonNote,
 }: {
   content: HeroContent;
   isLoading?: boolean;
@@ -315,6 +317,7 @@ export const HeroView = ({
   sectionStyle?: React.CSSProperties;
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
+  buttonNote?: React.ReactNode;
 }) => {
   const isMobile = useIsMobile();
   /* A hero that shares a row with other widgets is wrapped by that row's
@@ -686,6 +689,11 @@ export const HeroView = ({
                   {c.secondary_cta_label} <span aria-hidden>→</span>
                 </a>
               )}
+            </div>
+          )}
+          {trailing && buttonNote && (
+            <div className="mc-rise flex-shrink-0 -mt-2" style={{ "--rise-dur": "0.8s", "--rise-delay": "1.25s" } as React.CSSProperties}>
+              {buttonNote}
             </div>
           )}
 

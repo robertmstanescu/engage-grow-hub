@@ -259,6 +259,8 @@
     --fs-card-title: clamp(20px, 1.1rem + 0.45vw, 24px);
     --fs-card-body: clamp(15px, 0.9rem + 0.1vw, 16px);
     --fs-card-label: clamp(12px, 0.7rem + 0.15vw, 14px);
+    /* Small print under a button or a list (booking note, "Last checked"). */
+    --fs-small: clamp(13px, 0.75rem + 0.1vw, 14px);
     --fs-card-input: clamp(15px, 0.9rem + 0.1vw, 16px);
 
 
@@ -1898,6 +1900,8 @@
     --fs-card-title: clamp(20px, 1.1rem + 0.45vw, 24px);
     --fs-card-body: clamp(15px, 0.9rem + 0.1vw, 16px);
     --fs-card-label: clamp(12px, 0.7rem + 0.15vw, 14px);
+    /* Small print under a button or a list (booking note, "Last checked"). */
+    --fs-small: clamp(13px, 0.75rem + 0.1vw, 14px);
     --fs-card-input: clamp(15px, 0.9rem + 0.1vw, 16px);
     --fs-stat: clamp(2rem, 3.4vw, 3.5rem);
     --fs-quote: clamp(26px, 3.4vw, 46px);
