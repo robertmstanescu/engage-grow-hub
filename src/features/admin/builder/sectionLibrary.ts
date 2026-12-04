@@ -83,6 +83,10 @@ export const SECTION_LIBRARY: LibrarySection[] = [
     build: () => rowWith("work_teaser", { eyebrow: "Work", title: "Selected work" }, { strip_title: "Work teaser" }),
   },
   {
+    key: "work-showcase", name: "Work showcase", family: "Cards",
+    build: () => rowWith("work_showcase", { title: "Selected work" }, { strip_title: "Selected work" }),
+  },
+  {
     key: "vows", name: "Vows", family: "Cards",
     build: () => rowWith("boxed", {
       eyebrow: "Our vows",
