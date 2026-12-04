@@ -238,9 +238,11 @@ Rules that are easy to get wrong:
   Home's Selected work is a `work_showcase` row (owner, 4 Dec 2026):
   `item_ids` in order, the first drawn large on the left and the next
   four in a 2x2 grid beside it at the same height (`.work-showcase` in
-  `src/index.css`; the large card's picture grows, and `WorkCard`'s
-  `coverSize="large"` asks for 1200px at 4:5 so it is never an upscaled
-  640px file), stacked below 1024px. The prerender prints all five
+  `src/index.css`), stacked below 1024px. Its cards are `ShowcaseCard`:
+  the picture is the card, with only the honesty chip and the title over
+  a dark fade (no summary, no number; his choice; the small cards' fade
+  covers the whole card so white text stays AA). The prerender prints
+  all five with title, summary and link
   (`workShowcaseCards`). Service pages keep `work_teaser`.
   Home keeps one rhythm (owner, 4 Dec 2026): every row after the hero
   has `spaceTop` and `spaceBottom` "tight", so section gaps match; the

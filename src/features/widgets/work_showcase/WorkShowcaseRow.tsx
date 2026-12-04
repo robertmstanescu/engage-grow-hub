@@ -3,11 +3,11 @@
  * 4 Dec 2026).
  *
  * The first chosen item is the large card on the left; the next four sit
- * in a 2x2 grid on the right, the same height overall. The large card's
- * picture grows to fill its card, so neither side ends in an empty band
- * (`.work-showcase` in `src/index.css`). Below 1024px everything stacks,
- * large card first. Cards are the shared glass `WorkCard`, honesty chip
- * included; only published items, and numbers only for approved proof.
+ * in a 2x2 grid on the right, the same height overall (`.work-showcase`
+ * in `src/index.css`). Each card is its picture with only the honesty
+ * chip and the title over a dark fade (`ShowcaseCard`, owner 4 Dec 2026:
+ * "only the title"). Below 1024px everything stacks, large card first.
+ * Only published items reach the page.
  *
  * With nothing to show the row paints nothing on the public site, but a
  * note in the builder, so its settings can still be opened.
@@ -21,8 +21,8 @@ import { WORK_CARD_SELECT } from "@/services/workItems";
 import { RowTitle, RowSection } from "@/features/site/rows/typography";
 import { useScrollReveal, revealStyle } from "@/hooks/useScrollReveal";
 import { useBuilder } from "@/features/admin/builder/BuilderContext";
-import WorkCard, { type WorkCardItem } from "@/features/site/WorkCard";
-import { WORK_CARD_SLOTS } from "@/features/site/work/workCardSlots";
+import type { WorkCardItem } from "@/features/site/WorkCard";
+import ShowcaseCard from "./ShowcaseCard";
 import { workShowcaseSchema, showcaseIds } from "./schema";
 
 type Card = WorkCardItem & { id: string };
@@ -109,13 +109,13 @@ const WorkShowcaseRow = ({ row }: { row: PageRow }) => {
         </div>
         <div className={`work-showcase${side.length ? "" : " work-showcase-single"}`} style={revealStyle(isVisible, 0.3)}>
           <div className="work-showcase-main">
-            <WorkCard item={main.item} proofApproved={main.proofApproved} coverSize="large" />
+            <ShowcaseCard item={main.item} large />
           </div>
           {side.length > 0 && (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-5 align-cards">
+            <ul className="work-showcase-side">
               {side.map((card) => (
-                <li key={card.item.id} className="align-card" style={WORK_CARD_SLOTS}>
-                  <WorkCard item={card.item} proofApproved={card.proofApproved} />
+                <li key={card.item.id} className="min-w-0">
+                  <ShowcaseCard item={card.item} />
                 </li>
               ))}
             </ul>
