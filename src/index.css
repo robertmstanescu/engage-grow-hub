@@ -2543,19 +2543,65 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
 .answer-strip-wrap { margin-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
 
 /* Work showcase (owner, 4 Dec 2026): one large card on the left, four
-   small ones in a 2x2 grid on the right, the same height. The large
-   card's picture grows to fill its card, so neither side ends in an
-   empty band. Below 1024px everything stacks, large card first. */
+   small ones in a 2x2 grid on the right, the same height. Each card is
+   its picture with the honesty chip and the title over a dark fade, so
+   the row takes the space of its pictures only. Phones stack the cards,
+   large first, each about 4:3; small cards are 16:10 from 640px. */
 .work-showcase { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-.work-showcase-main .work-card-title { font-size: var(--fs-lead-card-title); }
+.work-showcase-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.showcase-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: hsl(var(--deep));
+  box-shadow: var(--shadow-soft);
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+}
+.showcase-card-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+/* The fade carries the contrast: near-black under the words (white on
+   rgb(12 6 22 / 0.88) is well past AA), clear at the top of the picture. */
+.showcase-card-fade {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgb(12 6 22 / 0.88) 0%, rgb(12 6 22 / 0.7) 28%, rgb(12 6 22 / 0.25) 55%, rgb(12 6 22 / 0) 75%);
+}
+.showcase-card-plain .showcase-card-fade { background: none; }
+.showcase-card-text {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: clamp(18px, 2vw, 28px);
+}
+.showcase-card-title {
+  font-family: var(--font-title);
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  line-height: 1.18;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  overflow-wrap: anywhere;
+}
+.showcase-card-large .showcase-card-title { font-size: var(--fs-lead-card-title); }
+a.showcase-card:hover .showcase-card-img { transform: scale(1.03); }
+a.showcase-card:focus-visible { outline: 2px solid hsl(var(--link)); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .showcase-card-img { transition: none; } }
+@media (min-width: 640px) {
+  .work-showcase-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-showcase-side .showcase-card { aspect-ratio: 16 / 10; }
+}
 @media (min-width: 1024px) {
   .work-showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
   .work-showcase.work-showcase-single { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin-inline: auto; }
-  .work-showcase-main { display: flex; min-width: 0; }
-  .work-showcase-main > .work-card { flex: 1 1 auto; }
-  .work-showcase:not(.work-showcase-single) .work-showcase-main .work-card-cover { flex: 1 1 0; min-height: 16rem; aspect-ratio: auto; }
-  .work-showcase-main .work-card-summary { flex-grow: 0; }
+  .work-showcase:not(.work-showcase-single) .work-showcase-main { display: flex; }
+  .work-showcase:not(.work-showcase-single) .showcase-card-large { flex: 1 1 auto; aspect-ratio: auto; }
 }
+
 /* Dark style: light text on the deep plum card. */
 .work-card.mc-card-dark :is(.work-card-title, .work-card-quote, .work-card-number, .work-card-metric) { color: hsl(var(--deep-fg)); }
 .work-card.mc-card-dark :is(.work-card-summary, .work-card-note, .work-card-pillar) { color: hsl(var(--deep-fg) / 0.8); }
