@@ -313,6 +313,13 @@ export const FaqEditor = ({
         />
         <span className="font-body text-xs text-muted-foreground">Start with the answers open</span>
       </label>
+      <MoreFields label="Last checked">
+        <Field
+          label="Last checked on (YYYY-MM-DD; prints a line with your name under the questions)"
+          value={content.last_checked || ""}
+          onChange={(v) => onChange("last_checked", v)}
+        />
+      </MoreFields>
     </div>
   );
 };

@@ -34,6 +34,9 @@ import {
 import { useScrollReveal, revealStyle } from "@/hooks/useScrollReveal";
 import { RowEyebrow, RowTitle, RowSubtitle, RowBody, RowSection } from "./typography";
 import RowNote from "./typography/RowNote";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { resolveAuthor, type AuthorProfile } from "@/features/site/authorProfile";
+import { longDate } from "@/lib/shortDate";
 import type { Alignment, VAlign } from "./PageRows";
 import { transformImageUrl } from "@/services/mediaOptimization";
 import { focalObjectPosition } from "@/lib/imageShape";
@@ -55,6 +58,7 @@ const FaqRow = ({
   const contentAlign =
     align === "center" ? "text-center" : align === "right" ? "text-right" : "text-left";
   const { ref, isVisible } = useScrollReveal();
+  const authorProfile = useSiteContent<AuthorProfile>("author_profile", {});
 
   if (items.length === 0 && titleLines.length === 0) return null;
   const coverImage = c.cover_image?.trim() || undefined;
@@ -66,6 +70,10 @@ const FaqRow = ({
      is still in the HTML. Stacks below 1024px. */
   const headSpan = coverImage ? "lg:col-span-5" : "lg:col-span-4";
   const listSpan = coverImage ? "lg:col-span-7" : "lg:col-span-8";
+
+  const checkedOn = longDate(typeof c.last_checked === "string" ? c.last_checked : "");
+  const checker = resolveAuthor(authorProfile, null).name;
+  const lastChecked = checkedOn ? `Last checked${checker ? ` by ${checker}` : ""}, ${checkedOn}.` : "";
 
   return (
     <RowSection row={row}>
@@ -149,6 +157,14 @@ const FaqRow = ({
                 </AccordionItem>
               ))}
             </Accordion>
+            {lastChecked && (
+              /* Who last checked these answers and when (owner, 4 Dec
+                 2026). The date is the block's own field; the name is
+                 the site's author profile. */
+              <p className="faq-last-checked font-body mt-4" style={{ fontSize: "var(--fs-small)", lineHeight: 1.5, color: "hsl(var(--hero-label))" }}>
+                {lastChecked}
+              </p>
+            )}
             {c.note && <RowNote color={c.color_note}>{c.note}</RowNote>}
           </div>
         </div>

@@ -472,7 +472,7 @@ async function main() {
       description,
       url: abs(path),
       image: absImage(page.og_image),
-      readable: readableMain(rowsHeading(rows) || page.title, [rowsToHtml(rows)]),
+      readable: readableMain(rowsHeading(rows) || page.title, [rowsToHtml(rows, { checker: founderName })]),
       jsonLd: [
         isServicePage
           ? {

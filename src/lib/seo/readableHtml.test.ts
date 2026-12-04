@@ -136,3 +136,17 @@ describe("index pages", () => {
     expect(readableMain("", [])).toBe("");
   });
 });
+
+describe("FAQ last checked", () => {
+  const faq = (last_checked?: string) => [
+    { id: "r", columns: [{ cells: [{ widgets: [{ type: "faq", data: { title_lines: ["FAQ"], items: [{ question: "Q?", answer: "<p>A.</p>" }], last_checked } }] }] }] },
+  ];
+  it("prints the line the live page shows", () => {
+    expect(rowsToHtml(faq("2026-12-04") as never, { checker: "Robert Stănescu" })).toContain(
+      "<p>Last checked by Robert Stănescu, 4 December 2026.</p>",
+    );
+  });
+  it("prints nothing without a date", () => {
+    expect(rowsToHtml(faq() as never, { checker: "Robert Stănescu" })).not.toContain("Last checked");
+  });
+});

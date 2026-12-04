@@ -222,6 +222,15 @@ Rules that are easy to get wrong:
 - `npm run build` rewrites `public/sitemap.xml`, `public/llms.txt` and
   `supabase/functions/mcp/index.ts`; do not commit those side effects
   unless the change is intentional.
+- One shared line sits under every "Book a free call" (owner, 4 Dec
+  2026): `site/BookingNote.tsx` (data in `site/bookingNoteText.ts`) reads `button_note` from the site's
+  `contact` content and prints it under a hero button whose label books
+  the call (`isBookingLabel`) and under the booking block's button, at
+  `--fs-small`, black on light. Change the words there, once. A service
+  page's FAQ block carries `last_checked` (YYYY-MM-DD, under "Last
+  checked" in its editor); `FaqRow` prints "Last checked by <author
+  profile name>, 4 December 2026." under the questions (`longDate` in
+  `lib/shortDate.ts`), and the prerender prints the same line.
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no
