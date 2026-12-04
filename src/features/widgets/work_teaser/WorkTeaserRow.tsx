@@ -151,7 +151,7 @@ const WorkTeaserRow = ({ row }: { row: PageRow }) => {
              card first. */
           <div className="work-feature" style={revealStyle(isVisible, 0.3)}>
             <div className="work-feature-main">
-              <WorkCard item={cards[0].item} style={cards[0].style} proofApproved={cards[0].proofApproved} />
+              <WorkCard item={cards[0].item} style={cards[0].style} proofApproved={cards[0].proofApproved} coverSize="large" />
             </div>
             <ul className="work-feature-side grid grid-cols-1 sm:grid-cols-2 gap-5 align-cards">
               {cards.slice(1, 5).map((card) => (

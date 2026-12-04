@@ -60,6 +60,12 @@ interface Props {
   proofApproved?: boolean;
   /** Extra classes on the card element. */
   className?: string;
+  /**
+   * "large" asks for a bigger, taller picture: the feature card in a work
+   * teaser stretches its cover to the height of four small cards, and a
+   * 640px 16:9 file would be upscaled (blurry) to fill that box.
+   */
+  coverSize?: "large";
 }
 
 const STYLES = new Set(["photo", "number", "dark", "quote"]);
@@ -71,7 +77,7 @@ const usableCover = (src: unknown): string => {
   return /^(https?:\/\/|\/)/i.test(safe) ? safe : "";
 };
 
-const WorkCard = ({ item, style, proofApproved, className }: Props) => {
+const WorkCard = ({ item, style, proofApproved, className, coverSize }: Props) => {
   const [coverFailed, setCoverFailed] = useState(false);
   const cover = coverFailed ? "" : usableCover(item.cover_image);
   const wanted = style || item.card_style || "photo";
@@ -104,7 +110,12 @@ const WorkCard = ({ item, style, proofApproved, className }: Props) => {
   const visual =
     showCover ? (
       <img
-        src={transformImageUrl(cover, { width: 640, aspectRatio: 16 / 9, quality: 70 })}
+        src={transformImageUrl(
+          cover,
+          coverSize === "large"
+            ? { width: 1200, aspectRatio: 4 / 5, quality: 72 }
+            : { width: 640, aspectRatio: 16 / 9, quality: 70 },
+        )}
         alt={item.cover_image_alt || ""}
         loading="lazy"
         decoding="async"
