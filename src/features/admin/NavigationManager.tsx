@@ -26,6 +26,8 @@ interface NavLink {
   id: string;
   label: string;
   href: string;
+  /** Optional small menu under a top link (rendered like Services). */
+  items?: { label: string; href: string }[];
 }
 
 interface NavContent {
@@ -51,17 +53,20 @@ const SortableLinkRow = ({
   onUpdate,
   onRemove,
   cmsPages,
+  onItems,
 }: {
   link: NavLink;
   onUpdate: (field: string, value: string) => void;
   onRemove: () => void;
+  onItems?: (items: { label: string; href: string }[]) => void;
   cmsPages: { slug: string; title: string }[];
 }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: link.id });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
 
   return (
-    <div ref={setNodeRef} style={style} className="flex items-center gap-2">
+    <div ref={setNodeRef} style={style}>
+    <div className="flex items-center gap-2">
       <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-1" style={{ color: "hsl(var(--muted-foreground))" }}>
         <GripVertical size={14} />
       </button>
@@ -104,6 +109,50 @@ const SortableLinkRow = ({
         <Trash2 size={14} />
       </button>
     </div>
+    {onItems && (
+      <MenuItemsField items={link.items} onChange={onItems} />
+    )}
+    </div>
+  );
+};
+
+/* ── menu under a top link ─────────────────────── */
+/** Lines of "Label | /path" ↔ the link's `items` (its small menu). */
+const itemsToText = (items?: { label: string; href: string }[]) =>
+  (items || []).map((i) => `${i.label} | ${i.href}`).join("\n");
+
+const textToItems = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.split("|").map((part) => part.trim()))
+    .filter(([label, href]) => label && href)
+    .map(([label, href]) => ({ label, href }));
+
+const MenuItemsField = ({
+  items,
+  onChange,
+}: {
+  items?: { label: string; href: string }[];
+  onChange: (items: { label: string; href: string }[]) => void;
+}) => {
+  const [text, setText] = useState(() => itemsToText(items));
+  return (
+    <label className="block ml-7 mt-1">
+      <span className="font-body text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>
+        Menu under this link (optional, one per line: Label | /path)
+      </span>
+      <textarea
+        rows={Math.max(1, (items?.length || 0) + 1)}
+        value={text}
+        placeholder="Blog | /blog/"
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange(textToItems(e.target.value));
+        }}
+        className="w-full px-3 py-2 rounded-md font-body text-sm border mt-1"
+        style={{ borderColor: "hsl(var(--border))", backgroundColor: "hsl(var(--background))", color: "hsl(var(--foreground))" }}
+      />
+    </label>
   );
 };
 
@@ -309,6 +358,11 @@ const NavigationManager = () => {
                 onUpdate={(f, v) => updateLink(i, f, v)}
                 onRemove={() => updateField("links", links.filter((_, j) => j !== i))}
                 cmsPages={cmsPages}
+                onItems={(items) => {
+                  const updated = [...links];
+                  updated[i] = { ...updated[i], items };
+                  updateField("links", updated);
+                }}
               />
             ))}
           </SortableContext>
