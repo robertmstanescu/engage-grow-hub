@@ -1709,20 +1709,20 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     slug: "manager-training-compensation-changes",
     type: "case",
     pillar: "mgr",
-    title: "Training 300 managers to explain an incentive plan change",
+    title: "Training over 250 managers to explain an incentive plan change",
     summary:
-      "How Robert and Total Rewards prepared 300 managers in 36 countries to explain a sales incentive change, in four sessions in 2025.",
+      "How Robert and Total Rewards prepared over 250 managers in 36 countries to explain a sales incentive change, in four sessions in 2025.",
     metaTitle: "Manager training for compensation changes: a case study",
     metaDescription:
-      "How 300 managers in 36 countries learned to explain a sales incentive change, with playbooks for managers and staff on LumApps and four sessions.",
+      "How over 250 managers in 36 countries learned to explain a sales incentive change, with playbooks for managers and staff on LumApps and four sessions.",
     aiSummary:
-      `Case study. In 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) partnered with the Total Rewards team to train about 300 managers in 36 countries to explain changes to the sales team's short-term incentive and to their compensation and benefits. He translated the policy into separate playbooks for managers and for employees, gave managers theirs before the sessions, published both on LumApps, the company intranet, built the slide deck Total Rewards used to run the training and scheduled four sessions: two for APAC and EMEA, two for EMEA and the Americas.`,
+      `Case study. In 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) partnered with the Total Rewards team to train over 250 managers in 36 countries to explain changes to the sales team's short-term incentive and to their compensation and benefits. He translated the policy into separate playbooks for managers and for employees, gave managers theirs before the sessions, published both on LumApps, the company intranet, built the slide deck Total Rewards used to run the training and scheduled four sessions: two for APAC and EMEA, two for EMEA and the Americas.`,
     honestyLabel: "Real work, South Pole, 2025",
     roleTitle: SPECIALIST,
     year: "2025",
     tags: ["Manager training", "Compensation communication", "Sales incentives", "Total Rewards"],
     cardStyle: "number",
-    metric: "300",
+    metric: "250+",
     metricLabel: "managers in 36 countries",
     pullLine: "Managers get the answers before their people ask the questions.",
     cover: {
@@ -1750,7 +1750,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         title: "A policy written for specialists, explained by managers",
         paras: [
           "In 2025, South Pole changed the short-term incentive for its sales team, along with parts of their compensation and benefits. Total Rewards wrote the policy for the people who design pay plans.",
-          "The people who had to explain it were about 300 managers in 36 countries, and each one had to answer their team's questions the same way.",
+          "The people who had to explain it were over 250 managers in 36 countries, and each one had to answer their team's questions the same way.",
         ],
       },
       {
@@ -1771,9 +1771,9 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "text",
         eyebrow: "What changed",
-        title: "One message, told 300 times",
+        title: "One message, told the same way in every team",
         paras: [
-          "About 300 managers in 36 countries heard the change explained the same way and had a playbook to hand when their people asked. Their teams had their own guide on LumApps. No outcome figure is on record, so none is shown here.",
+          "Over 250 managers in 36 countries heard the change explained the same way and had a playbook to hand when their people asked. Their teams had their own guide on LumApps. No outcome figure is on record, so none is shown here.",
           "This is the core of [Manager Enablement](/services/manager-enablement): managers ready before the conversation starts. The same plain-words approach runs through the [manager conversation guide](/work/manager-conversation-guide/), and it is how [Pay Transparency](/services/pay-transparency) work starts too.",
         ],
       },
@@ -1781,7 +1781,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     faq: [
       { q: "How do you train managers to explain a compensation change?", a: "Give them the change in plain words, a playbook for the conversation and a live session where they can ask questions. Here, that meant separate playbooks for managers and employees, published on LumApps with managers getting theirs first, and four sessions run with Total Rewards." },
       { q: "What should a manager playbook for an incentive change include?", a: "What changes, for whom and from when, the questions people are likely to ask and where to send anything the manager cannot answer. A matching guide for employees lets people read the change for themselves." },
-      { q: "How do you run manager training across time zones?", a: "Repeat the session so each region joins in working hours. Here, four sessions covered 300 managers: two for APAC and EMEA and two for EMEA and the Americas." },
+      { q: "How do you run manager training across time zones?", a: "Repeat the session so each region joins in working hours. Here, four sessions covered over 250 managers: two for APAC and EMEA and two for EMEA and the Americas." },
     ],
     questions: [
       "Is there a quote from Total Rewards or a manager we could use?",
@@ -1801,7 +1801,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     metaDescription:
       "How a 1,200-person climate consultancy ran inclusion training from 2023 to 2025, with a leaders' track on trusting their people and one for staff.",
     aiSummary:
-      `Case study. From 2023 to 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) set up inclusion training on inclusive language, racial bias and sexual harassment, after issues with the language used during an inclusion event. It started for managers and leaders in 2023 and was then opened to all staff, about 1,200 people at the time, in two tracks: one for leaders and one for employees, because their responsibilities differ. The leaders' track added training on believing in and empowering their people. He wrote part of it, outsourced part and licensed part from OpenSesame. It ran in HowNow as mandatory training with a yearly campaign, completion was above 90% each year, and the training was revisited every year.`,
+      `Case study. From 2023 to 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) set up inclusion training on inclusive language, racial bias and sexual harassment, after issues with the language used during an inclusion event. It started for managers and leaders in 2023 and was then opened to all staff, about 1,200 people at the time, in two tracks: one for leaders and one for employees, because their responsibilities differ. The leaders' track, which reached up to 500 managers, added training on believing in and empowering their people. He wrote part of it, outsourced part and licensed part from OpenSesame. It ran in HowNow as mandatory training with a yearly campaign, completion was above 90% each year, and the training was revisited every year.`,
     honestyLabel: "Real work, South Pole, 2023 to 2025",
     roleTitle: SPECIALIST,
     year: "2023 to 2025",
@@ -1846,7 +1846,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
           { title: "Started with leaders", text: "In 2023, it launched for managers and leaders." },
           { title: "Built or bought each part", text: "Robert wrote some modules himself, outsourced some and licensed some from OpenSesame." },
           { title: "Split it in two", text: "When the training opened to all staff, about 1,200 people at the time, it became two tracks: one for leaders and one for employees." },
-          { title: "Added a leaders' module", text: "The leaders' track also covered believing in and empowering their people." },
+          { title: "Added a leaders' module", text: "The leaders' track, for up to 500 managers, also covered believing in and empowering their people." },
           { title: "Made it mandatory in HowNow", text: "He set up each track in HowNow as mandatory training for its own audience, with a campaign around it every year and completion tracked." },
           { title: "Revisited it every year", text: "The team reviewed and updated it for 2024 and again for 2025." },
         ],

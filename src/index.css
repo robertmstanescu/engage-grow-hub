@@ -2413,9 +2413,9 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
 .work-chip[data-type="playbook"] { background: hsl(var(--glass) / 0.6); color: hsl(var(--gold-text)); border-color: hsl(var(--gold-text)); }
 .work-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 999px; }
 
-/* Filter panel. */
+/* Filter toolbar: one line on a laptop, wrapping on a phone. */
 /* As drawn, the 1280px is the content: the padding sits outside it. */
-.work-filter { display: flex; flex-direction: column; gap: 16px; padding: 24px; box-sizing: content-box; }
+.work-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 24px; box-sizing: content-box; }
 .work-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .work-filter-name {
   width: 88px;
@@ -2424,6 +2424,56 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: hsl(var(--gold-text));
+}
+/* The service dropdown: a native select dressed as a glass pill, so the
+   phone's own picker, the keyboard and screen readers work unchanged. */
+.work-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 40px 0 18px;
+  border-radius: 999px;
+  color: hsl(var(--heading));
+  cursor: pointer;
+}
+.work-select-name { font-size: var(--fs-card-label); font-weight: 700; color: hsl(var(--gold-text)); }
+.work-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--fs-card-label);
+  font-weight: 600;
+  color: hsl(var(--heading));
+  cursor: pointer;
+  padding: 10px 0;
+}
+.work-select select:focus { outline: none; }
+.work-select:focus-within { outline: 2px solid hsl(var(--heading)); outline-offset: 2px; }
+.work-select-chevron { position: absolute; right: 16px; pointer-events: none; }
+/* The four types as one segmented switch. */
+.work-segment { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.work-count { margin-left: auto; font-size: var(--fs-card-label); color: hsl(var(--body)); }
+.work-clear {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: hsl(var(--heading));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  .work-select { width: 100%; box-sizing: border-box; }
+  .work-select select { flex: 1; min-width: 0; }
+  .work-segment { width: 100%; flex-wrap: nowrap; gap: 4px; }
+  .work-segment .work-pill { flex: 1 1 auto; justify-content: center; padding: 4px 10px; }
+  .work-count { margin-left: 0; width: 100%; }
 }
 .work-pill {
   display: inline-flex;
@@ -2445,7 +2495,6 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
 .work-pill:hover { background: hsl(var(--tint)); }
 .work-pill[aria-pressed="true"] { border-color: hsl(var(--heading)); background: hsl(var(--heading)); color: hsl(var(--glass)); font-weight: 600; }
 .work-pill[aria-pressed="true"] .work-dot { box-shadow: 0 0 0 2px hsl(var(--glass)); }
-.work-count { font-size: var(--fs-card-label); color: hsl(var(--body)); }
 
 /* Card grid. */
 .work-grid-section { padding-top: 40px; padding-bottom: clamp(80px, 9vw, 140px); }
@@ -3052,6 +3101,7 @@ section.snap-section .contact-title[data-row-part="title"] {
 .work-card,
 .btn-ghost-ink,
 .work-pill,
+.work-select,
 .tmc-replay,
 .tmc-zoom-btn,
 .faq-toggle {
@@ -3081,6 +3131,7 @@ section.snap-section .contact-title[data-row-part="title"] {
 }
 .btn-ghost-ink:hover,
 .work-pill:hover,
+.work-select:hover,
 .tmc-replay:hover,
 .tmc-zoom-btn:hover:not(:disabled) { background: var(--lg-light-bg-solid); }
 .lg-dark,
