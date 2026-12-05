@@ -304,3 +304,15 @@ Rules that are easy to get wrong:
   first text block's small heading, title and date line above one glass
   card (`site/documentHeader.ts`, render-time only) and prints the body
   inside it on an 820px column.
+- Free guides (owner, 5 Dec 2026): one how-to guide per Work piece,
+  stored as CMS pages with slug `guides/<slug>` and served at
+  `/guides/<slug>/` (`cmsPagePath`, `ROOT_SECTIONS`); the hub is the
+  `guides` page. Copy lives in `src/lib/guides/entries.ts`, the map of
+  Work slug to guide in `workGuides.ts` (every Work piece has an entry,
+  tested), rows from `guides.ts`; `scripts/guides/build-sql.ts` writes
+  the upsert SQL. A Work page links its guide only once that guide is
+  published, and ends with a contact row headed by its struggle line.
+  Guides are never blog posts.
+- A navbar link may carry `items` (label + href): it then opens a small
+  menu like Services ("Blog & guides": Blog, Free guides). Edit it in
+  Admin, Navigation ("Menu under this link").
