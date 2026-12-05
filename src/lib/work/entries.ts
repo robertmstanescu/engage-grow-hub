@@ -1721,7 +1721,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     roleTitle: SPECIALIST,
     year: "2025",
     tags: ["Manager training", "Compensation communication", "Sales incentives", "Total Rewards"],
-    cardStyle: "number",
+    cardStyle: "photo",
     metric: "250+",
     metricLabel: "managers in 36 countries",
     pullLine: "Managers get the answers before their people ask the questions.",
