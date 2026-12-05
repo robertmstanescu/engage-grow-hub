@@ -24,6 +24,7 @@ import { RowsRenderer } from "@/features/site/rows/PageRows";
 import { WORK_PAGE_DEFAULTS, WORK_PAGE_KEY, readWorkPage } from "@/features/site/work/workPageContent";
 import { PILLAR_NAMES, TYPE_PLURAL, TYPE_MEANING } from "@/features/site/work/workLabels";
 import { pillarColorFromKey } from "@/lib/constants/pillarColors";
+import WorkShelf from "@/features/site/work/WorkShelf";
 
 type CardRecord = Pick<WorkItemRecord, "id" | "slug" | "type" | "pillar" | "title" | "summary" | "metric" | "metric_label" | "proof_point_id" | "card_style" | "pull_line" | "honesty_label" | "role_title" | "year" | "cover_image" | "cover_image_alt" | "link_out" | "has_case_study" | "sort_order" | "published_at">;
 
@@ -166,6 +167,28 @@ const Work = () => {
                     ? "Book a call and ask about it directly."
                     : "Try another pillar, or book a call and ask about it directly."}
                 </span>
+              </div>
+            ) : !pillar ? (
+              // No service picked: one scrollable row per service, in the
+              // site's service order (owner, 5 Dec 2026).
+              <div className="work-shelves">
+                {pillarsPresent.map((p) => {
+                  const shelf = visible.filter((i) => i.pillar === p);
+                  if (shelf.length === 0) return null;
+                  return (
+                    <WorkShelf
+                      key={p}
+                      pillar={p}
+                      name={PILLAR_NAMES[p]}
+                      items={shelf as WorkCardItem[]}
+                      approved={approved}
+                      onSeeAll={() => {
+                        setPillar(p);
+                        document.querySelector(".work-filter")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                    />
+                  );
+                })}
               </div>
             ) : (
               <ul className="work-grid align-cards">

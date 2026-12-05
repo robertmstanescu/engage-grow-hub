@@ -2502,6 +2502,46 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
 @media (min-width: 768px) { .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .work-grid > li { min-width: 0; }
+/* One row per service when no service is picked (owner, 5 Dec 2026).
+   Cards are a fixed width so the next one peeks in at the edge. */
+.work-shelves { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); }
+.work-shelf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.work-shelf-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: hsl(var(--heading));
+}
+.work-shelf-count { font-family: var(--font-body); font-size: var(--fs-card-label); font-weight: 500; color: hsl(var(--body)); }
+.work-shelf-actions { display: inline-flex; align-items: center; gap: 8px; }
+.work-shelf-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: hsl(var(--heading));
+  cursor: pointer;
+}
+.work-shelf-arrow:disabled { opacity: 0.35; cursor: default; }
+.work-shelf-actions .work-clear { margin-left: 8px; }
+.work-shelf-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(380px, 82%);
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  padding: 4px 4px 16px;
+  margin: -4px -4px 0;
+  scrollbar-width: thin;
+}
+.work-shelf-track > li { min-width: 0; scroll-snap-align: start; }
 .work-empty {
   display: flex;
   flex-direction: column;
@@ -3102,6 +3142,7 @@ section.snap-section .contact-title[data-row-part="title"] {
 .btn-ghost-ink,
 .work-pill,
 .work-select,
+.work-shelf-arrow,
 .tmc-replay,
 .tmc-zoom-btn,
 .faq-toggle {
@@ -3132,6 +3173,7 @@ section.snap-section .contact-title[data-row-part="title"] {
 .btn-ghost-ink:hover,
 .work-pill:hover,
 .work-select:hover,
+.work-shelf-arrow:hover:not(:disabled),
 .tmc-replay:hover,
 .tmc-zoom-btn:hover:not(:disabled) { background: var(--lg-light-bg-solid); }
 .lg-dark,
