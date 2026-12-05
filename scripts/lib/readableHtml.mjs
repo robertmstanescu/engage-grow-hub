@@ -383,6 +383,15 @@ function shownData(w, opts) {
     }));
     return { ...data, items: cards };
   }
+  if (w.type === "guide_library") {
+    // The live row lists every published guide; crawlers get the same links.
+    const cards = (Array.isArray(opts.guides) ? opts.guides : []).map((g) => ({
+      title: g.title,
+      description: g.struggle,
+      link_url: g.path,
+    }));
+    return { ...data, items: cards };
+  }
   const note = plainText(opts.bookingNote || "");
   if (note && (w.type === "contact" || (w.type === "hero" && isBookingLabel(data.cta_label)))) {
     return { ...data, booking_note: note };

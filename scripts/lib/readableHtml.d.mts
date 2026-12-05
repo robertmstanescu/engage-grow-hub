@@ -4,7 +4,7 @@ export declare function safeHref(href: unknown): string;
 export declare function htmlToBlocks(input: unknown, opts?: { level?: number }): string;
 export declare function plainText(v: unknown): string;
 export declare function flattenWidgets(rows: unknown): { type: string; data: Record<string, unknown> }[];
-export declare function rowsToHtml(rows: unknown, opts?: { checker?: string; workItems?: unknown[]; bookingNote?: string }): string;
+export declare function rowsToHtml(rows: unknown, opts?: { checker?: string; workItems?: unknown[]; guides?: { title?: string; struggle?: string; path?: string }[]; bookingNote?: string }): string;
 export declare function workTeaserCards(data: unknown, workItems: unknown[]): Array<Record<string, unknown>>;
 export declare function workShowcaseCards(data: unknown, workItems: unknown[]): Array<Record<string, unknown>>;
 export declare function longDate(value: unknown): string;
