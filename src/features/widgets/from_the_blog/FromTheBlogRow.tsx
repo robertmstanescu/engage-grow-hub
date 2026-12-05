@@ -99,14 +99,14 @@ const FromTheBlogRow = ({ row }: { row: PageRow }) => {
                   ) : (
                     <span className="align-empty" aria-hidden />
                   )}
-                  <span className="px-6 pt-6 pb-3 flex flex-wrap items-center gap-2.5 min-w-0">
+                  <span className="px-6 pt-6 pb-3 flex flex-nowrap items-center gap-2 min-w-0 self-start">
                     {p.category && chip && (
-                      <span className="lg-tag font-body text-[11px] font-bold tracking-[0.14em] uppercase px-3 py-1.5 rounded-full" style={{ backgroundColor: chip.bgColor, color: chip.textColor }}>{p.category}</span>
+                      <span className="lg-tag font-body text-[11px] font-bold tracking-[0.05em] uppercase px-2.5 py-1.5 rounded-full min-w-0 truncate" style={{ backgroundColor: chip.bgColor, color: chip.textColor }}>{p.category}</span>
                     )}
-                    {p.published_at && <span className="font-body text-[13px]" style={{ color: "hsl(var(--body))" }}>{shortDate(p.published_at)}</span>}
+                    {p.published_at && <span className="font-body text-[13px] whitespace-nowrap shrink-0" style={{ color: "hsl(var(--body))" }}>{shortDate(p.published_at)}</span>}
                   </span>
                   <span className="block px-6 pb-3 font-display font-bold leading-[1.22] group-hover:opacity-80" style={{ color: "hsl(var(--heading))", fontSize: "var(--fs-grid-card-title)", overflowWrap: "anywhere" }}>{p.title}</span>
-                  <span className="block px-6 pb-6 font-body text-[15px] leading-[1.6] line-clamp-3 flex-grow" style={{ color: "hsl(var(--body))" }}>{p.excerpt || ""}</span>
+                  <span className="block px-6 pb-6 font-body text-[15px] leading-[1.6] flex-grow" style={{ color: "hsl(var(--body))" }}><span className="line-clamp-3">{p.excerpt || ""}</span></span>
                 </Link>
               </li>
             );

@@ -1,8 +1,8 @@
 /**
  * /work — the Work index (redesign: Work artboard).
  *
- * A headline with the three honesty labels explained, one glass panel
- * of filter pills (pillar and type, built from the data), the card
+ * A headline with the three honesty labels explained, one glass
+ * toolbar (a service dropdown and a type switch, built from the data), the card
  * grid, and a dashed note when there is nothing to show. Filter pills
  * are real buttons with aria-pressed and the count is announced.
  *
@@ -24,6 +24,7 @@ import { RowsRenderer } from "@/features/site/rows/PageRows";
 import { WORK_PAGE_DEFAULTS, WORK_PAGE_KEY, readWorkPage } from "@/features/site/work/workPageContent";
 import { PILLAR_NAMES, TYPE_PLURAL, TYPE_MEANING } from "@/features/site/work/workLabels";
 import { pillarColorFromKey } from "@/lib/constants/pillarColors";
+import WorkShelf from "@/features/site/work/WorkShelf";
 
 type CardRecord = Pick<WorkItemRecord, "id" | "slug" | "type" | "pillar" | "title" | "summary" | "metric" | "metric_label" | "proof_point_id" | "card_style" | "pull_line" | "honesty_label" | "role_title" | "year" | "cover_image" | "cover_image_alt" | "link_out" | "has_case_study" | "sort_order" | "published_at">;
 
@@ -106,24 +107,31 @@ const Work = () => {
 
         {items.length > 0 && (
           <section aria-label="Filter the work" className="work-gutter">
+            {/* One toolbar instead of two rows of pills (owner, 5 Dec 2026):
+                the six services sit in a native dropdown with counts, so
+                phones get their own picker and nothing wraps; the four
+                types stay visible as one segmented control (few enough
+                to scan at a glance, Laws of UX on Hick). */}
             <div className="work-column work-filter mc-card-glass">
               {pillarsPresent.length > 0 && (
-                <div className="work-filter-row" role="group" aria-label="Pillar">
-                  <span className="work-filter-name">Pillar</span>
-                  <button type="button" aria-pressed={pillar === ""} className="work-pill" onClick={() => setPillar("")}>
-                    All
-                  </button>
-                  {pillarsPresent.map((p) => (
-                    <button key={p} type="button" aria-pressed={pillar === p} className="work-pill" onClick={() => setPillar(pillar === p ? "" : p)}>
-                      <span aria-hidden className="work-dot" style={{ background: pillarColorFromKey(p) }} />
-                      {PILLAR_NAMES[p]}
-                    </button>
-                  ))}
-                </div>
+                <label className="work-select">
+                  <span className="work-select-name">Service</span>
+                  {pillar && <span aria-hidden className="work-dot" style={{ background: pillarColorFromKey(pillar) }} />}
+                  <select value={pillar} onChange={(e) => setPillar(e.target.value)}>
+                    <option value="">All services ({items.filter((i) => !type || i.type === type).length})</option>
+                    {pillarsPresent.map((p) => (
+                      <option key={p} value={p}>
+                        {PILLAR_NAMES[p]} ({items.filter((i) => i.pillar === p && (!type || i.type === type)).length})
+                      </option>
+                    ))}
+                  </select>
+                  <svg aria-hidden viewBox="0 0 16 16" width="16" height="16" className="work-select-chevron">
+                    <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </label>
               )}
               {typesPresent.length > 0 && (
-                <div className="work-filter-row" role="group" aria-label="Type">
-                  <span className="work-filter-name">Type</span>
+                <div className="work-segment" role="group" aria-label="Type">
                   <button type="button" aria-pressed={type === ""} className="work-pill" onClick={() => setType("")}>
                     All
                   </button>
@@ -136,6 +144,14 @@ const Work = () => {
               )}
               <p aria-live="polite" className="work-count">
                 Showing {visible.length} {visible.length === 1 ? "piece" : "pieces"}
+                {(pillar || type) && (
+                  <>
+                    {" · "}
+                    <button type="button" className="work-clear" onClick={() => { setPillar(""); setType(""); }}>
+                      Show all
+                    </button>
+                  </>
+                )}
               </p>
             </div>
           </section>
@@ -151,6 +167,28 @@ const Work = () => {
                     ? "Book a call and ask about it directly."
                     : "Try another pillar, or book a call and ask about it directly."}
                 </span>
+              </div>
+            ) : !pillar ? (
+              // No service picked: one scrollable row per service, in the
+              // site's service order (owner, 5 Dec 2026).
+              <div className="work-shelves">
+                {pillarsPresent.map((p) => {
+                  const shelf = visible.filter((i) => i.pillar === p);
+                  if (shelf.length === 0) return null;
+                  return (
+                    <WorkShelf
+                      key={p}
+                      pillar={p}
+                      name={PILLAR_NAMES[p]}
+                      items={shelf as WorkCardItem[]}
+                      approved={approved}
+                      onSeeAll={() => {
+                        setPillar(p);
+                        document.querySelector(".work-filter")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                    />
+                  );
+                })}
               </div>
             ) : (
               <ul className="work-grid align-cards">
