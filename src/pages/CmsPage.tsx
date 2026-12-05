@@ -9,7 +9,7 @@ import type { BreadcrumbEntry } from "@/features/site/PageBreadcrumbs";
 import { findWidgetsByType } from "@/lib/rowWidgets";
 import { splitDocumentHeader } from "@/features/site/documentHeader";
 import { sanitizeHtml } from "@/services/sanitize";
-import { cmsPagePath } from "@/lib/cmsPagePath";
+import { cmsPagePath, isGuideSlug } from "@/lib/cmsPagePath";
 import { normalizeRowsToV3 } from "@/lib/migrations/rowMigrations";
 import type { PageRow } from "@/types/rows";
 import NotFound from "./NotFound";
@@ -69,9 +69,11 @@ const CmsPage = ({ prefix = "" }: { prefix?: string }) => {
     ? []
     : isServicePage
       ? [{ name: "Home", path: "/" }, { name: "Services", path: "/services/" }, { name: pageTitle }]
-      : slug === "services"
-        ? [{ name: "Home", path: "/" }, { name: "Services" }]
-        : [{ name: "Home", path: "/" }, { name: pageTitle }];
+      : isGuideSlug(slug)
+        ? [{ name: "Home", path: "/" }, { name: "Guides", path: "/guides/" }, { name: pageTitle }]
+        : slug === "services"
+          ? [{ name: "Home", path: "/" }, { name: "Services" }]
+          : [{ name: "Home", path: "/" }, { name: pageTitle }];
 
   usePageMeta({
     title: livePreviewPage?.meta_title || page?.meta_title || page?.title || undefined,

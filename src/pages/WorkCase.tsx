@@ -7,7 +7,9 @@
  * points), the cover, then the case body: a sticky "On this page" list
  * beside one 760px reading column. Under 1024px the list folds into a
  * closed <details>. The page ends on up to three more pieces of work
- * (same pillar first), the related service and a nudge to book a call.
+ * (same pillar first), the related service, the piece's free guide (once
+ * that page is published) and the booking block, titled with the
+ * problem the piece solves ("Struggling with …?", `lib/guides/workGuides.ts`).
  *
  * The body is the item's rows through the normal row renderer, so
  * every row type works here; `.case-body` strips the rows' own padding
@@ -32,6 +34,8 @@ import { pillarColorFromKey, PILLAR_KEY_TO_SLUG } from "@/lib/constants/pillarCo
 import { safeHref } from "@/services/safeHref";
 import WorkTypeChip from "@/features/site/work/WorkTypeChip";
 import { pillarName } from "@/features/site/work/workLabels";
+import { supabase } from "@/integrations/supabase/client";
+import { WORK_GUIDES, guidePath, guideSlug, struggleContactRow } from "@/lib/guides/workGuides";
 
 const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "").trim();
 const two = (n: number) => String(n).padStart(2, "0");
@@ -48,6 +52,8 @@ const WorkCase = () => {
   const [current, setCurrent] = useState("");
   const [others, setOthers] = useState<WorkCardItem[]>([]);
   const [approvedIds, setApprovedIds] = useState<Set<string>>(new Set());
+  const [guideLive, setGuideLive] = useState(false);
+  const guide = WORK_GUIDES[slug];
 
   usePageMeta({
     title: item?.meta_title || item?.title || "Work",
@@ -93,6 +99,32 @@ const WorkCase = () => {
     });
     return () => { cancelled = true; };
   }, []);
+
+  /* The free guide links only once its page is published: a guide still
+     being written must never be a dead link. A failed check hides it. */
+  useEffect(() => {
+    let cancelled = false;
+    setGuideLive(false);
+    if (!guide) return;
+    (async () => {
+      const { data } = await supabase
+        .from("cms_pages")
+        .select("slug")
+        .eq("slug", guideSlug(guide))
+        .eq("status", "published")
+        .maybeSingle();
+      if (!cancelled) setGuideLive(Boolean(data));
+    })().catch(() => {
+      if (!cancelled) setGuideLive(false);
+    });
+    return () => { cancelled = true; };
+  }, [guide]);
+
+  /* The closing booking block, titled with this piece's problem. */
+  const contactRows = useMemo(
+    () => [struggleContactRow(`work-${slug}-contact`, guide?.struggle || "Facing something similar?")],
+    [slug, guide],
+  );
 
   const related = useMemo(
     () => (item ? pickRelatedWork(others, { slug: item.slug, pillar: item.pillar }) : []),
@@ -287,6 +319,7 @@ const WorkCase = () => {
         )}
 
         <section aria-labelledby="case-next" className="work-gutter case-next-section">
+          <h2 id="case-next" className="sr-only">Next steps</h2>
           <div className="work-column case-next">
             {pillar && serviceSlug && (
               <Link to={`/services/${serviceSlug}/`} className="mc-card-glass mc-card-lift case-next-card">
@@ -297,15 +330,18 @@ const WorkCase = () => {
                 </span>
               </Link>
             )}
-            <div className="mc-card-glass case-next-card">
-              <h2 id="case-next" className="case-next-title">Facing something similar?</h2>
-              <p className="work-count">Book a free 30-minute call and we will talk it through.</p>
-              <Link to="/#contact" className="case-next-button">
-                Book a free call
+            {guide && guideLive && (
+              <Link to={guidePath(guide)} className="mc-card-glass mc-card-lift case-next-card">
+                <span className="work-filter-name">Free guide</span>
+                <span className="case-next-service">{guide.title}</span>
+                <span className="case-next-link">
+                  Read the guide <span aria-hidden>→</span>
+                </span>
               </Link>
-            </div>
+            )}
           </div>
         </section>
+        <RowsRenderer rows={contactRows as Parameters<typeof RowsRenderer>[0]["rows"]} promoteHeading={false} />
       </main>
       <Footer
         breadcrumbTrail={[{ name: "Home", path: "/" }, { name: "Work", path: "/work/" }, { name: item.title }]}

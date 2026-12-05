@@ -127,12 +127,36 @@ const Navbar = () => {
 
   type NavItem =
     | { kind: "link"; label: string; href: string }
-    | { kind: "dropdown"; label: string; href: string; items: { label: string; href: string }[] };
+    | {
+        kind: "dropdown";
+        label: string;
+        href: string;
+        items: { label: string; href: string }[];
+        /** Path prefix that marks the whole menu active (Services only). */
+        section?: string;
+      };
+
+  // A top link with `items` opens a small menu of its own, built like the
+  // Services menu (owner, 5 Dec 2026: "Blog & guides" holds Blog and Free
+  // guides, so the bar keeps its length).
+  type RawLink = { label: string; href: string; items?: unknown };
+  const isChild = (c: unknown): c is { label: string; href: string } => {
+    const o = c as { label?: unknown; href?: unknown } | null;
+    return Boolean(o && typeof o.label === "string" && typeof o.href === "string" && o.label && o.href);
+  };
+  const toNavItem = (l: RawLink): NavItem => {
+    const children = Array.isArray(l.items)
+      ? l.items.filter(isChild).map((c) => ({ label: c.label, href: c.href }))
+      : [];
+    return children.length > 0
+      ? { kind: "dropdown", label: l.label, href: l.href || "", items: children }
+      : { kind: "link", label: l.label, href: l.href };
+  };
 
   const baseLinks: NavItem[] = navLoading
     ? []
     : [
-        ...links.map((l: any) => ({ kind: "link" as const, label: l.label, href: l.href })),
+        ...links.map((l: RawLink) => toNavItem(l)),
         ...(showBlogLink ? [{ kind: "link" as const, label: "Blog", href: "/blog/" }] : []),
       ];
 
@@ -143,6 +167,7 @@ const Navbar = () => {
       label: servicesLabel,
       href: servicesHref,
       items: subLinks.map((l: any) => ({ label: l.label, href: l.href })),
+      section: "/services",
     });
   }
 
@@ -292,7 +317,7 @@ const Navbar = () => {
               const active =
                 (item.href && isActive(item.href)) ||
                 item.items.some((s) => isActive(s.href)) ||
-                location.pathname.startsWith("/services");
+                (item.section ? location.pathname.startsWith(item.section) : false);
               const open = openDropdown === item.label;
               return (
                 <div
@@ -478,7 +503,7 @@ const Navbar = () => {
                       onClick={(e) => (item.href ? handleNavClick(e, item.href) : e.preventDefault())}
                       className="mobile-nav-link font-body text-sm uppercase tracking-[0.2em] transition-colors duration-200"
                       style={{
-                        color: location.pathname.startsWith("/services")
+                        color: (item.section ? location.pathname.startsWith(item.section) : item.items.some((s) => isActive(s.href)))
                           ? "hsl(var(--primary))"
                           : "hsl(var(--foreground) / 0.65)",
                       }}

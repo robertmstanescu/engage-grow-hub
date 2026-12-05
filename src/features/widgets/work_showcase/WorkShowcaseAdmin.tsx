@@ -47,6 +47,7 @@ const WorkShowcaseAdmin = ({ content, onChange }: Props) => {
   return (
     <div className="space-y-4">
       <Field label="Heading" value={typeof c.title === "string" ? c.title : "Selected work"} onChange={(v) => onChange("title", v)} />
+      <Field label="Line under the heading" value={typeof c.subtitle === "string" ? c.subtitle : ""} onChange={(v) => onChange("subtitle", v)} hint="A short handwritten line. Empty hides it." />
       <Field label="Button text" value={typeof c.link_label === "string" ? c.link_label : "All work"} onChange={(v) => onChange("link_label", v)} hint="The button leads to the Work page. Empty hides it." />
       <SectionBox group label={`Cards, large first (${ids.length} of ${SHOWCASE_MAX})`}>
         {ids.length > 0 && (

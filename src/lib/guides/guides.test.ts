@@ -1,0 +1,163 @@
+/**
+ * The free guides: every Work piece has exactly one guide link, every
+ * written guide follows the owner's copy rules, and the rows each guide
+ * becomes carry what the live page and the prerender rely on.
+ */
+import { WORK_PORTFOLIO } from "@/lib/work/entries";
+import { GUIDES } from "./entries";
+import { buildGuideRows, buildGuidesIndexRows, linkFor, type GuideEntry } from "./guides";
+import { WORK_GUIDES, guidePath, struggleContactRow } from "./workGuides";
+
+const SERVICE_SLUGS = [
+  "internal-communications",
+  "employee-experience",
+  "pay-transparency",
+  "people-operations",
+  "fractional-hrbp",
+  "manager-enablement",
+];
+
+/** Every visible string of a guide, FAQ questions apart (a reader's question may say "not"). */
+const copyOf = (g: GuideEntry): string[] => [
+  g.metaTitle,
+  g.metaDescription,
+  g.answer,
+  g.accent ?? "",
+  g.intro,
+  g.when.title,
+  ...g.when.paras,
+  g.steps.title,
+  ...g.steps.items.flatMap((i) => [i.title, i.text]),
+  g.adapt.title,
+  ...g.adapt.items.flatMap((i) => [i.title, i.text]),
+  g.template.title,
+  g.template.intro,
+  g.template.fold,
+  ...g.template.lines,
+  g.proof.title,
+  ...g.proof.paras,
+  ...g.faq.map((f) => f.a),
+];
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+const NEGATION = /\b(not|no|never|nobody|nothing|none|without)\b|n't\b/i;
+
+describe("work guide links", () => {
+  it("pair every Work piece with one guide", () => {
+    const workSlugs = WORK_PORTFOLIO.map((e) => e.slug).sort();
+    expect(Object.keys(WORK_GUIDES).sort()).toEqual(workSlugs);
+  });
+
+  it("use unique guide slugs and titles", () => {
+    const links = Object.values(WORK_GUIDES);
+    expect(new Set(links.map((l) => l.guide)).size).toBe(links.length);
+    expect(new Set(links.map((l) => l.title)).size).toBe(links.length);
+    for (const l of links) expect(l.guide).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("ask the page's problem as a question", () => {
+    for (const l of Object.values(WORK_GUIDES)) {
+      expect(l.struggle).toMatch(/^Struggling .+\?$/);
+      expect(l.struggle).not.toMatch(NEGATION);
+    }
+  });
+
+  it("close on a booking block that the #contact links land on", () => {
+    const r = struggleContactRow("x", "Struggling with <this>?");
+    expect(r.type).toBe("contact");
+    expect(r.strip_title).toBe("Contact");
+    expect(r.content.title_lines[0]).toBe("<p>Struggling with &lt;this&gt;?</p>");
+  });
+});
+
+describe("guide entries", () => {
+  it("write one guide per Work piece, at most", () => {
+    const works = GUIDES.map((g) => g.work);
+    expect(new Set(works).size).toBe(works.length);
+    for (const g of GUIDES) expect(WORK_GUIDES[g.work]).toBeDefined();
+  });
+
+  it("sit in the same service as their Work piece", () => {
+    for (const g of GUIDES) {
+      const work = WORK_PORTFOLIO.find((e) => e.slug === g.work);
+      expect(work?.pillar, g.work).toBe(g.pillar);
+    }
+  });
+
+  it.each(GUIDES.map((g) => [g.work, g] as const))("%s follows the copy rules", (_slug, g) => {
+    for (const line of copyOf(g)) {
+      expect(line, line).not.toMatch(/[—–]/);
+      expect(line, line).not.toMatch(NEGATION);
+      expect(line, line).not.toMatch(/\b(actually|genuinely|delve|leverage|seamless|journey|landscape|crucial|robust)\b/i);
+      expect(line, line).not.toMatch(/Robert-Marian/);
+    }
+    expect(g.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(g.metaDescription.length).toBeGreaterThanOrEqual(120);
+    expect(g.metaDescription.length).toBeLessThanOrEqual(165);
+    expect(words(g.intro)).toBeGreaterThanOrEqual(35);
+    expect(words(g.intro)).toBeLessThanOrEqual(65);
+    expect(g.answer).toContain("Robert Stănescu");
+    expect(g.steps.items.length).toBeGreaterThanOrEqual(4);
+    expect(g.adapt.items.length).toBeGreaterThanOrEqual(3);
+    expect(g.template.lines.length).toBeGreaterThanOrEqual(5);
+    expect(g.faq.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("link only to pages that exist", () => {
+    const work = new Set(WORK_PORTFOLIO.map((e) => e.slug));
+    const guides = new Set(GUIDES.map((g) => linkFor(g).guide));
+    for (const g of GUIDES) {
+      for (const line of copyOf(g)) {
+        for (const [, href] of line.matchAll(/\]\((\/[^)]*)\)/g)) {
+          const w = href.match(/^\/work\/([a-z0-9-]+)\/$/);
+          const s = href.match(/^\/services\/([a-z0-9-]+)\/$/);
+          const gd = href.match(/^\/guides\/([a-z0-9-]+)\/$/);
+          const ok = (w && work.has(w[1])) || (s && SERVICE_SLUGS.includes(s[1])) || (gd && guides.has(gd[1]));
+          expect(ok, `${g.work}: ${href}`).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it("point to their own Work page as the worked example", () => {
+    for (const g of GUIDES) expect(g.proof.paras.join(" ")).toContain(`(/work/${g.work}/)`);
+  });
+
+  it("keep pay transparency guides general", () => {
+    for (const g of GUIDES.filter((x) => x.pillar === "pay")) {
+      expect(g.proof.paras.join(" ")).toMatch(/general information/);
+      expect(g.proof.paras.join(" ")).toMatch(/lawyer/);
+    }
+  });
+});
+
+describe("guide rows", () => {
+  const g = GUIDES[0];
+  const rows = buildGuideRows(g, "alt");
+
+  it("open on a hero that names the Work piece for the prerender", () => {
+    expect(rows[0].type).toBe("hero");
+    expect(rows[0].content.work_slug).toBe(g.work);
+    expect(rows[0].content.answer).toBe(g.answer);
+    expect(rows[0].content.cta_url).toBe("#contact");
+  });
+
+  it("end on the booking block with the guide's own question", () => {
+    const last = rows[rows.length - 1];
+    expect(last.type).toBe("contact");
+    expect((last.content.title_lines as string[])[0]).toContain(linkFor(g).struggle.replace(/'/g, "'"));
+  });
+
+  it("carry a dated FAQ and the folded template", () => {
+    const faq = rows.find((r) => r.type === "faq");
+    expect(faq?.content.last_checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const template = rows.find((r) => r.strip_title === "Template");
+    expect(String(template?.content.folded_body)).toMatch(/^<ol>/);
+  });
+
+  it("list every guide on the index, linked", () => {
+    const index = buildGuidesIndexRows(GUIDES);
+    const links = index.flatMap((r) => ((r.content.cards as { link_url: string }[] | undefined) ?? []).map((c) => c.link_url));
+    expect(links.sort()).toEqual(GUIDES.map((x) => guidePath(linkFor(x))).sort());
+    expect(index[index.length - 1].type).toBe("contact");
+  });
+});

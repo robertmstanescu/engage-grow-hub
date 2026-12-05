@@ -33,7 +33,7 @@ const CategoryPill = ({ category }: { category: string }) => {
   const catColors = getCategoryColors(category);
   return (
     <span
-      className="lg-tag font-body text-[11px] font-bold tracking-[0.14em] uppercase px-3 py-1.5 rounded-full"
+      className="lg-tag font-body text-[11px] font-bold tracking-[0.05em] uppercase px-2.5 py-1.5 rounded-full min-w-0 truncate"
       style={{ backgroundColor: catColors.bgColor, color: catColors.textColor }}
     >
       {category}
@@ -102,10 +102,12 @@ const GridCard = ({ post }: { post: BlogPost }) => (
       className="align-card-inner glass rounded-3xl overflow-hidden flex flex-col h-full min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:glow-accent [overflow-wrap:anywhere]"
     >
       {post.cover_image ? <CardCover post={post} heightClass="h-[200px]" /> : <span className="align-empty" aria-hidden />}
-      <div className="px-6 pt-6 pb-3 flex flex-wrap items-center gap-2.5 min-w-0">
+      {/* Chip and date share one line (owner, 5 Dec 2026): a wrapped date
+          made this row taller in one card and pushed the chips off level. */}
+      <div className="px-6 pt-6 pb-3 flex flex-nowrap items-center gap-2 min-w-0 self-start">
         <CategoryPill category={post.category} />
         {post.published_at && (
-          <span className="font-body text-[13px]" style={{ color: "hsl(var(--muted-foreground))" }}>
+          <span className="font-body text-[13px] whitespace-nowrap shrink-0" style={{ color: "hsl(var(--muted-foreground))" }}>
             {formatDate(post.published_at)}
           </span>
         )}
@@ -116,8 +118,11 @@ const GridCard = ({ post }: { post: BlogPost }) => (
       >
         {post.title}
       </h3>
-      <p className="px-6 pb-6 font-body text-[15px] leading-[1.6] line-clamp-3 flex-grow" style={{ color: "hsl(var(--muted-foreground))" }}>
-        {post.excerpt || ""}
+      {/* The clamp sits on the inner span: on an element with bottom
+          padding, a clamped fourth line shows through the padding and
+          the text runs into the card's edge. */}
+      <p className="px-6 pb-6 font-body text-[15px] leading-[1.6] flex-grow" style={{ color: "hsl(var(--muted-foreground))" }}>
+        <span className="line-clamp-3">{post.excerpt || ""}</span>
       </p>
     </Link>
   </article>
