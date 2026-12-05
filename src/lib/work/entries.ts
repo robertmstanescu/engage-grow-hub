@@ -1,5 +1,6 @@
 /**
- * The 21 Work pieces, in the order of the owner's portfolio doc.
+ * The 23 Work pieces: the 21 of the owner's portfolio doc, then 22 and
+ * 23 (manager training, owner's facts of 5 Dec 2026).
  *
  * Voice: the owner's (my-writing-style), in plain confidence. Cases are
  * told in the third person as Robert's own work; playbooks use "we" for
@@ -1699,6 +1700,180 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     ],
     questions: [
       "This sits under Manager Enablement as the doc set it. Would People Operations suit it better?",
+    ],
+  },
+
+  /* ── 22 ─────────────────────────────────────────────────────────── */
+  {
+    n: 22,
+    slug: "manager-training-compensation-changes",
+    type: "case",
+    pillar: "mgr",
+    title: "Training 300 managers to explain an incentive plan change",
+    summary:
+      "How Robert and Total Rewards prepared 300 managers in 36 countries to explain a sales incentive change, in four sessions in 2025.",
+    metaTitle: "Manager training for compensation changes: a case study",
+    metaDescription:
+      "How 300 managers in 36 countries learned to explain a sales incentive change: playbooks for managers and staff, an intranet hub and four sessions.",
+    aiSummary:
+      `Case study. In 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) partnered with the Total Rewards team to train about 300 managers in 36 countries to explain changes to the sales team's short-term incentive and to their compensation and benefits. He translated the policy into separate playbooks for managers and for employees, published them on the intranet, built the slide deck Total Rewards used to run the training and scheduled four sessions: two for APAC and EMEA, two for EMEA and the Americas. The page describes the communication work only, never pay details.`,
+    honestyLabel: "Real work, South Pole, 2025",
+    roleTitle: SPECIALIST,
+    year: "2025",
+    tags: ["Manager training", "Compensation communication", "Sales incentives", "Total Rewards"],
+    cardStyle: "number",
+    metric: "300",
+    metricLabel: "managers in 36 countries",
+    pullLine: "Managers get the answers before their people ask the questions.",
+    cover: {
+      source: "Architecture/architecture-dark-stage-spotlight-chair-table.jpg",
+      alt: "A single chair and table under a spotlight on a dark stage, ready for a session to start.",
+    },
+    diagram: {
+      kind: "flow",
+      title: "From policy to manager conversation",
+      nodes: [
+        { label: "Read the policy", note: "With Total Rewards" },
+        { label: "Write two playbooks", note: "Managers and employees" },
+        { label: "Publish on the intranet", note: "One place to look" },
+        { label: "Build the deck", note: "Total Rewards presents" },
+        { label: "Run four sessions", note: "Across three regions" },
+      ],
+    },
+    proofs: ["countries"],
+    featuredHome: false,
+    related: ["manager-conversation-guide", "policy-explainers"],
+    sections: [
+      {
+        kind: "text",
+        eyebrow: "The problem",
+        title: "A policy written for specialists, explained by managers",
+        paras: [
+          "In 2025 South Pole changed the short-term incentive for its sales team, along with parts of their compensation and benefits. The policy came from Total Rewards, written for the people who design pay plans.",
+          "The people who had to explain it were about 300 managers in 36 countries. Each one needed to answer the same questions the same way, in their own team meetings, often within days.",
+        ],
+      },
+      {
+        kind: "steps",
+        eyebrow: "What Robert did",
+        title: "Policy in, plain words and a training plan out",
+        steps: [
+          { title: "Partnered with Total Rewards", text: "Robert worked with the Total Rewards team as their communication partner for the change." },
+          { title: "Translated the policy", text: "He turned the policy into plain language: what changes, for whom, from when and where to ask." },
+          { title: "Wrote two playbooks", text: "One guide for managers, so they could lead the conversation, and one for employees, so they could read the change for themselves." },
+          { title: "Published them on the intranet", text: "Both playbooks went on the intranet, so managers and their teams read from the same page." },
+          { title: "Built the training deck", text: "He built the slide deck Total Rewards used to run the training sessions." },
+          { title: "Scheduled four sessions", text: "Two sessions for APAC and EMEA and two for EMEA and the Americas, so every manager could join live in working hours." },
+        ],
+      },
+      { kind: "diagram", caption: "How the policy became a manager conversation.", alt: "Diagram in five steps: read the policy with Total Rewards, write playbooks for managers and employees, publish them on the intranet, build the deck Total Rewards presents, run four sessions across three regions." },
+      {
+        kind: "text",
+        eyebrow: "What changed",
+        title: "One message, told 300 times",
+        paras: [
+          "About 300 managers in 36 countries heard the change explained the same way and had a playbook to hand when their people asked. Their teams had their own guide on the intranet. No outcome figure is on record, so none is shown here.",
+          "This is the core of [Manager Enablement](/services/manager-enablement): managers ready before the conversation starts. The same plain-words approach runs through the [manager conversation guide](/work/manager-conversation-guide/), and it is how [Pay Transparency](/services/pay-transparency) work starts too.",
+        ],
+      },
+    ],
+    faq: [
+      { q: "How do you train managers to explain a compensation change?", a: "Give them the change in plain words, a playbook for the conversation and a live session where they can ask questions. Here that meant separate playbooks for managers and employees, published on the intranet, and four sessions run with Total Rewards." },
+      { q: "What should a manager playbook for an incentive change include?", a: "What changes, for whom and from when, the questions people are likely to ask and where to send anything the manager cannot answer. A matching guide for employees lets people read the change for themselves." },
+      { q: "How do you run manager training across time zones?", a: "Repeat the session so each region joins in working hours. Here four sessions covered 300 managers: two for APAC and EMEA and two for EMEA and the Americas." },
+    ],
+    questions: [
+      "Did managers get their playbook before the sessions, or at the same time as employees?",
+      "May the page name the intranet (LumApps)?",
+      "Is there a quote from Total Rewards or a manager we could use?",
+      "300 managers and four sessions in 2025 appear as numbers on the page (your figures, 5 Dec 2026). OK?",
+    ],
+  },
+
+  /* ── 23 ─────────────────────────────────────────────────────────── */
+  {
+    n: 23,
+    slug: "inclusion-training-leaders-and-employees",
+    type: "case",
+    pillar: "mgr",
+    title: "Inclusion training in two tracks, for leaders and for employees",
+    summary:
+      "Inclusion training at South Pole from 2023 to 2025: built for leaders first, then opened to all 1,200 people in a separate track.",
+    metaTitle: "Inclusion training for leaders and employees: case study",
+    metaDescription:
+      "How a 1,200-person climate consultancy ran inclusion training from 2023 to 2025, with a leaders' track on trusting their people and one for staff.",
+    aiSummary:
+      `Case study. From 2023 to 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) set up inclusion training on inclusive language, racial bias and sexual harassment. It started for managers and leaders in 2023 and was then opened to all staff, about 1,200 people at the time, in two tracks: one for leaders and one for employees, because their responsibilities differ. The leaders' track added training on believing in and empowering their people. He wrote part of it, outsourced part and licensed part from OpenSesame, and the training was revisited every year.`,
+    honestyLabel: "Real work, South Pole, 2023 to 2025",
+    roleTitle: SPECIALIST,
+    year: "2023 to 2025",
+    tags: ["Inclusion training", "Leadership training", "Manager training", "OpenSesame"],
+    cardStyle: "photo",
+    metric: "1,200",
+    metricLabel: "employees in scope",
+    pullLine: "Same values for everyone, different training for different responsibilities.",
+    cover: {
+      source: "People/people-group-silhouette-sunset-celebration.jpg",
+      alt: "A group of people in silhouette against a sunset sky, arms raised together.",
+    },
+    diagram: {
+      kind: "flow",
+      title: "Two tracks, refreshed each year",
+      nodes: [
+        { label: "Leaders first", note: "Launched in 2023" },
+        { label: "Build or buy", note: "Written, outsourced, licensed" },
+        { label: "Leaders' track", note: "Plus trust and empowerment" },
+        { label: "Employees' track", note: "Open to all staff" },
+        { label: "Revisit yearly", note: "2024 and 2025" },
+      ],
+    },
+    proofs: ["countries"],
+    featuredHome: false,
+    related: ["mandatory-training", "manager-training-compensation-changes"],
+    sections: [
+      {
+        kind: "text",
+        eyebrow: "The problem",
+        title: "Leaders set the tone, so they went first",
+        paras: [
+          "South Pole needed inclusion training that held people to the same standard on inclusive language, racial bias and sexual harassment. Leaders shape how a team treats each other, so the training started with them.",
+          "Once it was running, the company decided everyone should have it. A leader and a new joiner carry different responsibilities, so one course for both would have fitted neither.",
+        ],
+      },
+      {
+        kind: "steps",
+        eyebrow: "What Robert did",
+        title: "One programme, two tracks",
+        steps: [
+          { title: "Started with leaders", text: "In 2023 the training launched for managers and leaders." },
+          { title: "Built or bought each part", text: "Robert wrote some modules himself, outsourced some and licensed some from OpenSesame." },
+          { title: "Split it in two", text: "When the training opened to all staff, about 1,200 people at the time, it became two tracks: one for leaders and one for employees." },
+          { title: "Added a leaders' module", text: "The leaders' track also covered believing in and empowering their people, because a leader's job is to make room for others." },
+          { title: "Ran it through the learning platform", text: "Each track went to its own audience in HowNow, with completion tracked.", reconstructed: true },
+          { title: "Revisited it every year", text: "The training came back in 2024 and 2025, reviewed and updated each time." },
+        ],
+      },
+      { kind: "diagram", caption: "How the inclusion training grew from leaders to everyone.", alt: "Diagram in five steps: training for leaders first in 2023, modules written, outsourced or licensed, a leaders' track with trust and empowerment, an employees' track open to all staff, revisited every year in 2024 and 2025." },
+      {
+        kind: "text",
+        eyebrow: "What changed",
+        title: "Everyone trained to the same standard, in their own role",
+        paras: [
+          "From 2023 to 2025 the training reached from the leadership team to the whole company, about 1,200 people, each in the track that matched their job. Leaders also learned to trust and empower their teams. No completion figure is shown here.",
+          "Training leaders for the part only they can play is what [Manager Enablement](/services/manager-enablement) is for. The same build-or-buy choice runs through the [mandatory training](/work/mandatory-training/) programme, and the same split between a guide for leaders and one for employees shaped the [incentive change training](/work/manager-training-compensation-changes/).",
+        ],
+      },
+    ],
+    faq: [
+      { q: "Should leaders get different inclusion training from employees?", a: "Yes, when their responsibilities differ. Here everyone covered inclusive language, racial bias and sexual harassment, and leaders also had training on believing in and empowering their people." },
+      { q: "How often should inclusion training be refreshed?", a: "Every year is a good rhythm. This programme launched in 2023 and was revisited in 2024 and 2025." },
+      { q: "Should you build or buy inclusion training?", a: "A mix works. Here some modules were written in-house, some outsourced and some licensed from OpenSesame." },
+    ],
+    questions: [
+      "Was the training run in HowNow with completion tracked, as written?",
+      "Is \"believing in and empowering their people\" the right wording for the leaders' module?",
+      "The mandatory training page mentions the leadership incidents behind this training; this page leaves them out. Should both say the same?",
+      "1,200 is shown as the headcount in scope, not as completions. Do you want a completion number instead?",
     ],
   },
 ];

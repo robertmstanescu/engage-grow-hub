@@ -11,10 +11,10 @@ const slugs = new Set(WORK_PORTFOLIO.map((e) => e.slug));
 const publicFile = (p: string) => path.join(__dirname, "../../../public", p);
 
 describe("work portfolio data", () => {
-  it("has the 21 pieces, numbered once each, with unique slugs", () => {
-    expect(WORK_PORTFOLIO).toHaveLength(21);
-    expect(new Set(WORK_PORTFOLIO.map((e) => e.n)).size).toBe(21);
-    expect(slugs.size).toBe(21);
+  it("has the 23 pieces, numbered once each, with unique slugs", () => {
+    expect(WORK_PORTFOLIO).toHaveLength(23);
+    expect(new Set(WORK_PORTFOLIO.map((e) => e.n)).size).toBe(23);
+    expect(slugs.size).toBe(23);
   });
 
   it.each(WORK_PORTFOLIO.map((e) => [e.slug, e]))("%s fits the database and search limits", (_s, e) => {
