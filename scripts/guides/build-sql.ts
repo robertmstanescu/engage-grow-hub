@@ -92,3 +92,9 @@ const sql = [
 
 fs.writeFileSync(out, sql);
 console.log(`wrote ${out}: ${pages.length} pages`);
+
+// The same pages as JSON, for loading through pg_net when a SQL file is too
+// large for the builder's query tool (docs/guides/load-from-json.sql).
+const json = out.replace(/\.sql$/, ".json");
+fs.writeFileSync(json, JSON.stringify(pages));
+console.log(`wrote ${json}`);
