@@ -1,5 +1,5 @@
 /**
- * Work portfolio — the 21 pieces for /work, as data.
+ * Work portfolio — the 23 pieces for /work, as data.
  *
  * Source: the owner's portfolio doc ("TMC · Website: work portfolio
  * template sheet") plus his confirmed career record. Nothing here talks
@@ -53,7 +53,7 @@ export type Section =
   | { kind: "quote"; quote: string; name: string; role: string; avatar?: string; avatarAlt?: string; nameUrl?: string };
 
 export interface PortfolioEntry {
-  /** Number in the portfolio doc (01 to 21). */
+  /** Number in the portfolio doc (01 to 23). */
   n: number;
   slug: string;
   type: WorkType;

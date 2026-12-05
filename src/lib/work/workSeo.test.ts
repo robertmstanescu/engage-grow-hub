@@ -61,7 +61,7 @@ describe("work SEO data", () => {
 
   it("lists every piece in llms.txt with its type, service and facts", () => {
     const lines = workLlmsLines(WORK_PORTFOLIO.map(asRow), abs);
-    expect(lines).toHaveLength(21);
+    expect(lines).toHaveLength(23);
     expect(lines[0]).toMatch(/^- \[Town Halls people turned up for\]\(https:\/\/example\.com\/work\/town-halls\/\): Case study, Internal Communications\. Case study\./);
   });
 
