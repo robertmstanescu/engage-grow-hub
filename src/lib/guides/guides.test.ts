@@ -154,10 +154,16 @@ describe("guide rows", () => {
     expect(String(template?.content.folded_body)).toMatch(/^<ol>/);
   });
 
-  it("list every guide on the index, linked", () => {
+  it("build the index as hero, guide library and contact", () => {
     const index = buildGuidesIndexRows(GUIDES);
-    const links = index.flatMap((r) => ((r.content.cards as { link_url: string }[] | undefined) ?? []).map((c) => c.link_url));
-    expect(links.sort()).toEqual(GUIDES.map((x) => guidePath(linkFor(x))).sort());
-    expect(index[index.length - 1].type).toBe("contact");
+    expect(index.map((r) => r.type)).toEqual(["hero", "guide_library", "contact"]);
+  });
+
+  it("give every guide hero its service, so the library can sort it", () => {
+    for (const g of GUIDES) {
+      const hero = buildGuideRows(g, "alt")[0];
+      expect(hero.content.pillar).toBe(g.pillar);
+      expect(hero.content.work_slug).toBe(g.work);
+    }
   });
 });

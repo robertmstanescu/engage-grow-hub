@@ -242,6 +242,7 @@ export const ROW_TYPES = [
   "quote_band",
   "cta_band",
   "from_the_blog",
+  "guide_library",
   "work_teaser",
   "work_showcase",
   "world_map",

@@ -339,7 +339,22 @@ async function main() {
   /* What rows need to print as the live page shows them: who a FAQ's
      "Last checked" line credits, the work items a work teaser resolves
      to, and the shared line under "Book a free call". */
-  const rowsOpts = { checker: founderName, workItems, bookingNote: section("contact").button_note || "" };
+  /* Each Work piece has a free guide (a `guides/...` CMS page whose hero
+     names the piece in `work_slug`). The live page links to it and closes
+     on the booking block titled with the guide's "Struggling with ...?"
+     line, so the prerender prints both. */
+  const guideForWork = new Map();
+  for (const page of cmsPages) {
+    if (!page.slug || !isGuideSlug(page.slug)) continue;
+    const widgets = flattenWidgets(Array.isArray(page.page_rows) ? page.page_rows : []);
+    const workSlug = widgets.find((w) => w.type === "hero")?.data?.work_slug;
+    if (!workSlug) continue;
+    const struggle = plain(widgets.find((w) => w.type === "contact")?.data?.title_lines?.[0], 200);
+    guideForWork.set(String(workSlug), { path: cmsPagePath(page.slug), title: page.title, struggle });
+  }
+  /** Every published guide, for the guides library row (in page order). */
+  const guideList = [...guideForWork.values()];
+  const rowsOpts = { checker: founderName, workItems, guides: guideList, bookingNote: section("contact").button_note || "" };
   /** The founder as Work items reference him (by @id). */
   const personLd = {
     "@id": founderId(origin),
@@ -633,19 +648,6 @@ async function main() {
       sitemap: { lastmod: latestWorkTimestamp, changefreq: "weekly", priority: "0.8" },
     });
 
-    /* Each Work piece has a free guide (a `guides/...` CMS page whose hero
-       names the piece in `work_slug`). The live page links to it and closes
-       on the booking block titled with the guide's "Struggling with ...?"
-       line, so the prerender prints both. */
-    const guideForWork = new Map();
-    for (const page of cmsPages) {
-      if (!page.slug || !isGuideSlug(page.slug)) continue;
-      const widgets = flattenWidgets(Array.isArray(page.page_rows) ? page.page_rows : []);
-      const workSlug = widgets.find((w) => w.type === "hero")?.data?.work_slug;
-      if (!workSlug) continue;
-      const struggle = plain(widgets.find((w) => w.type === "contact")?.data?.title_lines?.[0], 200);
-      guideForWork.set(String(workSlug), { path: cmsPagePath(page.slug), title: page.title, struggle });
-    }
     const workGuideHtml = (slug) => {
       const g = guideForWork.get(slug);
       if (!g) return "";

@@ -11,6 +11,11 @@ import { useSiteContent } from "@/hooks/useSiteContent";
 import usePageMeta from "@/hooks/usePageMeta";
 import type { PageRow } from "@/types/rows";
 import { RowsRenderer } from "@/features/site/rows/PageRows";
+import Shelf from "@/features/site/shelf/Shelf";
+import { PILLAR_NAMES } from "@/features/site/work/workLabels";
+
+/** Blog categories are the six services plus General (CLAUDE.md). */
+const SERVICE_ORDER = Object.values(PILLAR_NAMES);
 
 interface BlogPost {
   slug: string;
@@ -93,10 +98,14 @@ const LeadCard = ({ post }: { post: BlogPost }) => (
   </article>
 );
 
-const GridCard = ({ post }: { post: BlogPost }) => (
+const GridCard = ({ post, asItem = false }: { post: BlogPost; asItem?: boolean }) => {
+  // Inside a shelf the card is the list item itself, so the subgrid chain
+  // (track > card > link) stays unbroken.
+  const Tag = asItem ? "li" : "article";
+  return (
   // Four shared rows (picture, date line, title, excerpt) so every card in a
   // line starts its title and its excerpt at the same height.
-  <article className="group h-full min-w-0 align-card" style={{ ["--slots" as string]: 4 }}>
+  <Tag className="group h-full min-w-0 align-card" style={{ ["--slots" as string]: 4 }}>
     <Link
       to={`/blog/${post.slug}/`}
       className="align-card-inner glass rounded-3xl overflow-hidden flex flex-col h-full min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:glow-accent [overflow-wrap:anywhere]"
@@ -125,44 +134,9 @@ const GridCard = ({ post }: { post: BlogPost }) => (
         <span className="line-clamp-3">{post.excerpt || ""}</span>
       </p>
     </Link>
-  </article>
-);
-
-const CategoryChip = ({
-  label,
-  dotColor,
-  selected,
-  onClick,
-}: {
-  label: string;
-  dotColor?: string;
-  selected: boolean;
-  onClick: () => void;
-}) => (
-  <button
-    type="button"
-    aria-pressed={selected}
-    onClick={onClick}
-    className={`${selected ? "lg-dark" : "lg-light"} inline-flex items-center gap-2 h-11 px-[18px] rounded-full font-body text-sm transition-colors`}
-    style={{
-      ...(selected ? { backgroundColor: "hsl(var(--deep))" } : null),
-      color: selected ? "hsl(var(--deep-fg))" : "hsl(var(--deep))",
-      fontWeight: selected ? 600 : 500,
-    }}
-  >
-    {dotColor && (
-      <span
-        aria-hidden="true"
-        className="w-[9px] h-[9px] rounded-full"
-        style={{
-          backgroundColor: dotColor,
-          boxShadow: selected ? "0 0 0 2px hsl(0 0% 100%)" : undefined,
-        }}
-      />
-    )}
-    {label}
-  </button>
-);
+  </Tag>
+  );
+};
 
 const Blog = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -233,10 +207,16 @@ const Blog = () => {
     fetchPosts();
   }, []);
 
+  // Services first, in the site's order, then General, then anything else.
   const categories = useMemo(() => {
     const set = new Set(posts.map((p) => p.category).filter(Boolean));
-    return Array.from(set).sort();
+    const known = [...SERVICE_ORDER, "General"].filter((c) => set.has(c));
+    const rest = Array.from(set).filter((c) => !known.includes(c)).sort();
+    return [...known, ...rest];
   }, [posts]);
+  const countFor = (cat: string) => posts.filter((p) => p.category === cat).length;
+  // No category or tag picked: the newest post leads, then one row per category.
+  const browsing = selectedCategory === "all" && !selectedTag;
 
   const filteredPosts = useMemo(() => {
     let list = posts;
@@ -290,33 +270,56 @@ const Blog = () => {
         </div>
       </header>
 
-      <section aria-label="Filter articles" className="px-8">
-        <div className="max-w-[1280px] mx-auto flex flex-wrap items-center gap-2.5">
-          <CategoryChip
-            label="All articles"
-            selected={selectedCategory === "all"}
-            onClick={() => setCategory("all")}
-          />
-          {categories.map((cat) => (
-            <CategoryChip
-              key={cat}
-              label={cat}
-              dotColor={getCategoryColors(cat).bgColor}
-              selected={selectedCategory === cat}
-              onClick={() => setCategory(cat)}
-            />
-          ))}
-        </div>
-      </section>
+      {posts.length > 0 && (
+        <section aria-label="Filter articles" className="work-gutter">
+          {/* The same toolbar as /work and the guides (owner, 5 Dec 2026):
+              one dropdown with counts instead of a row of chips. */}
+          <div className="work-column work-filter mc-card-glass">
+            <label className="work-select">
+              <span className="work-select-name">Topic</span>
+              {selectedCategory !== "all" && (
+                <span aria-hidden className="work-dot" style={{ background: getCategoryColors(selectedCategory).bgColor }} />
+              )}
+              <select value={selectedCategory} onChange={(e) => setCategory(e.target.value)}>
+                <option value="all">All topics ({posts.length})</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat} ({countFor(cat)})
+                  </option>
+                ))}
+              </select>
+              <svg aria-hidden viewBox="0 0 16 16" width="16" height="16" className="work-select-chevron">
+                <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </label>
+            <p aria-live="polite" className="work-count">
+              Showing {filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"}
+              {selectedTag && <> tagged <strong>{selectedTag}</strong></>}
+              {(selectedCategory !== "all" || selectedTag) && (
+                <>
+                  {" · "}
+                  <button
+                    type="button"
+                    className="work-clear"
+                    onClick={() => {
+                      const params = new URLSearchParams(searchParams);
+                      params.delete("category");
+                      params.delete("tag");
+                      params.set("page", "1");
+                      setSearchParams(params, { replace: true });
+                    }}
+                  >
+                    Show all
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="pt-8 pb-20 px-8">
         <div className="max-w-[1280px] mx-auto">
-          {selectedTag && (
-            <p className="font-body text-sm mb-4" style={{ color: "hsl(var(--foreground) / 0.6)" }}>
-              Tagged <strong style={{ color: "hsl(var(--foreground))" }}>{selectedTag}</strong> ·{" "}
-              <button type="button" className="underline underline-offset-4" onClick={() => setTag("")}>Show all</button>
-            </p>
-          )}
           {loading ? (
             <p
               className="font-body text-sm text-center py-12"
@@ -331,6 +334,32 @@ const Blog = () => {
             >
               No articles published yet.
             </p>
+          ) : browsing ? (
+            <div className="space-y-8">
+              {posts[0] && <LeadCard post={posts[0]} />}
+              <div className="work-shelves pt-8">
+                {categories.map((cat) => {
+                  const shelf = posts.filter((p) => p.category === cat);
+                  return (
+                    <Shelf
+                      key={cat}
+                      id={cat.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                      name={cat}
+                      color={getCategoryColors(cat).bgColor}
+                      count={shelf.length}
+                      onSeeAll={() => {
+                        setCategory(cat);
+                        document.querySelector(".work-filter")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                    >
+                      {shelf.map((post) => (
+                        <GridCard key={post.slug} post={post} asItem />
+                      ))}
+                    </Shelf>
+                  );
+                })}
+              </div>
+            </div>
           ) : (
             <div className="space-y-8">
               {leadPost && <LeadCard post={leadPost} />}
@@ -344,7 +373,7 @@ const Blog = () => {
             </div>
           )}
 
-          {totalPages > 1 && (
+          {!browsing && totalPages > 1 && (
             <nav className="flex items-center justify-center gap-2 mt-12" aria-label="Blog pagination">
               <button
                 onClick={() => setPage(currentPage - 1)}

@@ -116,8 +116,10 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       visual_layout: "half_bleed",
       visual_image_url: guideCover(g),
       visual_image_alt: coverAlt,
-      /* Read by the prerender to link the Work page back to this guide. */
+      /* Read by the prerender to link the Work page back to this guide,
+         and by the guide library to sort its card under a service. */
       work_slug: g.work,
+      pillar: g.pillar,
     }),
     row(id("when"), "text", "When to use it", {
       eyebrow: "When to use it",
@@ -183,29 +185,10 @@ export const buildGuidesIndexRows = (guides: GuideEntry[]): V1Row[] => {
       cta_url: "#contact",
     }),
   ];
-  for (const pillar of GUIDE_PILLAR_ORDER) {
-    const inPillar = guides.filter((g) => g.pillar === pillar);
-    if (!inPillar.length) continue;
-    const slug = pillarSlug(pillar);
-    out.push(
-      row(`guides-${pillar}`, "boxed", PILLAR_TITLES[pillar], {
-        eyebrow: PILLAR_TITLES[pillar],
-        title_lines: [],
-        cards: inPillar.map((g) => {
-          const link = linkFor(g);
-          return {
-            title: link.title,
-            /* The problem first, in the reader's words; the title is the fix. */
-            body: `<p>${esc(link.struggle)}</p>`,
-            icon: "lucide:BookOpen",
-            link_url: guidePath(link),
-            variant: "pillar",
-            pillar: slug,
-          };
-        }),
-      }),
-    );
-  }
+  // One block lists every published guide with a service filter and a
+  // row per service (owner, 5 Dec 2026), the same shape as /work and
+  // /blog/; it reads the guides live, so a new guide needs no edit here.
+  out.push(row("guides-library", "guide_library", "Guides", {}));
   out.push({
     ...struggleContactRow("guides-contact", "Want a hand putting a guide to work?"),
   });
