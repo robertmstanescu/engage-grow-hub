@@ -18,7 +18,7 @@ import { Link } from "react-router-dom";
 import type { PageRow } from "@/types/rows";
 import { supabase } from "@/integrations/supabase/client";
 import { WORK_CARD_SELECT } from "@/services/workItems";
-import { RowTitle, RowSection } from "@/features/site/rows/typography";
+import { RowTitle, RowSubtitle, RowSection } from "@/features/site/rows/typography";
 import { useScrollReveal, revealStyle } from "@/hooks/useScrollReveal";
 import { useBuilder } from "@/features/admin/builder/BuilderContext";
 import type { WorkCardItem } from "@/features/site/WorkCard";
@@ -94,7 +94,10 @@ const WorkShowcaseRow = ({ row }: { row: PageRow }) => {
     <RowSection row={row}>
       <div ref={ref as never} className="max-w-[1280px] mx-auto row-container">
         <div className="flex items-end justify-between gap-4 mb-6">
-          {c.title && <RowTitle style={revealStyle(isVisible, 0)}><span className="block">{c.title}</span></RowTitle>}
+          <div style={revealStyle(isVisible, 0)}>
+            {c.title && <RowTitle><span className="block">{c.title}</span></RowTitle>}
+            {c.subtitle && <RowSubtitle handwritten className="mb-0">{c.subtitle}</RowSubtitle>}
+          </div>
           {c.link_label && (
             <span style={revealStyle(isVisible, 0.2)}>
               <Link

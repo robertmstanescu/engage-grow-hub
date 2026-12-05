@@ -19,6 +19,8 @@ export const SHOWCASE_MAX = 5;
 export const workShowcaseSchema = z.looseObject({
   /** The heading. */
   title: str("Selected work"),
+  /** A short handwritten line under the heading (owner, 5 Dec 2026); empty hides it. */
+  subtitle: str(""),
   /** Text on the button that leads to /work; empty hides it. */
   link_label: str("All work"),
   /** Work item ids in order; the first is the large card. */

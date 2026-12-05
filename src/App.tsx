@@ -78,6 +78,7 @@ const router = createBrowserRouter(
         <Route path="/work/:slug" element={<WorkCase />} />
         <Route path="/unsubscribe" element={<Navigate to="/" replace />} />
         <Route path="/services/:slug" element={<CmsPage prefix="services/" />} />
+        <Route path="/guides/:slug" element={<CmsPage prefix="guides/" />} />
         <Route path="/p/:slug" element={<CmsPage />} />
         <Route path="/:slug" element={<CmsPage />} />
       </Route>

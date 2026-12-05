@@ -99,12 +99,15 @@ const escapeXml = (v = "") =>
 const trailing = (p) => (p.endsWith("/") ? p : `${p}/`);
 
 /**
- * Public URL path for a CMS page slug. Mirrors the router: namespaced
- * `services/...` slugs and the services index live at the site root,
+ * Public URL path for a CMS page slug. Mirrors the router and
+ * src/lib/cmsPagePath.ts: the services and the free guides (`services`,
+ * `services/...`, `guides`, `guides/...`) live at the site root,
  * everything else is served from `/p/`.
  */
-const cmsPagePath = (slug) =>
-  slug === "services" || slug.startsWith("services/") ? `/${trailing(slug)}` : `/p/${trailing(slug)}`;
+const ROOT_SECTIONS = ["services", "guides"];
+const isRootSectionSlug = (slug) => ROOT_SECTIONS.some((s) => slug === s || slug.startsWith(`${s}/`));
+const isGuideSlug = (slug) => slug.startsWith("guides/") && slug.length > "guides/".length;
+const cmsPagePath = (slug) => (isRootSectionSlug(slug) ? `/${trailing(slug)}` : `/p/${trailing(slug)}`);
 
 /** Strip HTML/markdown noise down to a plain-text snippet. */
 const plain = (v, max = 200) => {
@@ -465,10 +468,13 @@ async function main() {
     // Deliberately carries only fields we know are true (no fabricated
     // address, phone or price).
     const isServicePage = page.slug === "services" ? false : page.slug.startsWith("services/");
+    const isGuide = isGuideSlug(page.slug);
 
-    // Breadcrumbs mirror the visible trail: Home › Services › Page.
+    // Breadcrumbs mirror the visible trail: Home › Services › Page, or
+    // Home › Guides › Guide.
     const crumbs = [["Home", `${origin}/`]];
     if (isServicePage) crumbs.push(["Services", abs("/services/")]);
+    if (isGuide) crumbs.push(["Guides", abs("/guides/")]);
     crumbs.push([page.title, abs(path)]);
 
     const meta = {
@@ -491,6 +497,20 @@ async function main() {
               ...(serviceAreas.length
                 ? { areaServed: serviceAreas.map((name) => ({ "@type": "Place", name })) }
                 : {}),
+            }
+          : null,
+        // A free guide is an Article by the founder, dated by its last edit.
+        isGuide
+          ? {
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: page.title,
+              ...(description ? { description } : {}),
+              url: abs(path),
+              image: absImage(page.og_image) || defaultImage,
+              dateModified: page.updated_at || undefined,
+              author: { "@type": "Person", "@id": founderId(origin), name: founderName },
+              ...(brandName ? { publisher: { "@id": orgId(origin) } } : {}),
             }
           : null,
         faqLd(rows),
@@ -613,6 +633,27 @@ async function main() {
       sitemap: { lastmod: latestWorkTimestamp, changefreq: "weekly", priority: "0.8" },
     });
 
+    /* Each Work piece has a free guide (a `guides/...` CMS page whose hero
+       names the piece in `work_slug`). The live page links to it and closes
+       on the booking block titled with the guide's "Struggling with ...?"
+       line, so the prerender prints both. */
+    const guideForWork = new Map();
+    for (const page of cmsPages) {
+      if (!page.slug || !isGuideSlug(page.slug)) continue;
+      const widgets = flattenWidgets(Array.isArray(page.page_rows) ? page.page_rows : []);
+      const workSlug = widgets.find((w) => w.type === "hero")?.data?.work_slug;
+      if (!workSlug) continue;
+      const struggle = plain(widgets.find((w) => w.type === "contact")?.data?.title_lines?.[0], 200);
+      guideForWork.set(String(workSlug), { path: cmsPagePath(page.slug), title: page.title, struggle });
+    }
+    const workGuideHtml = (slug) => {
+      const g = guideForWork.get(slug);
+      if (!g) return "";
+      const guide = `<p>Free guide: <a href="${escapeHtml(g.path)}">${escapeHtml(g.title)}</a></p>`;
+      const ask = g.struggle ? `<h2>${escapeHtml(g.struggle)}</h2>\n<p><a href="/#contact">Book a free 30-minute call</a></p>` : "";
+      return [guide, ask].filter(Boolean).join("\n");
+    };
+
     for (const item of workItems) {
       if (!item.slug) continue;
       const path = `/work/${trailing(item.slug)}`;
@@ -637,7 +678,7 @@ async function main() {
               [item.title, abs(path)],
             ]),
           ].filter(Boolean),
-          readable: readableMain(item.title, [htmlToBlocks(item.summary), rowsToHtml(rows, rowsOpts)]),
+          readable: readableMain(item.title, [htmlToBlocks(item.summary), rowsToHtml(rows, rowsOpts), workGuideHtml(item.slug)]),
         },
         sitemap: { lastmod: item.updated_at, changefreq: "monthly", priority: "0.6" },
       });
@@ -682,7 +723,7 @@ async function main() {
         entries: [
           { title: "Home", url: abs("/"), summary: heroAnswerOf(homeRows) || homeSeo.meta_description || tagline },
           ...cmsPages
-            .filter((page) => page.slug)
+            .filter((page) => page.slug && !isGuideSlug(page.slug))
             .map((page) => ({
               title: page.title,
               url: abs(cmsPagePath(page.slug)),
@@ -693,6 +734,17 @@ async function main() {
             : []),
           { title: blogSeo.header_title || "Blog", url: abs("/blog/"), summary: plain(blogSeo.meta_description || blogSeo.header_subtitle, 400) },
         ],
+      },
+      // Free how-to guides, each with its plain answer.
+      {
+        title: "Guides",
+        entries: cmsPages
+          .filter((page) => page.slug && isGuideSlug(page.slug))
+          .map((page) => ({
+            title: page.title,
+            url: abs(cmsPagePath(page.slug)),
+            summary: heroAnswerOf(page.page_rows) || plain(page.meta_description, 400) || page.title,
+          })),
       },
       // Work pieces, with their plain-facts summary, so AI answers can cite them.
       { title: "Work", lines: workLlmsLines(workItems, abs) },

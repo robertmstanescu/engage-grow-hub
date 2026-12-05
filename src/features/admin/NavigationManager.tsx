@@ -20,6 +20,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { invalidateSiteContent } from "@/hooks/useSiteContent";
+import { isRootSectionSlug } from "@/lib/cmsPagePath";
 
 interface NavLink {
   id: string;
@@ -249,7 +250,7 @@ const NavigationManager = () => {
               style={{ borderColor: "hsl(var(--border))", backgroundColor: "hsl(var(--background))", color: "hsl(var(--foreground))" }}>
               <option value="">— custom / none —</option>
               {cmsPages.map((p) => (
-                <option key={p.slug} value={p.slug === "services" || p.slug.startsWith("services/") ? `/${p.slug}/` : `/p/${p.slug}`}>
+                <option key={p.slug} value={isRootSectionSlug(p.slug) ? `/${p.slug}/` : `/p/${p.slug}`}>
                   {p.title}
                 </option>
               ))}
