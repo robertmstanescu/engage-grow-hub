@@ -58,6 +58,54 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_post_updates: {
+        Row: {
+          applied_at: string | null
+          changes: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          error: string | null
+          id: string
+          note: string | null
+          post_id: string
+          publish_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string | null
+          changes: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          note?: string | null
+          post_id: string
+          publish_at: string
+          status?: string
+        }
+        Update: {
+          applied_at?: string | null
+          changes?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          note?: string | null
+          post_id?: string
+          publish_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_post_updates_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           ai_summary: string | null
@@ -1213,6 +1261,10 @@ export type Database = {
           multi_page_visitors: number
           total_visitors: number
         }[]
+      }
+      apply_due_blog_post_updates: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       delete_email: {
         Args: { message_id: number; queue_name: string }
