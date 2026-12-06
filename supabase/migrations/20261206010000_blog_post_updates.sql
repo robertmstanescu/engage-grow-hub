@@ -33,6 +33,12 @@ create index if not exists blog_post_updates_post_idx
 
 alter table public.blog_post_updates enable row level security;
 
+-- Table access for signed-in users (RLS below limits it to admins) and the
+-- service role; anonymous visitors get none.
+revoke all on public.blog_post_updates from anon;
+grant select, insert, update, delete on public.blog_post_updates to authenticated;
+grant all on public.blog_post_updates to service_role;
+
 create policy "Admins manage scheduled blog updates"
   on public.blog_post_updates
   for all
