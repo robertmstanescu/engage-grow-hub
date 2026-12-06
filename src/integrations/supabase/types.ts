@@ -164,53 +164,6 @@ export type Database = {
           },
         ]
       }
-      blog_post_updates: {
-        Row: {
-          applied_at: string | null
-          changes: Json
-          created_at: string
-          created_by: string | null
-          error: string | null
-          id: string
-          note: string | null
-          post_id: string
-          publish_at: string
-          status: string
-        }
-        Insert: {
-          applied_at?: string | null
-          changes: Json
-          created_at?: string
-          created_by?: string | null
-          error?: string | null
-          id?: string
-          note?: string | null
-          post_id: string
-          publish_at: string
-          status?: string
-        }
-        Update: {
-          applied_at?: string | null
-          changes?: Json
-          created_at?: string
-          created_by?: string | null
-          error?: string | null
-          id?: string
-          note?: string | null
-          post_id?: string
-          publish_at?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "blog_post_updates_post_id_fkey"
-            columns: ["post_id"]
-            isOneToOne: false
-            referencedRelation: "blog_posts"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       cms_pages: {
         Row: {
           ai_summary: string | null
@@ -1330,10 +1283,6 @@ export type Database = {
       restore_page_revision: {
         Args: { _revision_id: string }
         Returns: undefined
-      }
-      apply_due_blog_post_updates: {
-        Args: Record<PropertyKey, never>
-        Returns: number
       }
       run_scheduled_publishing: {
         Args: Record<PropertyKey, never>
