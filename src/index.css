@@ -2466,8 +2466,15 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
   cursor: pointer;
   padding: 10px 0;
 }
-.work-select select:focus { outline: none; }
-.work-select:focus-within { outline: 2px solid hsl(var(--heading)); outline-offset: 2px; }
+/* The select itself never draws a ring (the global :focus-visible one
+   drew a square box inside the pill; owner, 6 Dec 2026). The pill shows
+   the site's soft ring instead, and only for keyboard focus. */
+.work-select select:focus, .work-select select:focus-visible { outline: none; box-shadow: none; }
+.work-select:has(select:focus-visible) {
+  outline: 2px solid rgb(255 255 255 / 0.95);
+  outline-offset: 2px;
+  box-shadow: var(--lg-light-shadow), 0 0 0 5px rgb(77 27 94 / 0.35);
+}
 .work-select-chevron { position: absolute; right: 16px; pointer-events: none; }
 /* The four types as one segmented switch. */
 .work-segment { display: inline-flex; flex-wrap: wrap; gap: 6px; }
