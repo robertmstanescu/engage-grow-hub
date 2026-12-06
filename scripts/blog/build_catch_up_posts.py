@@ -104,7 +104,11 @@ def build(n):
 
 sys.path.insert(0, str(Path(__file__).parent))
 from catch_up_titles import T
+ALTS = {1: 'Clay desk with a laptop showing a short email and a half-packed box', 2: 'Two clay payslips on a desk, one with a TEMP tag, a tulip and a bike', 3: 'Clay robot hand holding a pink slip as a human hand lifts a stamp', 4: 'Clay worker buried in sticky notes, a yoga mat ignored on the floor', 5: "Clay desk by blue azulejo tiles, a clock and a child's backpack", 6: 'Clay robot and worker at one desk, a notice period circled on a calendar', 7: 'Clay week planner with two office days ticked, Amsterdam canal houses outside', 8: "Clay laptop running a hiring screen with a sheriff's star pinned on it", 9: 'Clay boardroom full of members and one empty chair with a red heart', 10: 'Clay worker juggling in front of a whiteboard crowded with projects', 11: 'Clay balance scale with two coin piles almost level, a Dala horse beside it', 12: 'Clay robot typing a letter while a worried person reads over its shoulder', 13: "Clay flowchart tiles ending at a judge's gavel, New York skyline outside", 14: 'Clay funnel of CVs with a dial a hand is turning, CVs dropping out', 15: 'Two clay pay envelopes of different sizes beside two identical badges', 16: 'Clay worker at night with an AI chat on screen, Hong Kong skyline behind', 17: 'Clay manager taking notes across from an employee, a candle burnt low', 18: 'Clay ballot box shaped like a payslip on parliament steps with stone lions'}
 rows = [build(n) for n in sorted(POSTS)]
+for r in rows:
+    r["cover_image_alt"] = ALTS[r["n"]]
+    assert len(r["cover_image_alt"]) <= 100, r["n"]
 for r in rows:
     r["meta_title"] = T[r["n"]]
     assert len(r["meta_title"]) <= 41, r["n"]
