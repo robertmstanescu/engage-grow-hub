@@ -130,6 +130,7 @@ export type Database = {
           page_rows: NonNullable<Json>
           publish_at: string | null
           published_at: string | null
+          revised_at: string | null
           slug: string
           status: string
           tags: string[] | null
@@ -160,6 +161,7 @@ export type Database = {
           page_rows?: NonNullable<Json>
           publish_at?: string | null
           published_at?: string | null
+          revised_at?: string | null
           slug: string
           status?: string
           tags?: string[] | null
@@ -189,6 +191,7 @@ export type Database = {
           page_rows?: NonNullable<Json>
           publish_at?: string | null
           published_at?: string | null
+          revised_at?: string | null
           slug?: string
           status?: string
           tags?: string[] | null
