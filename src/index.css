@@ -2242,6 +2242,21 @@
 .text-fold-toggle::before { content: "+"; font-size: 20px; line-height: 1; }
 .text-fold[open] .text-fold-toggle::before { content: "\2212"; }
 .text-fold > summary:focus-visible { outline: 2px solid hsl(var(--link)); outline-offset: 4px; }
+/* A guide's template prints as a checklist: an empty square before each
+   line, ready to tick on paper (owner, 6 Dec 2026). */
+ol.checklist { list-style: none; padding-left: 0; margin: var(--para-space) 0 0; }
+ol.checklist > li { position: relative; padding-left: 1.9em; margin: 0.55em 0; }
+ol.checklist > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1.5px solid hsl(var(--heading));
+  border-radius: 3px;
+  background: hsl(0 0% 100% / 0.55);
+}
 .tier-inside > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; padding: 4px 0; }
 .tier-inside > summary::-webkit-details-marker { display: none; }
 .tier-inside-toggle::before { content: "+"; font-size: 18px; letter-spacing: 0; line-height: 1; }
@@ -2536,11 +2551,23 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
   gap: 24px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0;
-  padding: 4px 4px 16px;
-  margin: -4px -4px 0;
-  scrollbar-width: thin;
+  /* A scrolling row clips everything outside its box, card shadows
+     included (owner, 6 Dec 2026: "I want the shadow to dispel on every
+     side, not to be cut off"). The track's padding gives the shadow room
+     (--lg-light-shadow reaches about 34px down and 20px sideways) and the
+     equal negative margin keeps the cards exactly where they were. The
+     side room never exceeds the page gutter, so phones never scroll
+     sideways. */
+  --shelf-bleed-x: min(28px, var(--page-gutter));
+  scroll-padding-inline: var(--shelf-bleed-x);
+  padding: 16px var(--shelf-bleed-x) 48px;
+  margin: -16px calc(-1 * var(--shelf-bleed-x)) -32px;
+  /* No visible scrollbar (owner, 6 Dec 2026: "it looks bad"). The row
+     still scrolls by touch, trackpad, keyboard and the arrow buttons,
+     and the next card peeking in at the edge shows there is more. */
+  scrollbar-width: none;
 }
+.work-shelf-track::-webkit-scrollbar { display: none; }
 .work-shelf-track > li { min-width: 0; scroll-snap-align: start; }
 .work-empty {
   display: flex;
@@ -3016,9 +3043,10 @@ section.snap-section .contact-title[data-row-part="title"] {
    purple (owner, 10 Nov 2026; was mustard). */
 .mc-accent.mc-accent-gold { color: hsl(var(--revolver)); }
 
-/* Blog index header (Blog artboard): the menu is fixed, so the artboard's
-   top padding sits under its 90px. */
-.blog-index-header {
+
+/* The plain index header (/blog/, /guides/, Blog & guides; owner,
+   6 Dec 2026). The top padding clears the fixed menu (90px). */
+.index-header {
   padding-top: calc(90px + clamp(56px, 7vw, 112px));
   padding-bottom: 40px;
 }
@@ -3057,6 +3085,7 @@ section.snap-section .contact-title[data-row-part="title"] {
 }
 .article-column > [data-article-body] a {
   color: hsl(var(--primary));
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -3289,4 +3318,88 @@ section.snap-section .contact-title[data-row-part="title"] {
 /* Desktop sections sit 64px in from each side (see --page-gutter). */
 @media (min-width: 1024px) {
   :root { --page-gutter: 64px; }
+}
+
+/* ── Process steps as a road (owner, 6 Dec 2026) ──────────────────────
+   "More like a road ... on one row": every step is a stop on one
+   continuous line. From 1024px all steps share ONE row (--steps columns,
+   3 to 7 in use) and the line runs left to right through the numbered
+   dots; below that the road runs down the left edge. The line is drawn
+   per stop (::before) and reaches across the gap to the next stop, so it
+   never breaks; the last stop's line ends at its dot. */
+.process-road {
+  --road-gap: clamp(16px, 2vw, 32px);
+  --road-dot: 34px;
+  --road-line: 2px;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.process-road-stop { position: relative; padding-left: calc(var(--road-dot) + 18px); }
+/* Below 1024px the dot sits beside the title, so its slot takes no height. */
+.process-road-marker { display: block; min-height: 0; }
+.process-road-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--road-dot);
+  height: var(--road-dot);
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: hsl(var(--heading));
+  background: var(--lg-light-bg, hsl(0 0% 100% / 0.7));
+  border: 1px solid var(--lg-rim, hsl(var(--line-2)));
+  box-shadow: var(--lg-light-shadow);
+}
+/* Vertical road (phones and tablets): from this dot down to the next. */
+.process-road-stop::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--road-dot) / 2 - var(--road-line) / 2);
+  top: var(--road-dot);
+  bottom: -28px;
+  width: var(--road-line);
+  background: hsl(var(--heading) / 0.22);
+}
+.process-road-stop:last-child::before { display: none; }
+@media (min-width: 1024px) {
+  .process-road {
+    grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
+    gap: var(--road-gap);
+  }
+  .process-road-stop { padding-left: 0; }
+  .process-road-marker { min-height: var(--road-dot); margin-bottom: 10px; }
+  /* Horizontal road: from this dot across the gap to the next dot. */
+  .process-road-stop::before {
+    left: var(--road-dot);
+    right: calc(-1 * var(--road-gap));
+    top: calc(var(--road-dot) / 2 - var(--road-line) / 2);
+    bottom: auto;
+    width: auto;
+    height: var(--road-line);
+  }
+}
+
+/* Links inside running text (owner, 6 Dec 2026: "wherever you hyperlink
+   ... ensure that it's bolded in a different colour so people know to
+   click on it"). Every link in a row's body, folded text, step or card
+   copy is bold and wears the row's accent (the brand link purple on
+   light, gold on dark), with an underline on hover and keyboard focus.
+   Buttons keep their own look. */
+:is([data-row-part], .rich-text) a:not([class*="btn"]) {
+  font-weight: 700;
+  color: var(--row-accent, hsl(var(--link)));
+  text-decoration: none;
+}
+:is([data-row-part], .rich-text) a:not([class*="btn"]):hover,
+:is([data-row-part], .rich-text) a:not([class*="btn"]):focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -171,7 +171,8 @@ Rules that are easy to get wrong:
   (`pageAnswer`), which shows it as small print under "In plain words"
   beside the Connect column. Visible text, never hidden; it doubles as
   the search description and Service schema description when those are
-  empty. Blog pages pass nothing (owner's choice). A hero can also print
+  empty. Blog posts pass nothing (owner's choice); the /blog/ index
+  passes `blog_page.answer` (owner, 6 Dec 2026). A hero can also print
   it as an "In short" strip under the headline (`content.answer_strip`).
   The owner switched it off on the six service pages and Prices on
   25 Nov 2026 (shorter site), because the footer already prints the
@@ -313,6 +314,18 @@ Rules that are easy to get wrong:
   the upsert SQL. A Work page links its guide only once that guide is
   published, and ends with a contact row headed by its struggle line.
   Guides are never blog posts.
+- Blog & guides (owner, 6 Dec 2026): the "Blog & guides" menu link opens
+  a landing page (CMS page `blog-and-guides`, /p/blog-and-guides/) that
+  explains both, with Blog and Free guides under it. All three open with
+  the plain index header (`site/IndexHeader.tsx`: label, ONE plain title,
+  lede, left-aligned, no accent line, no button; owner: "Align to the
+  left, simple to see"). /blog/ reads its words from `blog_page`
+  (`site/blog/blogHero.ts`); a CMS page gets it when its first row is a
+  hero with `look: "index"` (`site/indexHeaderRow.ts`, render-time only).
+  Brand lines go at the start of the lede and the brand name in the
+  search description, never as a second title line. The toolbar and
+  shelves sit in the same `row-container` as the header. Shelves never
+  show a scrollbar; the arrows and the peeking card signal more.
 - A navbar link may carry `items` (label + href): it then opens a small
   menu like Services ("Blog & guides": Blog, Free guides). Edit it in
   Admin, Navigation ("Menu under this link").

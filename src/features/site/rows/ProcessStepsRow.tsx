@@ -84,20 +84,31 @@ const ProcessStepsRow = ({
 
         {/* align-cards: the number, title and text of every step in a line sit on
             shared rows, so a two-line title moves its neighbours' text down too. */}
-        <ol className={`mt-10 grid grid-cols-1 ${cols} ${asCards ? "gap-4 lg:gap-5" : "gap-8 lg:gap-10"} text-left align-cards`}>
+        {/* The ruled look is a road (owner, 6 Dec 2026: "more like a road",
+            every step "on one row"): numbered stops on one continuous line,
+            all steps in a single row from 1024px, a vertical road below.
+            Drawn by `.process-road` in src/index.css. */}
+        <ol
+          className={asCards ? `mt-10 grid grid-cols-1 ${cols} gap-4 lg:gap-5 text-left align-cards` : "process-road mt-10 text-left align-cards"}
+          style={asCards ? undefined : { ["--steps" as string]: shown.length }}
+        >
           {shown.map((step, i) => (
             <li
               key={i}
-              className={`align-card ${asCards ? "surface-card flex flex-col gap-2" : "border-t row-border pt-5 flex flex-col gap-2"}`}
+              className={`align-card ${asCards ? "surface-card flex flex-col gap-2" : "process-road-stop flex flex-col gap-2"}`}
               style={{ ...revealStyle(isVisible, 0.4 + i * 0.08), ...(asCards ? { padding: "clamp(20px, 2vw, 28px)" } : {}), ["--slots" as string]: 3, ["--slot-gap" as string]: "8px", alignContent: "start" }}
             >
               {/* Understated number: a quiet counter, not a badge. */}
-              <span
-                className={`font-display font-bold tracking-[0.08em] ${asCards ? "" : "row-fg-muted"}`}
-                style={{ fontSize: 13, ...(asCards ? { color: "hsl(var(--heading))" } : {}) }}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
+              {asCards ? (
+                <span className="font-display font-bold tracking-[0.08em]" style={{ fontSize: 13, color: "hsl(var(--heading))" }}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              ) : (
+                /* The stop on the road: the number sits in a glass dot on the line. */
+                <span className="process-road-marker">
+                  <span className="process-road-dot font-display font-bold">{String(i + 1).padStart(2, "0")}</span>
+                </span>
+              )}
               {step.title ? (
                 <h3 className="font-display font-bold leading-tight row-fg" style={{ fontSize: "var(--fs-step-title)", ...(asCards ? { color: "hsl(var(--heading))" } : {}) }}>
                   {step.title}

@@ -8,6 +8,8 @@ import { rowsProvideHeading, extractFaqItems } from "@/features/site/rows/Primar
 import type { BreadcrumbEntry } from "@/features/site/PageBreadcrumbs";
 import { findWidgetsByType } from "@/lib/rowWidgets";
 import { splitDocumentHeader } from "@/features/site/documentHeader";
+import { splitIndexHeader } from "@/features/site/indexHeaderRow";
+import IndexHeader from "@/features/site/IndexHeader";
 import { sanitizeHtml } from "@/services/sanitize";
 import { cmsPagePath, isGuideSlug } from "@/lib/cmsPagePath";
 import { normalizeRowsToV3 } from "@/lib/migrations/rowMigrations";
@@ -110,7 +112,7 @@ const CmsPage = ({ prefix = "" }: { prefix?: string }) => {
         "created_at", "updated_at",
       ].concat(isPreview ? ["draft_page_rows"] : []).join(", ");
       const { data, error } = await supabase.from("cms_pages").select(columns).eq("slug", slug).maybeSingle();
-      if (!data || error) setNotFound(true); else setPage(data as any);
+      if (!data || error) setNotFound(true); else setPage(data);
       setLoading(false);
     };
     load();
@@ -165,6 +167,10 @@ const CmsPageBody = ({
   const split = isDocumentPage
     ? splitDocumentHeader(v3Rows as unknown as PageRow[])
     : { header: null, rows };
+  /* An index page (Guides, Blog & guides) can open with the plain Blog
+     header instead of the full hero: see indexHeaderRow.ts. */
+  const indexSplit = isDocumentPage ? { header: null, rows } : splitIndexHeader(rows);
+  const indexHeader = indexSplit.header;
   const docHeader = split.header;
   const documentRows = isDocumentPage
     ? split.rows.map((r) => ({
@@ -182,7 +188,8 @@ const CmsPageBody = ({
           Draft Preview — This page is not published yet
         </div>
       )}
-      {needsFallbackHeading && !docHeader && <h1 className="sr-only">{pageTitle}</h1>}
+      {indexHeader && <IndexHeader label={indexHeader.label} title={indexHeader.title} lede={indexHeader.lede} />}
+      {needsFallbackHeading && !docHeader && !indexHeader && <h1 className="sr-only">{pageTitle}</h1>}
       <div className={isDocumentPage ? "document-page" : undefined}>
         {docHeader && (
           <header className="document-header">
@@ -209,6 +216,7 @@ const CmsPageBody = ({
         ) : (
           <RowsRenderer
             rows={documentRows}
+            promoteHeading={!indexHeader}
             footerSlot={isDocumentPage ? undefined : (
               <>
                 <Footer breadcrumbTrail={breadcrumbTrail} pageAnswer={heroAnswer} />

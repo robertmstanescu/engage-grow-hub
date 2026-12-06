@@ -52,7 +52,7 @@ export const GUIDES: GuideEntry[] = [
     adapt: {
       title: "Make it fit your company",
       items: [
-        { title: "One office, one time zone", text: "Run it once, and keep the fixed slot and the written questions. The rhythm matters more than the room." },
+        { title: "One office, one time zone", text: "Run it once, and keep the fixed slot and the written questions. The regular slot is what keeps people coming." },
         { title: "A fully remote team", text: "Record it for people on leave and post a short written summary in your main channel the same day." },
         { title: "A hard month", text: "Keep the slot. Say what you can share, when the rest follows and where people can ask in the meantime. For the announcement itself, plan it like our [hard announcement kit](/work/hard-announcement-kit/)." },
         { title: "A business line inside a bigger company", text: "Run your own monthly session and point people to the quarterly company-wide one for the big picture." },
@@ -469,7 +469,7 @@ export const GUIDES: GuideEntry[] = [
     metaDescription:
       "A step-by-step guide to a buddy programme that runs itself: who makes a good buddy, automatic matches in your HR system, weekly prompts and a checklist.",
     answer: `${BY} on setting up a new-hire buddy programme that runs on automatic matches and weekly prompts, with a buddy checklist to copy. For heads of people and founders at companies of 10 to 2,000 people.`,
-    accent: "Every new face gets a friendly one.",
+    accent: "Every new joiner gets a buddy from day one.",
     intro:
       "Pick buddies from outside the new hire's team, match them automatically when the offer is signed, send both people a short prompt each week of the first month and give each part of onboarding one owner. Around 300 new hires at South Pole went through a programme built this way.",
     when: {
@@ -487,7 +487,7 @@ export const GUIDES: GuideEntry[] = [
         { title: "Give it a name", text: "A fresh name tells people the programme is new, even when the idea is old. Set a target for how many new hires meet their buddy in week one." },
         { title: "Automate the match", text: "Start the flow when the offer is signed. Your HR system can assign the buddy, tell both people and schedule the prompts. At South Pole this ran as a workflow in HiBob." },
         { title: "Send prompts both ways", text: "A short message each week of month one: what to cover, what to ask and who to point to. The buddy and the new hire follow the same plan." },
-        { title: "Share the ownership", text: "Give each part of onboarding one owner (IT, the manager, the people team) and keep one person in charge of the overall framework. That settles the too-many-voices problem." },
+        { title: "Share the ownership", text: "Give each part of onboarding one owner (IT, the manager, the people team) and keep one person in charge of the overall framework. That way, everyone has a say and the design still holds together." },
       ],
     },
     adapt: {
@@ -891,7 +891,7 @@ export const GUIDES: GuideEntry[] = [
     proof: {
       title: "Tier 0 across 36 countries",
       paras: [
-        "At South Pole, Robert designed and ran Tier 0 of a tiered query system in Jira for Legal, IT and Risk, and People and Culture, so routine answers reached people before a ticket reached a person. The three teams felt the load drop. [Read the case study](/work/self-service-tier/).",
+        "At South Pole, Robert designed and ran Tier 0 of a tiered query system in Jira for Legal, IT and Risk, and People and Culture, so routine answers reached people before a ticket reached a person. The three teams said the load dropped. [Read the case study](/work/self-service-tier/).",
       ],
     },
     faq: [
@@ -957,7 +957,7 @@ export const GUIDES: GuideEntry[] = [
       ],
     },
     faq: [
-      { q: "Should you build or buy compliance training?", a: "A mix works. Buy general topics like phishing, and write the parts that are specific to your company." },
+      { q: "Should you build or buy compliance training?", a: "Use a mix. Buy general topics like phishing, and write the parts that are specific to your company." },
       { q: "What should you track for mandatory training?", a: "Completion and accuracy: who finished it and who understood it." },
       { q: "How often should mandatory training repeat?", a: "Most topics repeat every year. Check what your law, your clients and your insurers ask for." },
     ],
@@ -1107,7 +1107,7 @@ export const GUIDES: GuideEntry[] = [
       items: [
         { title: "Book it plainly", text: "Call it what it is: \"I'd like 30 minutes to hear how work is going for you and what would make it better.\" Keep it apart from performance reviews." },
         { title: "Ask five questions", text: "What do you look forward to at work? What would you change tomorrow? What would make you stay another year? What might tempt you away? What could I do differently?" },
-        { title: "Listen for the reason", text: "Workload, growth, pay, your own management or life outside work. Each one needs a different answer, so ask one more question before you reply." },
+        { title: "Listen for the reason", text: "The reason is usually workload, growth, pay, your own management or life outside work. Each one needs a different answer, so ask one more question before you reply." },
         { title: "Offer what you can deliver", text: "Promise only what you control. Check pay, role and contract questions with HR before you say anything about them." },
         { title: "Write it down and follow up", text: "A short note, one agreed next step and a check-in within two weeks. The follow-up is the part people remember." },
       ],

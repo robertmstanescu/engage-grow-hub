@@ -12,6 +12,8 @@ import usePageMeta from "@/hooks/usePageMeta";
 import type { PageRow } from "@/types/rows";
 import { RowsRenderer } from "@/features/site/rows/PageRows";
 import Shelf from "@/features/site/shelf/Shelf";
+import { blogHeaderWords } from "@/features/site/blog/blogHero";
+import IndexHeader from "@/features/site/IndexHeader";
 import { PILLAR_NAMES } from "@/features/site/work/workLabels";
 
 /** Blog categories are the six services plus General (CLAUDE.md). */
@@ -174,6 +176,8 @@ const Blog = () => {
     header_label?: string;
     header_title: string;
     header_subtitle: string;
+    /** The plain answer printed under "In plain words" in the footer (owner, 6 Dec 2026). */
+    answer?: string;
     meta_title: string;
     meta_description: string;
   }>("blog_page", {
@@ -191,8 +195,7 @@ const Blog = () => {
     breadcrumbs: [{ name: "Home", path: "/" }, { name: "Blog" }],
   });
 
-  // The small label over the title. An empty string in the admin hides it.
-  const headerLabel = pageData.header_label ?? "The blog";
+  const header = blogHeaderWords(pageData);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -241,40 +244,16 @@ const Blog = () => {
         <RowsRenderer rows={pageData.rows_above} promoteHeading={false} />
       )}
 
-      {/* Header follows the Blog artboard: small label, large title, lede.
-          The top padding clears the fixed menu (90px) like a hero's "lead". */}
-      <header className="blog-index-header relative px-8">
-        <div className="relative z-10 max-w-[1280px] mx-auto flex flex-col gap-5">
-          {headerLabel && (
-            <div
-              className="font-body font-bold uppercase"
-              style={{ color: "hsl(var(--gold-text))", fontSize: "var(--fs-eyebrow)", letterSpacing: "0.32em" }}
-            >
-              {headerLabel}
-            </div>
-          )}
-          <h1
-            className="font-display font-extrabold m-0"
-            style={{ color: "hsl(var(--heading))", fontSize: "var(--fs-index-title)", lineHeight: 0.94, letterSpacing: "-0.025em" }}
-          >
-            {pageData.header_title || "Insights & Articles"}
-          </h1>
-          {pageData.header_subtitle && (
-            <p
-              className="font-body m-0 max-w-[720px]"
-              style={{ color: "hsl(var(--body))", fontSize: "var(--fs-lede)", lineHeight: 1.7 }}
-            >
-              {pageData.header_subtitle}
-            </p>
-          )}
-        </div>
-      </header>
+      {/* The plain index header (owner, 6 Dec 2026: "This is the hero I
+          want. Align to the left, simple to see"). /guides/ and the
+          "Blog & guides" page draw the same component. */}
+      <IndexHeader label={header.label} title={header.title} lede={header.lede} />
 
       {posts.length > 0 && (
-        <section aria-label="Filter articles" className="work-gutter">
-          {/* The same toolbar as /work and the guides (owner, 5 Dec 2026):
-              one dropdown with counts instead of a row of chips. */}
-          <div className="work-column work-filter mc-card-glass">
+        <section aria-label="Filter articles" className="max-w-[1280px] mx-auto row-container">
+          {/* The same toolbar, container and gutter as the guides library
+              (owner, 6 Dec 2026: the alignment must match exactly). */}
+          <div className="work-filter mc-card-glass">
             <label className="work-select">
               <span className="work-select-name">Topic</span>
               {selectedCategory !== "all" && (
@@ -318,8 +297,8 @@ const Blog = () => {
         </section>
       )}
 
-      <section className="pt-8 pb-20 px-8">
-        <div className="max-w-[1280px] mx-auto">
+      <section className="pt-10 pb-20">
+        <div className="max-w-[1280px] mx-auto row-container">
           {loading ? (
             <p
               className="font-body text-sm text-center py-12"
@@ -416,7 +395,7 @@ const Blog = () => {
       {pageData.rows_below && pageData.rows_below.length > 0 && (
         <RowsRenderer rows={pageData.rows_below} promoteHeading={false} />
       )}
-      <Footer breadcrumbTrail={[{ name: "Home", path: "/" }, { name: "Blog" }]} />
+      <Footer breadcrumbTrail={[{ name: "Home", path: "/" }, { name: "Blog" }]} pageAnswer={pageData.answer} />
     </div>
   );
 };
