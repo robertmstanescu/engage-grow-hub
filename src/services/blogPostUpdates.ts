@@ -4,7 +4,7 @@
  * A live post changes the moment it is saved. When the owner wants an
  * edit to go live on a later day (and the post's "updated" date to move
  * on that day, not today), the editor stores the new words here instead,
- * with a time. pg_cron (`apply_due_blog_post_updates`, every 5 minutes)
+ * with a time. pg_cron (`apply_due_blog_post_updates`, hourly at :05)
  * copies them onto the post when they fall due; the post's own triggers
  * then stamp `updated_at`, which is the BlogPosting `dateModified`.
  *

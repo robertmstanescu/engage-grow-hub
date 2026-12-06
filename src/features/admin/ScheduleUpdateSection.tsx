@@ -4,8 +4,8 @@
  * The normal Save changes a live post at once. This section saves the
  * edited words as a scheduled update instead: readers keep the current
  * version until the chosen time, then the post shows the edit and its
- * "updated" date moves to that day. pg_cron applies due updates every
- * five minutes (`apply_due_blog_post_updates`).
+ * "updated" date moves to that day. pg_cron applies due updates once an
+ * hour, at five past (`apply_due_blog_post_updates`).
  *
  * Only the words travel (title, summary, article, search fields, AI
  * summary); see SCHEDULABLE_FIELDS.
@@ -97,7 +97,7 @@ const ScheduleUpdateSection = ({ postId, live, edited, onScheduled }: Props) => 
   return (
     <AdminSection
       title="Schedule this update"
-      description="Readers keep the current version until the date you pick. Then the post shows your edits and its updated date moves to that day."
+      description="Readers keep the current version until the date you pick. Within the hour after it, the post shows your edits and its updated date moves to that day."
       defaultCollapsed={pending.length === 0}
     >
       {pending.length > 0 && (
