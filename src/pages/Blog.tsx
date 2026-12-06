@@ -12,7 +12,8 @@ import usePageMeta from "@/hooks/usePageMeta";
 import type { PageRow } from "@/types/rows";
 import { RowsRenderer } from "@/features/site/rows/PageRows";
 import Shelf from "@/features/site/shelf/Shelf";
-import { buildBlogHeroRow } from "@/features/site/blog/blogHero";
+import { blogHeaderWords } from "@/features/site/blog/blogHero";
+import IndexHeader from "@/features/site/IndexHeader";
 import { PILLAR_NAMES } from "@/features/site/work/workLabels";
 
 /** Blog categories are the six services plus General (CLAUDE.md). */
@@ -174,7 +175,6 @@ const Blog = () => {
     rows_below: PageRow[];
     header_label?: string;
     header_title: string;
-    header_accent?: string;
     header_subtitle: string;
     meta_title: string;
     meta_description: string;
@@ -193,7 +193,7 @@ const Blog = () => {
     breadcrumbs: [{ name: "Home", path: "/" }, { name: "Blog" }],
   });
 
-  const heroRow = useMemo(() => buildBlogHeroRow(pageData), [pageData]);
+  const header = blogHeaderWords(pageData);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -242,11 +242,10 @@ const Blog = () => {
         <RowsRenderer rows={pageData.rows_above} promoteHeading={false} />
       )}
 
-      {/* The hero is the same hero block the guides page uses (owner,
-          6 Dec 2026: "the hero of both the blog page and the guides page
-          should look the same"). Its words still come from the blog_page
-          fields, so the admin and the prerender keep working. */}
-      <RowsRenderer rows={[heroRow]} />
+      {/* The plain index header (owner, 6 Dec 2026: "This is the hero I
+          want. Align to the left, simple to see"). /guides/ and the
+          "Blog & guides" page draw the same component. */}
+      <IndexHeader label={header.label} title={header.title} lede={header.lede} />
 
       {posts.length > 0 && (
         <section aria-label="Filter articles" className="max-w-[1280px] mx-auto row-container">

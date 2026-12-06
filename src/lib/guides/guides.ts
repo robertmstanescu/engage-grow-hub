@@ -173,16 +173,15 @@ const PILLAR_TITLES: Record<Pillar, string> = {
 /** The Guides index: a short hero, one card grid per service, then the booking block. */
 export const buildGuidesIndexRows = (guides: GuideEntry[]): V1Row[] => {
   const out: V1Row[] = [
+    /* `look: "index"` draws the plain Blog header (owner, 6 Dec 2026):
+       one plain title, the brand line opens the lede, no button. */
     row("guides-hero", "hero", "Hero", {
+      look: "index",
       label: "Free guides",
-      label_dot: true,
-      title_lines: ["<p>Free guides to people, culture and comms work.</p>", "<p><span class=\"mc-accent\">Take the method, keep the shovel.</span></p>"],
-      title_size: "compact",
+      title_lines: ["<p>Free guides to people, culture and comms work.</p>"],
       body: `<p>${esc(GUIDES_INDEX_INTRO)}</p>`,
       answer: GUIDES_INDEX_ANSWER,
       answer_strip: false,
-      cta_label: "Book a free call",
-      cta_url: "#contact",
     }),
   ];
   // One block lists every published guide with a service filter and a
@@ -198,9 +197,9 @@ export const buildGuidesIndexRows = (guides: GuideEntry[]): V1Row[] => {
 export const GUIDES_INDEX_TITLE = "Guides";
 export const GUIDES_INDEX_META_TITLE = "Free HR and Internal Comms Guides";
 export const GUIDES_INDEX_META_DESCRIPTION =
-  "Free step-by-step guides for start-ups and scale-ups: town halls, onboarding buddies, eNPS, pay ranges, HR self-service and manager training.";
+  "Free step-by-step guides from The Magic Coffin for start-ups and scale-ups: town halls, onboarding buddies, eNPS, pay ranges and manager training.";
 export const GUIDES_INDEX_INTRO =
-  "Each guide takes one piece of our work and turns it into steps you can run yourself: what to do, how to adapt it to your company and a template to copy. Each one links to the real example it comes from.";
+  "Take the method, keep the shovel. Each guide turns one piece of our work into steps you can run yourself: what to do, how to adapt it to your company and a template to copy. Each one links to the real example it comes from.";
 export const GUIDES_INDEX_ANSWER =
   "Free how-to guides by Robert Stănescu of The Magic Coffin for start-ups and scale-ups of 10 to 2,000 people, covering internal communications, employee experience, pay transparency, people operations and manager training.";
 

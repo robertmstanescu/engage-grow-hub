@@ -3021,6 +3021,13 @@ section.snap-section .contact-title[data-row-part="title"] {
 .mc-accent.mc-accent-gold { color: hsl(var(--revolver)); }
 
 
+/* The plain index header (/blog/, /guides/, Blog & guides; owner,
+   6 Dec 2026). The top padding clears the fixed menu (90px). */
+.index-header {
+  padding-top: calc(90px + clamp(56px, 7vw, 112px));
+  padding-bottom: 40px;
+}
+
 /* ── Blog post (BlogPost artboard) ── */
 .post-header {
   /* 90px for the fixed menu, then the artboard's own top padding. */

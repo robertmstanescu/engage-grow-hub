@@ -315,11 +315,16 @@ Rules that are easy to get wrong:
   Guides are never blog posts.
 - Blog & guides (owner, 6 Dec 2026): the "Blog & guides" menu link opens
   a landing page (CMS page `blog-and-guides`, /p/blog-and-guides/) that
-  explains both, with Blog and Free guides under it. /blog/ draws its
-  hero with the same `hero` row as /guides/ (`site/blog/blogHero.ts`,
-  words from `blog_page` header fields), and its toolbar and shelves sit
-  in the same `row-container` as the guide library. Shelves never show
-  a scrollbar; the arrows and the peeking card signal more.
+  explains both, with Blog and Free guides under it. All three open with
+  the plain index header (`site/IndexHeader.tsx`: label, ONE plain title,
+  lede, left-aligned, no accent line, no button; owner: "Align to the
+  left, simple to see"). /blog/ reads its words from `blog_page`
+  (`site/blog/blogHero.ts`); a CMS page gets it when its first row is a
+  hero with `look: "index"` (`site/indexHeaderRow.ts`, render-time only).
+  Brand lines go at the start of the lede and the brand name in the
+  search description, never as a second title line. The toolbar and
+  shelves sit in the same `row-container` as the header. Shelves never
+  show a scrollbar; the arrows and the peeking card signal more.
 - A navbar link may carry `items` (label + href): it then opens a small
   menu like Services ("Blog & guides": Blog, Free guides). Edit it in
   Admin, Navigation ("Menu under this link").
