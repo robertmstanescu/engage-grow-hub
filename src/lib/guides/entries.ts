@@ -153,7 +153,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "intranet-rebuild",
     pillar: "ic",
-    metaTitle: "How to Plan an Intranet Migration, Step by Step",
+    metaTitle: "How to Plan an Intranet Migration",
     metaDescription:
       "A step-by-step guide to moving your intranet: audit what exists, draw the structure, build landing pages by audience, migrate, train people and launch it well.",
     answer: `${BY} on planning an intranet migration, from the content audit to the launch campaign, with an audit sheet to copy. For heads of people, comms leads and IT leads at companies of 10 to 2,000 people.`,
@@ -216,7 +216,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "recognition-campaign",
     pillar: "ic",
-    metaTitle: "How to Celebrate a Company Anniversary With Your People",
+    metaTitle: "Company Anniversary Ideas for Employees",
     metaDescription:
       "A step-by-step guide to a company anniversary that puts employees first: award categories, posts that name people, a party in every office and the CEO live.",
     answer: `${BY} on planning a company anniversary around your employees, with a planning checklist to copy. For founders, heads of people and comms leads at companies of 10 to 2,000 people.`,
@@ -279,7 +279,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "policy-explainers",
     pillar: "ic",
-    metaTitle: "How to Write a Two-Minute Policy Explainer Video",
+    metaTitle: "How to Write a Policy Explainer Video",
     metaDescription:
       "A step-by-step guide to policy explainer videos: find the three things people need, write a two-minute script in plain words, get sign-off, then film and share.",
     answer: `${BY} on turning a company policy into a two-minute explainer video, with a script template to copy. For heads of people, HR teams and comms leads at companies of 10 to 2,000 people.`,
@@ -339,7 +339,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "hard-announcement-kit",
     pillar: "ic",
-    metaTitle: "How to Write a Message House for Hard News",
+    metaTitle: "How to Write a Message House",
     metaDescription:
       "A step-by-step guide to a message house for hard announcements: one core message, three points with facts, a manager cascade, an FAQ and an hour-by-hour plan.",
     answer: `${BY} on writing a message house and a timing plan for a hard announcement, with a one-page template to copy. For founders, CEOs and heads of people at companies of 10 to 2,000 people.`,
@@ -402,7 +402,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "sample-autopsy",
     pillar: "ic",
-    metaTitle: "How to Audit Your Internal Communications in a Week",
+    metaTitle: "Internal Communications Audit Checklist",
     metaDescription:
       "A step-by-step internal communications audit: interview people at every level, map every channel, rank the moments that drain trust and plan the next 90 days.",
     answer: `${BY} on running a quick internal communications audit yourself, with a channel audit sheet to copy. For founders, heads of people and comms leads at companies of 10 to 2,000 people.`,
@@ -465,7 +465,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "onboarding-buddy-programme",
     pillar: "ex",
-    metaTitle: "How to Set Up a Buddy Programme for New Hires",
+    metaTitle: "How to Set Up a New-Hire Buddy Programme",
     metaDescription:
       "A step-by-step guide to a buddy programme that runs itself: who makes a good buddy, automatic matches in your HR system, weekly prompts and a checklist.",
     answer: `${BY} on setting up a new-hire buddy programme that runs on automatic matches and weekly prompts, with a buddy checklist to copy. For heads of people and founders at companies of 10 to 2,000 people.`,
@@ -529,7 +529,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "enps-programme",
     pillar: "ex",
-    metaTitle: "How to Run an eNPS Survey People Keep Answering",
+    metaTitle: "How to Run an eNPS Survey People Answer",
     metaDescription:
       "A step-by-step guide to eNPS surveys: set the questions and timing, run each cycle, share a clear readout with leaders and let each team own its own action.",
     answer: `${BY} on running an eNPS survey that people keep answering, with a readout outline to copy. For heads of people and founders at companies of 10 to 2,000 people.`,
@@ -591,7 +591,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "recognition-platform",
     pillar: "ex",
-    metaTitle: "How to Start Peer Recognition With the Tools You Have",
+    metaTitle: "Peer Recognition With the Tools You Have",
     metaDescription:
       "A step-by-step guide to a peer recognition tool built in your own workspace: a kudos form, a chat post, a note to the manager and each thanks tied to a value.",
     answer: `${BY} on starting peer recognition with tools your company already pays for, with a kudos form to copy. For heads of people and founders at companies of 10 to 2,000 people.`,
@@ -651,7 +651,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "work-for-the-world",
     pillar: "ex",
-    metaTitle: "How to Write a Careers Page That Says What the Work Is For",
+    metaTitle: "How to Write a Purpose-Led Careers Page",
     metaDescription:
       "A step-by-step guide to a careers page for purpose-led companies: one clear idea, real people, plain words about the work and short videos that show it.",
     answer: `${BY} on writing a careers page that tells candidates what the work is for, with a page outline to copy. For founders, heads of people and talent leads at companies of 10 to 2,000 people.`,
@@ -714,7 +714,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "pay-readiness-check",
     pillar: "pay",
-    metaTitle: "How to Put Pay Ranges in Job Ads (EU Pay Transparency)",
+    metaTitle: "Pay Ranges in Job Ads: EU Directive Guide",
     metaDescription:
       "How to set and publish pay ranges in job ads under the EU Pay Transparency Directive: gender-neutral criteria, pay history questions and a job ad checklist.",
     answer: `${BY} on publishing pay ranges in job ads and recruiting in line with Article 5 of the EU Pay Transparency Directive, with a job ad checklist. General information for start-ups and scale-ups that hire in the EU; check your own country's law with a lawyer.`,
@@ -780,7 +780,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "pay-range-explainer",
     pillar: "pay",
-    metaTitle: "How Managers Can Answer \"Why Am I Paid This?\"",
+    metaTitle: "How Managers Answer Pay Questions",
     metaDescription:
       "A step-by-step guide for managers on pay questions: know the levels and bands, explain how pay moves, say who answers what and reply within the time the law sets.",
     answer: `${BY} on preparing managers to answer pay questions, with five answers to copy. General information for start-ups and scale-ups preparing for the EU Pay Transparency Directive; check your own country's law with a lawyer.`,
@@ -842,7 +842,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "self-service-tier",
     pillar: "ops",
-    metaTitle: "How to Set Up HR Self-Service for Routine Questions",
+    metaTitle: "HR Self-Service for Routine Questions",
     metaDescription:
       "A step-by-step guide to a Tier 0 for HR, IT and legal questions: map what people ask, write answers they find first and route the rest to the right team.",
     answer: `${BY} on building a self-service layer (Tier 0) for routine employee questions to HR, IT and legal teams, with an answer page template. For people and operations leads at companies of 10 to 2,000 people.`,
@@ -904,7 +904,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "mandatory-training",
     pillar: "ops",
-    metaTitle: "How to Run Mandatory Training Across Countries",
+    metaTitle: "Mandatory Training Across Countries",
     metaDescription:
       "A step-by-step guide to compliance training in many countries: recurring modules, audiences by role and country, reminders, and completion and accuracy tracked.",
     answer: `${BY} on running recurring mandatory training across countries, with a yearly plan to copy. For heads of people, people operations and compliance leads at companies of 10 to 2,000 people.`,
@@ -965,7 +965,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "org-chart-automation",
     pillar: "ops",
-    metaTitle: "How to Keep Your Org Chart Up to Date Automatically",
+    metaTitle: "How to Keep Your Org Chart Up to Date",
     metaDescription:
       "A step-by-step guide to an org chart that updates itself: one source in your HR system, a sync to your directory and an intranet chart that reads from it.",
     answer: `${BY} on keeping your org chart up to date by connecting your HR system to your intranet, with a test checklist to copy. For people operations, HR and IT leads at companies of 10 to 2,000 people.`,
@@ -1088,7 +1088,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "manager-conversation-guide",
     pillar: "hrbp",
-    metaTitle: "Stay Interview Questions: What to Ask Before People Leave",
+    metaTitle: "Stay Interview Questions Managers Can Ask",
     metaDescription:
       "Stay interview questions for managers: how to open the talk, five questions to ask, what to listen for and how to follow up so good people choose to stay.",
     answer: `${BY} on stay interviews: the planned one-to-one where a manager asks a good team member what keeps them, with a note template. General guidance for managers and founders; check pay and contract questions with HR.`,
@@ -1152,7 +1152,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "sample-vigil",
     pillar: "hrbp",
-    metaTitle: "How to Support the Team That Stays After a Restructure",
+    metaTitle: "Supporting Your Team After a Restructure",
     metaDescription:
       "A step-by-step guide to the days after a restructure: brief managers, follow up with the people affected, talk to the team that stays and check in two weeks later.",
     answer: `${BY} on supporting the team that stays after a restructure, with a first-week plan to copy. For founders, heads of people and managers at companies of 10 to 2,000 people.`,
@@ -1217,7 +1217,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "manager-training-compensation-changes",
     pillar: "mgr",
-    metaTitle: "How to Explain a Compensation or Bonus Change to Employees",
+    metaTitle: "How to Explain a Bonus or Pay Change",
     metaDescription:
       "A step-by-step guide to communicating a pay, bonus or benefits change: plain-language playbooks for managers and staff, a live briefing and a question log.",
     answer: `${BY} on communicating a compensation, bonus or benefits change through managers, with a manager playbook outline. For heads of people, total rewards and comms teams at companies of 10 to 2,000 people.`,
@@ -1281,7 +1281,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "first-90-days",
     pillar: "mgr",
-    metaTitle: "A One-to-One Meeting Template for New Managers",
+    metaTitle: "One-to-One Meeting Template for Managers",
     metaDescription:
       "A one-to-one meeting template for first-time managers: five questions for the first meeting, a weekly agenda and the habits that build trust in the first 90 days.",
     answer: `${BY} on running one-to-one meetings as a new manager, with a first-meeting and weekly template to copy. For new managers and the people who coach them at companies of 10 to 2,000 people.`,
@@ -1344,7 +1344,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "support-onboarding-curriculum",
     pillar: "mgr",
-    metaTitle: "How to Train New Customer Support Agents in Two Weeks",
+    metaTitle: "How to Train New Customer Support Agents",
     metaDescription:
       "A step-by-step guide to support agent onboarding: a two-week curriculum, quality audits, coaching one to one from the data and fixing processes that slow agents.",
     answer: `${BY} on training new customer support agents in two weeks, then coaching from quality audits, with a curriculum outline to copy. For support leads and team managers at companies of 10 to 2,000 people.`,
@@ -1405,7 +1405,7 @@ export const GUIDES: GuideEntry[] = [
   {
     work: "inclusion-training-leaders-and-employees",
     pillar: "mgr",
-    metaTitle: "How to Set Up Inclusion Training for Leaders and Employees",
+    metaTitle: "Inclusion Training for Leaders and Staff",
     metaDescription:
       "A step-by-step guide to inclusion training in two tracks: start with leaders, open it to everyone, build or buy each module, make it mandatory and review it yearly.",
     answer: `${BY} on setting up inclusion training with separate tracks for leaders and employees, with a module plan to copy. For heads of people and founders at companies of 10 to 2,000 people.`,

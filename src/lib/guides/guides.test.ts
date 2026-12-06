@@ -90,7 +90,8 @@ describe("guide entries", () => {
       expect(line, line).not.toMatch(/\b(actually|genuinely|delve|leverage|seamless|journey|landscape|crucial|robust)\b/i);
       expect(line, line).not.toMatch(/Robert-Marian/);
     }
-    expect(g.metaTitle.length).toBeLessThanOrEqual(60);
+    // 41 + " | The Magic Coffin" = 60, so buildPageTitle never cuts it.
+    expect(g.metaTitle.length).toBeLessThanOrEqual(41);
     expect(g.metaDescription.length).toBeGreaterThanOrEqual(120);
     expect(g.metaDescription.length).toBeLessThanOrEqual(165);
     expect(words(g.intro)).toBeGreaterThanOrEqual(35);
