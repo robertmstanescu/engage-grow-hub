@@ -2,8 +2,8 @@
 --
 -- A live post's text normally changes the moment it is saved. A row here
 -- holds a later version of the post's words and the time it should go
--- live; until then readers keep seeing the current version. Every five
--- minutes pg_cron applies the updates that are due: the post's fields are
+-- live; until then readers keep seeing the current version. Once an hour
+-- (at five past) pg_cron applies the updates that are due: the post's fields are
 -- replaced, the BEFORE UPDATE triggers stamp updated_at (the BlogPosting
 -- dateModified) to that moment, and the row is marked applied.
 --
@@ -88,8 +88,10 @@ $$;
 
 revoke all on function public.apply_due_blog_post_updates() from public, anon, authenticated;
 
+-- Hourly is enough: updates go out at most one a day, and a sub-hourly
+-- job needs a separate review in the builder.
 select cron.schedule(
-  'apply-blog-post-updates-every-5min',
-  '*/5 * * * *',
+  'apply-blog-post-updates-hourly',
+  '5 * * * *',
   $$select public.apply_due_blog_post_updates()$$
 );

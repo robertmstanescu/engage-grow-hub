@@ -319,7 +319,7 @@ Rules that are easy to get wrong:
 - A LIVE blog post's words can be scheduled (owner, 5 Dec 2026): the
   editor's "Schedule this update" stores title, summary, article, search
   fields and AI summary in `blog_post_updates` instead of saving them;
-  pg_cron runs `apply_due_blog_post_updates()` every 5 minutes, which copies
+  pg_cron runs `apply_due_blog_post_updates()` hourly (at :05), which copies
   them onto the post so the triggers move `updated_at` (dateModified) on
   that day. `publish_at` stays for NEW posts only. Readers see the change at
   once; the prerendered copy follows at the next site build.
