@@ -178,7 +178,7 @@ const CmsPageBody = ({
         bg_color: "",
         layout: { ...(r.layout || {}), surfaceRadius: "none", glass: false, coverImage: "", coverImageAlt: "" },
       }))
-    : rows;
+    : indexSplit.rows;
   return (
     <div ref={containerRef} className="snap-container page-shell">
       <Navbar />
