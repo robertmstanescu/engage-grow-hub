@@ -334,5 +334,9 @@ Rules that are easy to get wrong:
   fields and AI summary in `blog_post_updates` instead of saving them;
   pg_cron runs `apply_due_blog_post_updates()` hourly (at :05), which copies
   them onto the post so the triggers move `updated_at` (dateModified) on
-  that day. `publish_at` stays for NEW posts only. Readers see the change at
+  that day. `publish_at` stays for NEW posts only. The same run sets
+  `revised_at`, the date of a real update: the post page then prints
+  "Published <date> · Updated <date>", and dateModified and the sitemap
+  lastmod follow `revised_at || published_at`, never `updated_at` (a cover
+  or search-field save stamps that; owner, 6 Dec 2026). Readers see the change at
   once; the prerendered copy follows at the next site build.

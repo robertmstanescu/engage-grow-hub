@@ -30,6 +30,8 @@ interface BlogArticle {
   cover_image: string | null; cover_image_alt: string | null;
   author_name: string | null; author_image: string | null; author_image_alt: string | null;
   updated_at?: string | null;
+  /** Day a real content update went live; null when never revised. */
+  revised_at?: string | null;
   meta_title: string | null; meta_description: string | null;
   og_image: string | null; og_image_alt: string | null; tags: string[] | null;
   lead_magnet_asset_id: string | null; lead_magnet_cover_id: string | null;
@@ -92,7 +94,9 @@ const BlogPost = () => {
       "@type": "BlogPosting",
       headline: article.title,
       ...(article.published_at ? { datePublished: article.published_at } : {}),
-      ...(article.updated_at ? { dateModified: article.updated_at } : {}),
+      /* dateModified follows real updates only (revised_at), never a cover
+         or search-field save that stamps updated_at (owner, 6 Dec 2026). */
+      ...((article.revised_at || article.published_at) ? { dateModified: article.revised_at || article.published_at } : {}),
       ...(author.name ? { author: { "@type": "Person", name: author.name, url: `${origin}/p/about-us/`, ...(linkedin ? { sameAs: [linkedin] } : {}) } } : {}),
       publisher: { "@type": "Organization", name: "The Magic Coffin", url: origin },
       ...(pageImage ? { image: pageImage } : {}),
@@ -122,7 +126,7 @@ const BlogPost = () => {
       // `draft_page_rows` is admin-only at the column level, so anonymous
       // readers never request it.
       const baseColumns =
-        "slug, title, excerpt, published_at, content, category, cover_image, cover_image_alt, author_name, author_image, author_image_alt, meta_title, meta_description, og_image, og_image_alt, tags, lead_magnet_asset_id, lead_magnet_cover_id, page_rows, updated_at";
+        "slug, title, excerpt, published_at, content, category, cover_image, cover_image_alt, author_name, author_image, author_image_alt, meta_title, meta_description, og_image, og_image_alt, tags, lead_magnet_asset_id, lead_magnet_cover_id, page_rows, updated_at, revised_at";
       let query = supabase
         .from("blog_posts")
         .select(isPreview ? `${baseColumns}, draft_page_rows` : baseColumns)
@@ -237,7 +241,8 @@ const BlogPost = () => {
                     {" · "}
                   </>
                 )}
-                {article.published_at ? `${formatDate(article.published_at)} · ` : ""}
+                {article.published_at ? `${article.revised_at ? "Published " : ""}${formatDate(article.published_at)} · ` : ""}
+                {article.revised_at ? `Updated ${formatDate(article.revised_at)} · ` : ""}
                 {calculateReadTime(article.content)}
               </span>
             </div>
