@@ -11,6 +11,8 @@ export type GuideCardData = {
   path: string;
   title: string;
   struggle: string;
+  /** The line under the title: result, then what is inside to copy. */
+  card: string;
   /** Pillar key (ic, ex, pay, ops, hrbp, mgr); "" when unknown. */
   pillar: string;
   cover: string;
@@ -32,6 +34,7 @@ export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
     path: `/${slug}/`,
     title,
     struggle: link?.struggle || "",
+    card: link?.card || link?.struggle || "",
     pillar: typeof hero.pillar === "string" ? hero.pillar : "",
     cover: work ? `/work/${work}/cover.webp` : "",
   };

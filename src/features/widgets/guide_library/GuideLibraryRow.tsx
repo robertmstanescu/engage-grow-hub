@@ -27,7 +27,7 @@ import { toGuideCard, type GuideCardData } from "./guideRecords";
 const PILLAR_ORDER = Object.keys(PILLAR_NAMES);
 
 const GuideCard = ({ guide }: { guide: GuideCardData }) => (
-  // Picture, label line, title, struggle line: four rows shared with the
+  // Picture, label line, title, card line: four rows shared with the
   // neighbouring cards, so titles start level whatever their length.
   <li className="group min-w-0 align-card" style={{ ["--slots" as string]: 4 }}>
     <Link
@@ -50,7 +50,7 @@ const GuideCard = ({ guide }: { guide: GuideCardData }) => (
         {guide.title}
       </span>
       <span className="block px-6 pb-6 font-body text-[15px] leading-[1.6] flex-grow" style={{ color: "hsl(var(--body))" }}>
-        {guide.struggle}
+        {guide.card}
       </span>
     </Link>
   </li>
