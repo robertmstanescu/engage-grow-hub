@@ -141,7 +141,7 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       title_lines: [esc(g.template.title)],
       body: `<p>${inline(g.template.intro)}</p>`,
       fold_label: g.template.fold,
-      folded_body: `<ol>${g.template.lines.map((l) => `<li>${inline(l)}</li>`).join("")}</ol>`,
+      folded_body: `<ol class="checklist">${g.template.lines.map((l) => `<li>${inline(l)}</li>`).join("")}</ol>`,
     }),
     row(id("proof"), "text", "See it done", {
       eyebrow: "See it done",

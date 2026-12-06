@@ -152,7 +152,7 @@ describe("guide rows", () => {
     const faq = rows.find((r) => r.type === "faq");
     expect(faq?.content.last_checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     const template = rows.find((r) => r.strip_title === "Template");
-    expect(String(template?.content.folded_body)).toMatch(/^<ol>/);
+    expect(String(template?.content.folded_body)).toMatch(/^<ol class="checklist">/);
   });
 
   it("build the index as hero, guide library and contact", () => {
