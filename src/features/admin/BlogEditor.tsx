@@ -22,6 +22,8 @@ import { createRedirect } from "@/services/redirects";
 import ListFilters from "@/components/ui/list-filters";
 import { ListPager } from "@/components/ui/list-pager";
 import LeadMagnetSection from "./LeadMagnetSection";
+import ScheduleUpdateSection from "./ScheduleUpdateSection";
+import { fetchAllPendingUpdates } from "@/services/blogPostUpdates";
 import BlogPostBuilder from "./builder/BlogPostBuilder";
 import AdminPageHeader from "./ui/AdminPageHeader";
 import AdminSection from "./ui/AdminSection";
@@ -131,9 +133,18 @@ const BlogEditor = () => {
     loadCategories();
   }, []);
 
+  /** Earliest scheduled update per post, for the "Update on …" note in the list. */
+  const [nextUpdate, setNextUpdate] = useState<Record<string, string>>({});
+
   const fetchPosts = useCallback(async () => {
     setPostsLoading(true);
-    const { data, count } = await fetchAllBlogPosts(page, DEFAULT_PAGE_SIZE);
+    const [{ data, count }, pendingRes] = await Promise.all([
+      fetchAllBlogPosts(page, DEFAULT_PAGE_SIZE),
+      fetchAllPendingUpdates(),
+    ]);
+    const map: Record<string, string> = {};
+    for (const u of pendingRes.data ?? []) if (!map[u.post_id]) map[u.post_id] = u.publish_at;
+    setNextUpdate(map);
     if (data) setPosts(data as BlogPost[]);
     if (typeof count === "number") setTotalPosts(count);
     setPostsLoading(false);
@@ -567,6 +578,34 @@ const BlogEditor = () => {
           />
         </AdminSection>
 
+        {editing && !isNew && editing.status === "published" && (
+          <ScheduleUpdateSection
+            postId={editing.id}
+            live={{
+              title: editing.title,
+              excerpt: editing.excerpt,
+              content: editing.content,
+              meta_title: editing.meta_title,
+              meta_description: editing.meta_description,
+              ai_summary: editing.ai_summary,
+            }}
+            edited={{
+              title: form.title,
+              excerpt: form.excerpt,
+              content: form.content,
+              meta_title: form.meta_title,
+              meta_description: form.meta_description,
+              ai_summary: form.ai_summary,
+            }}
+            onScheduled={() => {
+              // The edits now wait in the schedule: put the form back to the
+              // live words so a later Save cannot publish them early.
+              handleEdit(editing);
+              fetchPosts();
+            }}
+          />
+        )}
+
         <AdminSection title="Tags" description="Help readers and search engines group related blogs." defaultCollapsed>
           {form.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -774,7 +813,12 @@ const BlogEditor = () => {
                     </span>
                   </td>
                   <td className="m">{post.category}</td>
-                  <td><span className={`admin-st ${st}`}>{STATE_LABEL[st]}</span></td>
+                  <td>
+                    <span className={`admin-st ${st}`}>{STATE_LABEL[st]}</span>
+                    {nextUpdate[post.id] && (
+                      <span className="admin-sub block">Update on {when(nextUpdate[post.id])}</span>
+                    )}
+                  </td>
                   <td className="m">{when(post.published_at)}</td>
                   <td className="act">
                     <button type="button" className="admin-link" onClick={() => handleEdit(post)}>Edit</button>
