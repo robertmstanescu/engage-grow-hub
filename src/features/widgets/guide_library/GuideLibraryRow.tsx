@@ -22,7 +22,8 @@ import Shelf from "@/features/site/shelf/Shelf";
 import { PILLAR_NAMES } from "@/features/site/work/workLabels";
 import { pillarColorFromKey } from "@/lib/constants/pillarColors";
 import { guideLibrarySchema } from "./schema";
-import { toGuideCard, type GuideCardData } from "./guideRecords";
+import { newestGuides, toGuideCard, type GuideCardData } from "./guideRecords";
+import FeaturedBand from "@/features/site/featured/FeaturedBand";
 
 const PILLAR_ORDER = Object.keys(PILLAR_NAMES);
 
@@ -56,6 +57,42 @@ const GuideCard = ({ guide }: { guide: GuideCardData }) => (
   </li>
 );
 
+/** How many of the newest guides the sliding band at the top shows. */
+const NEWEST_IN_BAND = 3;
+
+/** One slide of the band: the /work band's classes, a guide's words. */
+const GuideSlide = ({ guide, index }: { guide: GuideCardData; index: number }) => (
+  <>
+    {guide.cover ? (
+      <img
+        src={guide.cover}
+        alt=""
+        // Every slide loads up front (low priority after the first), so a
+        // picture is ready before the strip glides it into view.
+        loading="eager"
+        {...({ fetchpriority: index === 0 ? "high" : "low" } as Record<string, unknown>)}
+        decoding="async"
+        className="work-featured-cover"
+      />
+    ) : (
+      <span aria-hidden className="work-featured-cover work-featured-cover-empty" />
+    )}
+    <div className="work-featured-text">
+      <span className="work-card-meta">
+        <span className="work-card-pillar">
+          {guide.pillar && <span aria-hidden className="work-dot" style={{ background: pillarColorFromKey(guide.pillar) }} />}
+          Free guide{guide.pillar && PILLAR_NAMES[guide.pillar] ? ` · ${PILLAR_NAMES[guide.pillar]}` : ""}
+        </span>
+      </span>
+      <h2 className="work-featured-title">{guide.title}</h2>
+      {guide.card && <p className="work-featured-summary">{guide.card}</p>}
+      <Link to={guide.path} className="btn-ink work-featured-link">
+        Read the guide <span aria-hidden>→</span>
+      </Link>
+    </div>
+  </>
+);
+
 const GuideLibraryRow = ({ row }: { row: PageRow }) => {
   const c = parseContent(guideLibrarySchema, row.content);
   const { enabled: builderEnabled } = useBuilder();
@@ -69,13 +106,13 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
       .from("cms_pages")
       // Only the hero's content: the whole page_rows of every guide is
       // far more than a card needs.
-      .select("slug, title, hero:page_rows->0->content")
+      .select("slug, title, created_at, hero:page_rows->0->content")
       .like("slug", "guides/%")
       .eq("status", "published")
       .order("title", { ascending: true })
       .then(({ data }) => {
         if (cancelled) return;
-        const rows = Array.isArray(data) ? (data as unknown as Array<{ slug?: unknown; title?: unknown; hero?: unknown }>) : [];
+        const rows = Array.isArray(data) ? (data as unknown as Array<{ slug?: unknown; title?: unknown; hero?: unknown; created_at?: unknown }>) : [];
         setGuides(rows.map(toGuideCard).filter((g): g is GuideCardData => Boolean(g)));
         setLooked(true);
       }, () => { if (!cancelled) setLooked(true); });
@@ -138,6 +175,16 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
         <div className="pt-10">
           {!pillar ? (
             <div className="work-shelves">
+              <FeaturedBand
+                label="Newest guides"
+                ariaLabel="Newest guides"
+                dotsLabel="Choose a guide"
+                slides={newestGuides(guides, NEWEST_IN_BAND).map((g, i) => ({
+                  key: g.slug,
+                  title: g.title,
+                  content: <GuideSlide guide={g} index={i} />,
+                }))}
+              />
               {pillarsPresent.map((p) => {
                 const shelf = guides.filter((g) => g.pillar === p);
                 return (

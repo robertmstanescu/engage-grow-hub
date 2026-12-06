@@ -329,6 +329,8 @@ Rules that are easy to get wrong:
   With no topic picked, /blog/ opens on a sliding band of the three newest
   posts (owner, 6 Dec 2026), the same `site/featured/FeaturedBand.tsx` that
   draws the /work "top three"; each page only draws its slides' insides.
+  The guides library does the same with the three newest guides
+  (`newestGuides`: created_at, ties broken by the order in WORK_GUIDES).
 - A navbar link may carry `items` (label + href): it then opens a small
   menu like Services ("Blog & guides": Blog, Free guides). Edit it in
   Admin, Navigation ("Menu under this link").
