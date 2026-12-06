@@ -143,6 +143,20 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
         {c.eyebrow && <RowEyebrow color={c.color_eyebrow}>{c.eyebrow}</RowEyebrow>}
         {c.title && <RowTitle color={c.color_title}><span className="block">{c.title}</span></RowTitle>}
 
+        {/* The newest three slide above the filter bar (owner, 6 Dec 2026). */}
+        {!pillar && (
+          <FeaturedBand
+            label="Newest guides"
+            ariaLabel="Newest guides"
+            dotsLabel="Choose a guide"
+            slides={newestGuides(guides, NEWEST_IN_BAND).map((g, i) => ({
+              key: g.slug,
+              title: g.title,
+              content: <GuideSlide guide={g} index={i} />,
+            }))}
+          />
+        )}
+
         <div className="work-filter mc-card-glass guide-filter" role="search" aria-label="Filter the guides">
           <label className="work-select">
             <span className="work-select-name">Service</span>
@@ -175,16 +189,6 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
         <div className="pt-10">
           {!pillar ? (
             <div className="work-shelves">
-              <FeaturedBand
-                label="Newest guides"
-                ariaLabel="Newest guides"
-                dotsLabel="Choose a guide"
-                slides={newestGuides(guides, NEWEST_IN_BAND).map((g, i) => ({
-                  key: g.slug,
-                  title: g.title,
-                  content: <GuideSlide guide={g} index={i} />,
-                }))}
-              />
               {pillarsPresent.map((p) => {
                 const shelf = guides.filter((g) => g.pillar === p);
                 return (

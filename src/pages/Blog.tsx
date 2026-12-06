@@ -292,6 +292,23 @@ const Blog = () => {
           "Blog & guides" page draw the same component. */}
       <IndexHeader label={header.label} title={header.title} lede={header.lede} />
 
+      {/* The newest three slide above the filter bar, as on /work (owner,
+          6 Dec 2026: "put the bar under the carousel"). */}
+      {browsing && posts.length > 0 && (
+        <div className="max-w-[1280px] mx-auto row-container">
+          <FeaturedBand
+            label="Latest posts"
+            ariaLabel="Latest posts"
+            dotsLabel="Choose a post"
+            slides={posts.slice(0, LATEST_IN_BAND).map((post, i) => ({
+              key: post.slug,
+              title: post.title,
+              content: <PostSlide post={post} index={i} />,
+            }))}
+          />
+        </div>
+      )}
+
       {posts.length > 0 && (
         <section aria-label="Filter articles" className="max-w-[1280px] mx-auto row-container">
           {/* The same toolbar, container and gutter as the guides library
@@ -358,16 +375,6 @@ const Blog = () => {
             </p>
           ) : browsing ? (
             <div className="space-y-8">
-              <FeaturedBand
-                label="Latest posts"
-                ariaLabel="Latest posts"
-                dotsLabel="Choose a post"
-                slides={posts.slice(0, LATEST_IN_BAND).map((post, i) => ({
-                  key: post.slug,
-                  title: post.title,
-                  content: <PostSlide post={post} index={i} />,
-                }))}
-              />
               <div className="work-shelves pt-8">
                 {categories.map((cat) => {
                   const shelf = posts.filter((p) => p.category === cat);
