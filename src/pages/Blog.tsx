@@ -14,6 +14,7 @@ import { RowsRenderer } from "@/features/site/rows/PageRows";
 import Shelf from "@/features/site/shelf/Shelf";
 import { blogHeaderWords } from "@/features/site/blog/blogHero";
 import IndexHeader from "@/features/site/IndexHeader";
+import FeaturedBand from "@/features/site/featured/FeaturedBand";
 import { PILLAR_NAMES } from "@/features/site/work/workLabels";
 
 /** Blog categories are the six services plus General (CLAUDE.md). */
@@ -98,6 +99,48 @@ const LeadCard = ({ post }: { post: BlogPost }) => (
       </div>
     </Link>
   </article>
+);
+
+/** How many of the newest posts the sliding band at the top shows. */
+const LATEST_IN_BAND = 3;
+
+/**
+ * One slide of the band at the top of /blog/ (owner, 6 Dec 2026: slide
+ * "the same as we have for work and have also the latest 3"). It wears
+ * the /work band's classes, so the two pages look and move the same.
+ */
+const PostSlide = ({ post, index }: { post: BlogPost; index: number }) => (
+  <>
+    {post.cover_image ? (
+      <img
+        src={transformImageUrl(post.cover_image, { width: 1200, aspectRatio: 16 / 9, quality: 75 })}
+        alt={post.cover_image_alt || ""}
+        // Every slide loads up front (low priority after the first), so a
+        // picture is ready before the strip glides it into view.
+        loading="eager"
+        {...({ fetchpriority: index === 0 ? "high" : "low" } as Record<string, unknown>)}
+        decoding="async"
+        className="work-featured-cover"
+      />
+    ) : (
+      <span aria-hidden className="work-featured-cover work-featured-cover-empty" />
+    )}
+    <div className="work-featured-text">
+      <span className="work-card-meta">
+        <CategoryPill category={post.category} />
+        {post.published_at && (
+          <span className="font-body text-[13px]" style={{ color: "hsl(var(--muted-foreground))" }}>
+            {formatDate(post.published_at)}
+          </span>
+        )}
+      </span>
+      <h2 className="work-featured-title">{post.title}</h2>
+      {post.excerpt && <p className="work-featured-summary">{post.excerpt}</p>}
+      <Link to={`/blog/${post.slug}/`} className="btn-ink work-featured-link">
+        Read the article <span aria-hidden>→</span>
+      </Link>
+    </div>
+  </>
 );
 
 const GridCard = ({ post, asItem = false }: { post: BlogPost; asItem?: boolean }) => {
@@ -315,7 +358,16 @@ const Blog = () => {
             </p>
           ) : browsing ? (
             <div className="space-y-8">
-              {posts[0] && <LeadCard post={posts[0]} />}
+              <FeaturedBand
+                label="Latest posts"
+                ariaLabel="Latest posts"
+                dotsLabel="Choose a post"
+                slides={posts.slice(0, LATEST_IN_BAND).map((post, i) => ({
+                  key: post.slug,
+                  title: post.title,
+                  content: <PostSlide post={post} index={i} />,
+                }))}
+              />
               <div className="work-shelves pt-8">
                 {categories.map((cat) => {
                   const shelf = posts.filter((p) => p.category === cat);

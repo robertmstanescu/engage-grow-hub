@@ -17,7 +17,8 @@
  * links go through `safeHref`, and a missing or broken picture leaves
  * the text side on its own.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import FeaturedBand from "@/features/site/featured/FeaturedBand";
 import { Link } from "react-router-dom";
 import { safeHref } from "@/services/safeHref";
 import { transformImageUrl } from "@/services/mediaOptimization";
@@ -26,8 +27,8 @@ import WorkTypeChip from "@/features/site/work/WorkTypeChip";
 import { pillarName } from "@/features/site/work/workLabels";
 import type { WorkCardItem } from "@/features/site/WorkCard";
 
-/** Time each slide stays up before the band moves on by itself. */
-export const FEATURED_INTERVAL_MS = 6500;
+/** Timing lives in the shared band; re-exported for older imports. */
+export { FEATURED_INTERVAL_MS } from "@/features/site/featured/FeaturedBand";
 
 interface Props {
   items: WorkCardItem[];
@@ -36,15 +37,12 @@ interface Props {
   approved: Set<string>;
 }
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const hrefFor = (item: WorkCardItem) => {
   const outside = item.link_out ? safeHref(item.link_out, "") : "";
   return { outside, href: outside || (item.has_case_study && item.slug ? `/work/${item.slug}/` : "") };
 };
 
-const Slide = ({ item, approved, index, total, active }: { item: WorkCardItem; approved: Set<string>; index: number; total: number; active: boolean }) => {
+const Slide = ({ item, approved, index }: { item: WorkCardItem; approved: Set<string>; index: number }) => {
   const [coverFailed, setCoverFailed] = useState(false);
   const cover = !coverFailed && typeof item.cover_image === "string" && /^(https?:\/\/|\/)/i.test(safeHref(item.cover_image)) ? safeHref(item.cover_image) : "";
   const showMetric = Boolean(item.metric) && (!item.proof_point_id || approved.has(item.proof_point_id));
@@ -54,15 +52,7 @@ const Slide = ({ item, approved, index, total, active }: { item: WorkCardItem; a
   const linkLabel = outside ? "See the work" : "Read the case";
 
   return (
-    <div
-      className="work-featured-slide"
-      data-active={active ? "true" : "false"}
-      role="group"
-      aria-roledescription="slide"
-      aria-label={`${index + 1} of ${total}: ${item.title}`}
-      // React 18 types lack `inert`; an empty string switches it on.
-      {...({ inert: active ? undefined : "" } as Record<string, unknown>)}
-    >
+    <>
       {cover ? (
         <img
           src={transformImageUrl(cover, { width: 1200, aspectRatio: 16 / 9, quality: 75 })}
@@ -107,110 +97,23 @@ const Slide = ({ item, approved, index, total, active }: { item: WorkCardItem; a
             </Link>
           ))}
       </div>
-    </div>
+    </>
   );
 };
 
-const WorkFeatured = ({ items, label, approved }: Props) => {
-  const total = items.length;
-  const [current, setCurrent] = useState(0);
-  // `stopped`: the visitor pressed Pause or picked a slide; it stays still until Play.
-  const [stopped, setStopped] = useState(() => prefersReducedMotion());
-  // `held`: pointer over it, focus inside it or the tab hidden; it moves on again after.
-  const [held, setHeld] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const rootRef = useRef<HTMLElement>(null);
-
-  const running = total > 1 && !stopped && !held && !hidden;
-
-  useEffect(() => {
-    if (current >= total) setCurrent(0);
-  }, [current, total]);
-
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setTimeout(() => setCurrent((i) => (i + 1) % total), FEATURED_INTERVAL_MS);
-    return () => window.clearTimeout(id);
-  }, [running, current, total]);
-
-  useEffect(() => {
-    const onVisibility = () => setHidden(document.visibilityState === "hidden");
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
-
-  const go = useCallback(
-    (i: number) => {
-      setStopped(true);
-      setCurrent(((i % total) + total) % total);
-    },
-    [total],
-  );
-
-  if (total === 0) return null;
-
-  return (
-    <section
-      ref={rootRef}
-      className="work-gutter work-featured-section"
-      aria-roledescription="carousel"
-      aria-label={label || "Featured work"}
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={(e) => {
-        if (!rootRef.current?.contains(e.relatedTarget as Node | null)) setHeld(false);
-      }}
-      onKeyDown={(e) => {
-        if (total < 2) return;
-        if (e.key === "ArrowRight") go(current + 1);
-        else if (e.key === "ArrowLeft") go(current - 1);
-      }}
-    >
-      <div className="work-column" style={{ ["--featured-ms" as string]: `${FEATURED_INTERVAL_MS}ms` }}>
-        {label && <p className="work-eyebrow work-featured-label">{label}</p>}
-        <div className="work-featured mc-card-glass">
-          {/* Polite announcements only while it is still, so it never talks over a visitor. */}
-          <div
-            className="work-featured-track"
-            aria-live={running ? "off" : "polite"}
-            style={{ ["--featured-index" as string]: current }}
-          >
-            {items.map((item, i) => (
-              <Slide key={item.slug} item={item} approved={approved} index={i} total={total} active={i === current} />
-            ))}
-          </div>
-        </div>
-        {total > 1 && (
-          <div className="work-featured-controls">
-            <div className="work-featured-dots" role="group" aria-label="Choose a piece">
-              {items.map((item, i) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  className="work-featured-dot"
-                  aria-label={`Show ${i + 1} of ${total}: ${item.title}`}
-                  aria-current={i === current ? "true" : undefined}
-                  data-running={i === current && running ? "true" : "false"}
-                  onClick={() => go(i)}
-                >
-                  <span aria-hidden className="work-featured-dot-fill" />
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="work-featured-pause"
-              aria-label={stopped ? "Play the slides" : "Pause the slides"}
-              onClick={() => setStopped((s) => !s)}
-            >
-              <span aria-hidden>{stopped ? "▶" : "❚❚"}</span>
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-};
+const WorkFeatured = ({ items, label, approved }: Props) => (
+  <FeaturedBand
+    label={label}
+    ariaLabel="Featured work"
+    dotsLabel="Choose a piece"
+    sectionClassName="work-gutter"
+    columnClassName="work-column"
+    slides={items.map((item, i) => ({
+      key: item.slug,
+      title: item.title,
+      content: <Slide item={item} approved={approved} index={i} />,
+    }))}
+  />
+);
 
 export default WorkFeatured;

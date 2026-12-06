@@ -326,6 +326,9 @@ Rules that are easy to get wrong:
   search description, never as a second title line. The toolbar and
   shelves sit in the same `row-container` as the header. Shelves never
   show a scrollbar; the arrows and the peeking card signal more.
+  With no topic picked, /blog/ opens on a sliding band of the three newest
+  posts (owner, 6 Dec 2026), the same `site/featured/FeaturedBand.tsx` that
+  draws the /work "top three"; each page only draws its slides' insides.
 - A navbar link may carry `items` (label + href): it then opens a small
   menu like Services ("Blog & guides": Blog, Free guides). Edit it in
   Admin, Navigation ("Menu under this link").
