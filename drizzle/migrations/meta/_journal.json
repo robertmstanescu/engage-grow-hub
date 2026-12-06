@@ -43,6 +43,13 @@
       "when": 1796518059863,
       "tag": "0005_blog_post_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796549376566,
+      "tag": "0006_blog_posts_revised_at",
+      "breakpoints": true
     }
   ]
 }
