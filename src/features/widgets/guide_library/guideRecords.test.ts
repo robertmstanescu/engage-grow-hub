@@ -14,6 +14,7 @@ describe("toGuideCard", () => {
       cover: "/work/town-halls/cover.webp",
     });
     expect(card?.struggle).toMatch(/^Struggling .+\?$/);
+    expect(card?.card).toMatch(/steps/);
   });
 
   it("skips pages that are not guides", () => {
@@ -23,6 +24,6 @@ describe("toGuideCard", () => {
   });
 
   it("copes with a missing hero", () => {
-    expect(toGuideCard({ slug: "guides/x", title: "X", hero: null })).toMatchObject({ pillar: "", cover: "", struggle: "" });
+    expect(toGuideCard({ slug: "guides/x", title: "X", hero: null })).toMatchObject({ pillar: "", cover: "", struggle: "", card: "" });
   });
 });

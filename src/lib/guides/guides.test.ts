@@ -61,6 +61,18 @@ describe("work guide links", () => {
     }
   });
 
+  it("give each card a reason to click: a result, then the step count and what to copy", () => {
+    const words = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+    for (const g of GUIDES) {
+      const card = WORK_GUIDES[g.work].card;
+      const n = card.split(/\s+/).length;
+      expect(n, g.work).toBeGreaterThanOrEqual(15);
+      expect(n, g.work).toBeLessThanOrEqual(26);
+      expect(card, g.work).toContain(`${words[g.steps.items.length]} steps`);
+      expect(card).not.toMatch(/[—–?]/);
+    }
+  });
+
   it("close on a booking block that the #contact links land on", () => {
     const r = struggleContactRow("x", "Struggling with <this>?");
     expect(r.type).toBe("contact");
