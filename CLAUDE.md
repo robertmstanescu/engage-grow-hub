@@ -171,7 +171,8 @@ Rules that are easy to get wrong:
   (`pageAnswer`), which shows it as small print under "In plain words"
   beside the Connect column. Visible text, never hidden; it doubles as
   the search description and Service schema description when those are
-  empty. Blog pages pass nothing (owner's choice). A hero can also print
+  empty. Blog posts pass nothing (owner's choice); the /blog/ index
+  passes `blog_page.answer` (owner, 6 Dec 2026). A hero can also print
   it as an "In short" strip under the headline (`content.answer_strip`).
   The owner switched it off on the six service pages and Prices on
   25 Nov 2026 (shorter site), because the footer already prints the

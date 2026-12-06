@@ -176,6 +176,8 @@ const Blog = () => {
     header_label?: string;
     header_title: string;
     header_subtitle: string;
+    /** The plain answer printed under "In plain words" in the footer (owner, 6 Dec 2026). */
+    answer?: string;
     meta_title: string;
     meta_description: string;
   }>("blog_page", {
@@ -393,7 +395,7 @@ const Blog = () => {
       {pageData.rows_below && pageData.rows_below.length > 0 && (
         <RowsRenderer rows={pageData.rows_below} promoteHeading={false} />
       )}
-      <Footer breadcrumbTrail={[{ name: "Home", path: "/" }, { name: "Blog" }]} />
+      <Footer breadcrumbTrail={[{ name: "Home", path: "/" }, { name: "Blog" }]} pageAnswer={pageData.answer} />
     </div>
   );
 };

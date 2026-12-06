@@ -201,6 +201,6 @@ export const GUIDES_INDEX_META_DESCRIPTION =
 export const GUIDES_INDEX_INTRO =
   "Take the method, keep the shovel. Each guide turns one piece of our work into steps you can run yourself: what to do, how to adapt it to your company and a template to copy. Each one links to the real example it comes from.";
 export const GUIDES_INDEX_ANSWER =
-  "Free how-to guides by Robert Stănescu of The Magic Coffin for start-ups and scale-ups of 10 to 2,000 people, covering internal communications, employee experience, pay transparency, people operations and manager training.";
+  "Free HR and internal communications guides by Robert Stănescu of The Magic Coffin, for start-ups and scale-ups of 10 to 2,000 people. Each guide gives step-by-step instructions and templates for employee experience, pay transparency, people operations and manager training.";
 
 export { guidePath, guideSlug };
