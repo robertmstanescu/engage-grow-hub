@@ -16,9 +16,15 @@ export type GuideCardData = {
   /** Pillar key (ic, ex, pay, ops, hrbp, mgr); "" when unknown. */
   pillar: string;
   cover: string;
+  /** When the page was created (ISO), "" when unknown; newest lead the band. */
+  created: string;
+  /** Position in WORK_GUIDES (later = added later); breaks ties in `created`. */
+  order: number;
 };
 
-type RawGuide = { slug?: unknown; title?: unknown; hero?: unknown };
+type RawGuide = { slug?: unknown; title?: unknown; hero?: unknown; created_at?: unknown };
+
+const WORK_ORDER = Object.keys(WORK_GUIDES);
 
 /** One stored page to a card, or null when it is not a usable guide. */
 export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
@@ -37,5 +43,17 @@ export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
     card: link?.card || link?.struggle || "",
     pillar: typeof hero.pillar === "string" ? hero.pillar : "",
     cover: work ? `/work/${work}/cover.webp` : "",
+    created: typeof raw.created_at === "string" ? raw.created_at : "",
+    order: work ? WORK_ORDER.indexOf(work) : -1,
   };
 };
+
+/**
+ * The newest guides first (owner, 6 Dec 2026: the guides page opens on the
+ * three most recent, like /work and /blog/). The first 23 were all loaded
+ * in one go, so equal dates fall back to the order they were added in.
+ */
+export const newestGuides = (guides: GuideCardData[], count: number): GuideCardData[] =>
+  [...guides]
+    .sort((a, b) => (a.created === b.created ? b.order - a.order : a.created < b.created ? 1 : -1))
+    .slice(0, count);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toGuideCard } from "./guideRecords";
+import { newestGuides, toGuideCard } from "./guideRecords";
 
 describe("toGuideCard", () => {
   it("builds a card from a published guide page", () => {
@@ -25,5 +25,15 @@ describe("toGuideCard", () => {
 
   it("copes with a missing hero", () => {
     expect(toGuideCard({ slug: "guides/x", title: "X", hero: null })).toMatchObject({ pillar: "", cover: "", struggle: "", card: "" });
+  });
+});
+
+describe("newestGuides", () => {
+  const g = (slug: string, created: string, order: number) => ({
+    slug, path: `/${slug}/`, title: slug, struggle: "", card: "", pillar: "", cover: "", created, order,
+  });
+  it("puts the newest first, and the latest added first when dates tie", () => {
+    const list = [g("a", "2026-12-05T23:00:00Z", 0), g("b", "2026-12-05T23:00:00Z", 5), g("c", "2026-12-07T08:00:00Z", 1), g("d", "2026-12-05T23:00:00Z", 3)];
+    expect(newestGuides(list, 3).map((x) => x.slug)).toEqual(["c", "b", "d"]);
   });
 });
