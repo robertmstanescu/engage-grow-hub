@@ -2539,8 +2539,12 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
   scroll-padding-inline: 0;
   padding: 4px 4px 16px;
   margin: -4px -4px 0;
-  scrollbar-width: thin;
+  /* No visible scrollbar (owner, 6 Dec 2026: "it looks bad"). The row
+     still scrolls by touch, trackpad, keyboard and the arrow buttons,
+     and the next card peeking in at the edge shows there is more. */
+  scrollbar-width: none;
 }
+.work-shelf-track::-webkit-scrollbar { display: none; }
 .work-shelf-track > li { min-width: 0; scroll-snap-align: start; }
 .work-empty {
   display: flex;
@@ -3016,12 +3020,6 @@ section.snap-section .contact-title[data-row-part="title"] {
    purple (owner, 10 Nov 2026; was mustard). */
 .mc-accent.mc-accent-gold { color: hsl(var(--revolver)); }
 
-/* Blog index header (Blog artboard): the menu is fixed, so the artboard's
-   top padding sits under its 90px. */
-.blog-index-header {
-  padding-top: calc(90px + clamp(56px, 7vw, 112px));
-  padding-bottom: 40px;
-}
 
 /* ── Blog post (BlogPost artboard) ── */
 .post-header {

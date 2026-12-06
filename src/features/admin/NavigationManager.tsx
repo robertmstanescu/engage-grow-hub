@@ -174,8 +174,10 @@ const NavigationManager = () => {
         supabase.from("cms_pages").select("slug, title").eq("status", "published"),
       ]);
       if (navRes.data) {
-        const draft = (navRes.data as any).draft_content || (navRes.data as any).content || {};
-        const live = (navRes.data as any).content || {};
+        // Both columns hold the navbar JSON; read them through one loose record type.
+        const row = navRes.data as { content: Record<string, unknown> | null; draft_content: Record<string, unknown> | null };
+        const draft = (row.draft_content || row.content || {}) as Record<string, any>;
+        const live = (row.content || {}) as Record<string, any>;
         // Ensure all links have IDs
         if (draft.sub_links) draft.sub_links = ensureIds(draft.sub_links);
         if (draft.links) draft.links = ensureIds(draft.links);

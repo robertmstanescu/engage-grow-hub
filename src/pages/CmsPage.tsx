@@ -110,7 +110,7 @@ const CmsPage = ({ prefix = "" }: { prefix?: string }) => {
         "created_at", "updated_at",
       ].concat(isPreview ? ["draft_page_rows"] : []).join(", ");
       const { data, error } = await supabase.from("cms_pages").select(columns).eq("slug", slug).maybeSingle();
-      if (!data || error) setNotFound(true); else setPage(data as any);
+      if (!data || error) setNotFound(true); else setPage(data);
       setLoading(false);
     };
     load();

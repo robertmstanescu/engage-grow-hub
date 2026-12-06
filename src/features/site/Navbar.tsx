@@ -166,7 +166,7 @@ const Navbar = () => {
       kind: "dropdown",
       label: servicesLabel,
       href: servicesHref,
-      items: subLinks.map((l: any) => ({ label: l.label, href: l.href })),
+      items: subLinks.map((l: { label: string; href: string }) => ({ label: l.label, href: l.href })),
       section: "/services",
     });
   }

@@ -124,10 +124,10 @@ const BlogEditor = () => {
   useEffect(() => {
     const loadCategories = async () => {
       const { data } = await fetchSection("tags_config");
-      const cats = (data?.content as any)?.blog_categories;
+      const cats = (data?.content as { blog_categories?: Array<string | { label: string }> } | null)?.blog_categories;
       if (cats) {
         // Support both old string[] and new object[] formats
-        setBlogCategories(cats.map((c: any) => typeof c === "string" ? c : c.label));
+        setBlogCategories(cats.map((c) => typeof c === "string" ? c : c.label));
       }
     };
     loadCategories();

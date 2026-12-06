@@ -313,6 +313,13 @@ Rules that are easy to get wrong:
   the upsert SQL. A Work page links its guide only once that guide is
   published, and ends with a contact row headed by its struggle line.
   Guides are never blog posts.
+- Blog & guides (owner, 6 Dec 2026): the "Blog & guides" menu link opens
+  a landing page (CMS page `blog-and-guides`, /p/blog-and-guides/) that
+  explains both, with Blog and Free guides under it. /blog/ draws its
+  hero with the same `hero` row as /guides/ (`site/blog/blogHero.ts`,
+  words from `blog_page` header fields), and its toolbar and shelves sit
+  in the same `row-container` as the guide library. Shelves never show
+  a scrollbar; the arrows and the peeking card signal more.
 - A navbar link may carry `items` (label + href): it then opens a small
   menu like Services ("Blog & guides": Blog, Free guides). Edit it in
   Admin, Navigation ("Menu under this link").
