@@ -196,7 +196,7 @@ export const buildGuidesIndexRows = (guides: GuideEntry[]): V1Row[] => {
 };
 
 export const GUIDES_INDEX_TITLE = "Guides";
-export const GUIDES_INDEX_META_TITLE = "Free HR, Internal Comms and Culture Guides";
+export const GUIDES_INDEX_META_TITLE = "Free HR and Internal Comms Guides";
 export const GUIDES_INDEX_META_DESCRIPTION =
   "Free step-by-step guides for start-ups and scale-ups: town halls, onboarding buddies, eNPS, pay ranges, HR self-service and manager training.";
 export const GUIDES_INDEX_INTRO =
