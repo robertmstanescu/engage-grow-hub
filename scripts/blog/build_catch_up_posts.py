@@ -68,7 +68,12 @@ def build(n):
     text = path.read_text()
     head, body = text.split("\n---\n", 1)
     body = body.split("\n## Notes for Robert", 1)[0]
-    for pn, old, new in FIXES:
+    # Plain-English pass (Robert, 6 Dec 2026): plain/NN.md replaces the body above Sources.
+    plain = SRC / "plain" / f"{n:02d}.md"
+    if plain.exists():
+        sources = body.split("\n## Sources", 1)[1]
+        body = plain.read_text().rstrip() + "\n\n## Sources" + sources
+    for pn, old, new in ([] if plain.exists() else FIXES):
         if pn == n:
             if body.count(old) != 1:
                 raise SystemExit(f"post {n}: fix not found once: {old[:50]}")
@@ -104,9 +109,11 @@ def build(n):
 
 sys.path.insert(0, str(Path(__file__).parent))
 from catch_up_titles import T
+EXCERPTS = {1: 'Oracle began a new layoff round with an email that said the day it arrived was the last working day. A same-day email saves one week and costs trust for years. Here is what to plan before your own hard news.', 2: 'The Netherlands has set the dates for its flex-work law. From 31 December, agency workers get the same pay and conditions as your own staff. Zero-hours contracts end in 2028. Here is what to check now.', 6: "China's State Council wants a buffer period and advance notice for workers whose jobs AI replaces. It also wants limits on hiring algorithms. It is policy direction and not yet law, so here is what to prepare.", 10: 'Gartner named constant transformation as a workforce risk for 2027. Leaders run changes one project at a time, but staff feel them all at once. Count the load before you add more.', 14: 'Workday has asked a California court to split an age-bias claim joined by more than 15,000 applicants. It argues that every employer sets up its screening differently. Win or lose, that makes you the one who explains.', 16: "Hong Kong's workers use AI more than the world average and feel twice as insecure about their jobs. PwC's survey of 1,045 people shows how a clear AI message can close that gap."}
 ALTS = {1: 'Clay desk with a laptop showing a short email and a half-packed box', 2: 'Two clay payslips on a desk, one with a TEMP tag, a tulip and a bike', 3: 'Clay robot hand holding a pink slip as a human hand lifts a stamp', 4: 'Clay worker buried in sticky notes, a yoga mat ignored on the floor', 5: "Clay desk by blue azulejo tiles, a clock and a child's backpack", 6: 'Clay robot and worker at one desk, a notice period circled on a calendar', 7: 'Clay week planner with two office days ticked, Amsterdam canal houses outside', 8: "Clay laptop running a hiring screen with a sheriff's star pinned on it", 9: 'Clay boardroom full of members and one empty chair with a red heart', 10: 'Clay worker juggling in front of a whiteboard crowded with projects', 11: 'Clay balance scale with two coin piles almost level, a Dala horse beside it', 12: 'Clay robot typing a letter while a worried person reads over its shoulder', 13: "Clay flowchart tiles ending at a judge's gavel, New York skyline outside", 14: 'Clay funnel of CVs with a dial a hand is turning, CVs dropping out', 15: 'Two clay pay envelopes of different sizes beside two identical badges', 16: 'Clay worker at night with an AI chat on screen, Hong Kong skyline behind', 17: 'Clay manager taking notes across from an employee, a candle burnt low', 18: 'Clay ballot box shaped like a payslip on parliament steps with stone lions'}
 rows = [build(n) for n in sorted(POSTS)]
 for r in rows:
+    r["excerpt"] = EXCERPTS.get(r["n"], r["excerpt"])
     r["cover_image_alt"] = ALTS[r["n"]]
     assert len(r["cover_image_alt"]) <= 100, r["n"]
 for r in rows:
