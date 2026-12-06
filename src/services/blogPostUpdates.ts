@@ -12,7 +12,38 @@
  * post (cover, tags, category, slug) is saved the usual way.
  */
 import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+// Keep the committed migration's contract available while generated types
+// reflect the database before that migration has been applied.
+type ScheduledUpdateRow = {
+  id: string;
+  post_id: string;
+  publish_at: string;
+  changes: Json;
+  note: string | null;
+  status: string;
+  applied_at: string | null;
+  error: string | null;
+  created_at: string;
+  created_by: string | null;
+};
+type ScheduledUpdateInsert = Pick<ScheduledUpdateRow, "post_id" | "publish_at" | "changes"> &
+  Partial<Omit<ScheduledUpdateRow, "post_id" | "publish_at" | "changes">>;
+type ScheduledUpdatesDatabase = Omit<Database, "public"> & {
+  public: Omit<Database["public"], "Tables"> & {
+    Tables: Database["public"]["Tables"] & {
+      blog_post_updates: {
+        Row: ScheduledUpdateRow;
+        Insert: ScheduledUpdateInsert;
+        Update: Partial<ScheduledUpdateRow>;
+        Relationships: [];
+      };
+    };
+  };
+};
+const updatesClient = supabase as SupabaseClient<ScheduledUpdatesDatabase>;
 
 /** The post fields a scheduled update may change (mirrors the SQL function). */
 export const SCHEDULABLE_FIELDS = [
@@ -79,7 +110,7 @@ export const describeChanges = (changes: UpdateChanges): string =>
     .join(", ");
 
 export const fetchPendingUpdates = (postId: string) =>
-  supabase
+  updatesClient
     .from("blog_post_updates")
     .select("*")
     .eq("post_id", postId)
@@ -88,7 +119,7 @@ export const fetchPendingUpdates = (postId: string) =>
 
 /** Every pending update, for the posts list ("Update on 9 Dec"). */
 export const fetchAllPendingUpdates = () =>
-  supabase
+  updatesClient
     .from("blog_post_updates")
     .select("id, post_id, publish_at")
     .eq("status", "pending")
@@ -100,7 +131,7 @@ export const scheduleBlogPostUpdate = (
   changes: UpdateChanges,
   note?: string,
 ) =>
-  supabase.from("blog_post_updates").insert({
+  updatesClient.from("blog_post_updates").insert({
     post_id: postId,
     publish_at: publishAt,
     changes: changes as Json,
@@ -108,4 +139,4 @@ export const scheduleBlogPostUpdate = (
   });
 
 export const cancelBlogPostUpdate = (id: string) =>
-  supabase.from("blog_post_updates").update({ status: "cancelled" }).eq("id", id);
+  updatesClient.from("blog_post_updates").update({ status: "cancelled" }).eq("id", id);

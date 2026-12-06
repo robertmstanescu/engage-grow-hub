@@ -5,3 +5,4 @@
 - Public site content uses an explicit section allowlist; public global blocks must be referenced by live published content, while icon catalogues and storage listings remain administrator-only to avoid exposing unpublished material.
 - Metered picture descriptions and search suggestions require a verified administrator session before processing input; diagnostic authentication-email logs omit recipients to protect personal data.
 - The administrator-status function checks only the current account (or trusted service requests), so callers cannot enumerate other accounts.
+- Scheduled blog updates retain their migration contract in the service's client type while database-generated definitions lag; never hand-edit generated integration files to repair this mismatch.
