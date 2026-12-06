@@ -134,7 +134,7 @@ export const scheduleBlogPostUpdate = (
   updatesClient.from("blog_post_updates").insert({
     post_id: postId,
     publish_at: publishAt,
-    changes: changes as Json,
+    changes,
     note: note?.trim() || null,
   });
 
