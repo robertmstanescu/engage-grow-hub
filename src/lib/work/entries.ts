@@ -98,7 +98,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "text",
         eyebrow: "What changed",
-        title: "From when-we-can to every month",
+        title: "Town Halls every month, in a fixed slot",
         paras: [
           "Town Halls became a fixed part of the month. Live attendance held around 60% of headcount, measured per time zone, and the operations team got back the hours it used to spend pulling sessions together.",
           "Alongside this, Robert supported the quarterly global CEO Town Halls and ghostwrote for the executive committee. The same updates ran in writing through the [internal newsroom](/work/internal-newsroom/).",
@@ -109,8 +109,8 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "With hindsight",
         title: "What he would add next time",
         paras: [
-          "More of the money. People want to know how the business is doing before they hear what it plans, so the financial picture earns a bigger slot.",
-          "And more sessions on more days and times, so people at the edges of a time zone get a live seat too.",
+          "He would give the money more time. People want to know how the business is doing before they hear what it plans.",
+          "He would also add sessions on more days and at more times, so people at the edges of a time zone can join live too.",
         ],
       },
     ],
@@ -361,7 +361,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "text",
         eyebrow: "See it",
-        title: "Linked, with the faces left where they belong",
+        title: "Why this page links to the post",
         paras: [
           "The campaign features colleagues by name and face, so this page links to the original post on LinkedIn instead of copying it here. The recognition habit carried on in a [kudos tool Robert built later](/work/recognition-platform/).",
         ],
@@ -426,7 +426,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "steps",
         eyebrow: "What Robert did",
-        title: "Script, shoot, cut",
+        title: "From policy to two-minute video",
         steps: [
           { title: "Read the policy", text: "He pulled out the three things a person needs: what it is, how to use it and where to ask.", reconstructed: true },
           { title: "Wrote the script", text: "Short lines, plain words, the reader's question first." },
@@ -597,7 +597,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "What you keep",
         title: "A report your leadership team can act on",
         paras: [
-          "The full report runs 15 to 25 pages. The sample here is a four to six page excerpt. Many clients move straight on to [The Burial](/services/internal-communications), the strategy and playbook.",
+          "The full report runs 15 to 25 pages. The sample here is a four to six page excerpt. The natural next step is [The Burial](/services/internal-communications), the strategy and playbook.",
           "Some of what we look for comes from running [Town Halls](/work/town-halls/) and a [newsroom](/work/internal-newsroom/) in-house.",
         ],
       },
@@ -670,7 +670,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
           { title: "Built learning journeys", text: "He set up role-specific onboarding journeys in HowNow LMS." },
           { title: "Automated the buddy match", text: "He built workflows in HiBob so every new hire got a buddy and the right prompts, without manual admin." },
           { title: "Gave it a new name", text: "He rebranded the Buddy Programme so people saw it as new, and set adoption targets for it, which it met." },
-          { title: "Shared the ownership", text: "Each stakeholder owned their piece of the process, and Robert kept the overall framework. That settled the too-many-voices problem." },
+          { title: "Shared the ownership", text: "Each stakeholder owned their piece of the process, and Robert kept the overall framework. That gave everyone a say and still kept one design." },
         ],
       },
       { kind: "diagram", caption: "A new hire's first weeks after the redesign.", alt: "Diagram in five steps: offer signed and HiBob starts the flow, buddy matched automatically, day one welcome and buddy intro, role-specific learning journey in HowNow, check-in with buddy and manager." },
@@ -739,7 +739,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "text",
         eyebrow: "The problem",
-        title: "Hearing a company that kept changing",
+        title: "Listening to a company that kept changing",
         paras: [
           `At ${CLIMATE}, leadership needed to know how people felt through a long stretch of change, and to act on it in a way people would notice.`,
         ],
@@ -905,7 +905,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "steps",
         eyebrow: "What Robert did",
-        title: "Concept, design, words and edit",
+        title: "From the first idea to the final edit",
         steps: [
           { title: "Came up with the concept", text: "Work for the World started as Robert's idea." },
           { title: "Led the design", text: "He led the design behind the campaign and the careers page." },
@@ -979,7 +979,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "steps",
         eyebrow: "What Robert did",
-        title: "Built the layer before the people",
+        title: "Self-service first, then a person",
         steps: [
           { title: "Mapped the questions", text: "He grouped the questions people asked most, by team.", reconstructed: true },
           { title: "Wrote the answers", text: "He built self-service resources for the routine ones." },
@@ -994,7 +994,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "What changed",
         title: "Answers first, company-wide",
         paras: [
-          "Tier 0 ran company-wide across 36 countries, for three teams at once. The teams felt the load drop. The drop went unmeasured, so this page leaves the percentage out.",
+          "Tier 0 ran company-wide across 36 countries, for three teams at once. The three teams said the load dropped. Nobody measured by how much, so this page shows no percentage.",
           "This is the tiered self-service system we build in [The Reanimation](/services/people-operations).",
         ],
       },
@@ -1060,7 +1060,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "steps",
         eyebrow: "What Robert did",
-        title: "Recurring, tracked and built or bought",
+        title: "Training that repeats and gets tracked",
         steps: [
           { title: "Built the modules", text: "He built and switched on recurring modules in HowNow LMS: phishing, data protection, KYC and GDPR." },
           { title: "Assigned by audience", text: "Each module went to the people it applied to, on a repeating schedule.", reconstructed: true },
@@ -1136,7 +1136,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "steps",
         eyebrow: "What Robert did",
-        title: "One source, two hops",
+        title: "From HiBob to Google to LumApps",
         steps: [
           { title: "Picked the source", text: "HiBob, the HR system, stayed the single place where reporting lines are changed." },
           { title: "Sent it to Google", text: "People data flowed from HiBob into the company's Google directory.", reconstructed: true },
@@ -1148,7 +1148,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "text",
         eyebrow: "What changed",
-        title: "Change it once",
+        title: "One change in HR updates the chart",
         paras: [
           "The org chart on the intranet updates itself when HR changes a record. It was part of the [intranet rebuild](/work/intranet-rebuild/).",
         ],
@@ -1367,7 +1367,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "The scenario",
         title: "A good person has gone quiet",
         paras: [
-          "Their camera is off more. They stopped arguing in meetings. A manager who asks now has a chance; a manager who waits gets a letter.",
+          "They turn their camera off more often and have stopped arguing in meetings. A manager who asks now can still make a difference. A manager who waits usually gets a resignation letter.",
         ],
       },
       {
@@ -1377,8 +1377,8 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         steps: [
           { title: "Open plainly", text: "Say why you asked for the time: you want to hear how work is going for them." },
           { title: "Ask two questions", text: "What would make you stay another year? What would you change tomorrow?" },
-          { title: "Listen for the reason", text: "Workload, growth, pay, your own management or life outside work. Each needs a different answer." },
-          { title: "Offer what you can", text: "Only what you can deliver. Check pay and role questions with HR before promising anything." },
+          { title: "Listen for the reason", text: "The reason is usually workload, growth, pay, your own management or life outside work, and each one needs a different answer." },
+          { title: "Offer what you can", text: "Offer only what you can deliver, and check pay and role questions with HR before you promise anything." },
           { title: "Follow up", text: "Write it down, agree one next step and come back within two weeks." },
         ],
       },
@@ -1570,7 +1570,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     year: "2026",
     tags: ["New managers", "The Grimoire", "The Night School", "Playbook"],
     cardStyle: "photo",
-    pullLine: "Managers are made. Ninety days gets you most of the way.",
+    pullLine: "Good managers learn the job, and most of it in the first 90 days.",
     cover: {
       source: "People/people-flashlight-beam-milky-way-night.jpg",
       alt: "A person shining a torch beam up into the Milky Way at night.",
@@ -1668,7 +1668,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "The problem",
         title: "New agents learning on live customers",
         paras: [
-          "A UK support team at Klarna needed new agents to investigate cases well and treat customers with care from week one. Coaching happened when someone had time.",
+          "A UK support team at Klarna needed new agents to investigate cases well and treat customers with care from week one. Coaching only happened when someone had time.",
         ],
       },
       {
@@ -1756,7 +1756,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       {
         kind: "steps",
         eyebrow: "What Robert did",
-        title: "Policy in, plain words and a training plan out",
+        title: "From a specialist policy to a training plan",
         steps: [
           { title: "Partnered with Total Rewards", text: "Robert worked with the Total Rewards team as their communication partner for the change." },
           { title: "Translated the policy", text: "He turned the policy into plain language: what changes, for whom, from when and where to ask." },
@@ -1864,9 +1864,9 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     ],
     faq: [
       { q: "Should leaders get different inclusion training from employees?", a: "Yes, when their responsibilities differ. Here, everyone covered inclusive language, racial bias and sexual harassment, and leaders also had training on believing in and empowering their people." },
-      { q: "How often should inclusion training be refreshed?", a: "Every year is a good rhythm. This programme launched in 2023 and was revisited in 2024 and 2025." },
+      { q: "How often should inclusion training be refreshed?", a: "Once a year works well. This programme launched in 2023 and was revisited in 2024 and 2025." },
       { q: "How do you get high completion on inclusion training?", a: "Make it mandatory and run a campaign around it each year. Here, completion stayed above 90% every year, tracked in HowNow." },
-      { q: "Should you build or buy inclusion training?", a: "A mix works. Here some modules were written in-house, some outsourced and some licensed from OpenSesame." },
+      { q: "Should you build or buy inclusion training?", a: "Use a mix. Here some modules were written in-house, some outsourced and some licensed from OpenSesame." },
     ],
     questions: [
       "Is \"believing in and empowering their people\" the right wording for the leaders' module?",
