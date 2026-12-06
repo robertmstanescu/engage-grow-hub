@@ -74,6 +74,14 @@ const settle = async (page: Page) => {
     window.scrollTo(0, 0);
   });
   await page.evaluate(async () => {
+    // A lazy picture far to the side in a shelf (blog, work, guides) never
+    // enters the viewport while the page scrolls down, so it never starts
+    // loading and the wait below would hang (the /blog shot timed out once
+    // its shelves held more posts than fit, 6 Dec 2026). Ask for every
+    // picture now; this changes what is loaded, not what is compared.
+    document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+      img.loading = "eager";
+    });
     await Promise.all(
       Array.from(document.images)
         .filter((img) => !img.complete)
