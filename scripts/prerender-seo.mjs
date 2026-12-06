@@ -268,7 +268,7 @@ async function main() {
       "cms_pages?status=eq.published&select=slug,title,meta_title,meta_description,og_image,page_rows,updated_at",
     ),
     rest(
-      "blog_posts?status=eq.published&select=slug,title,excerpt,content,page_rows,meta_title,meta_description,og_image,cover_image,author_name,category,published_at,updated_at&order=published_at.desc",
+      "blog_posts?status=eq.published&select=slug,title,excerpt,content,page_rows,meta_title,meta_description,og_image,cover_image,author_name,category,published_at,updated_at,revised_at&order=published_at.desc",
     ),
     rest(
       `work_items?status=eq.published&select=${WORK_SELECT}&order=sort_order.asc`,
@@ -298,7 +298,9 @@ async function main() {
    *  content is "the list of posts", so a new post is what actually
    *  changes that page, not edits to the `blog_page` header row. */
   const latestPostTimestamp = blogPosts.reduce((latest, post) => {
-    const t = post.updated_at || post.published_at;
+    // revised_at: the day a real content update went live (owner, 6 Dec
+    // 2026). A cover or search-field save stamps updated_at but is not news.
+    const t = post.revised_at || post.published_at;
     return t && (!latest || new Date(t) > new Date(latest)) ? t : latest;
   }, undefined);
 
@@ -566,7 +568,7 @@ async function main() {
             image,
             url: abs(path),
             datePublished: post.published_at || undefined,
-            dateModified: post.updated_at || post.published_at || undefined,
+            dateModified: post.revised_at || post.published_at || undefined,
             ...(authorFor(post) ? { author: authorFor(post) } : {}),
             ...(brandName ? { publisher: { "@id": orgId(origin) } } : {}),
           },
@@ -588,9 +590,9 @@ async function main() {
       },
 
       sitemap: {
-        // Real last-modified date: an edited post must report the edit,
-        // not its original publication date.
-        lastmod: post.updated_at || post.published_at,
+        // Last real update (revised_at), else the publication date. A cover
+        // change or other non-content save does not move it (owner, 6 Dec 2026).
+        lastmod: post.revised_at || post.published_at,
         changefreq: "monthly",
         priority: "0.6",
       },
