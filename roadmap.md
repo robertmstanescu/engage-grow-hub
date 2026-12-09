@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Improve real-visitor LCP (2–9 Dec 2026 baseline)
+  - [x] Measure p75 and good-rate per metric and page from published-app Web Vitals
+  - [x] Identify the homepage LCP element and its loading delay
+  - [x] Apply a targeted optimisation without changing content or design
+  - [x] Run focused checks plus `npm run check`, then verify the homepage in-browser
+
 - [x] Fix only the eleven selected security findings; verify public pages and administrator tools, then update their scan status.
 
 - [x] Fix the selected redirect-record exposure only; verify public link resolution and administrator management.

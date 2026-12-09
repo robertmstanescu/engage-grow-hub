@@ -760,6 +760,7 @@ export const HeroView = ({
               className="absolute inset-0 w-full h-full object-cover rounded-[28px_28px_0_0] lg:rounded-[28px_0_0_28px]"
               style={{ objectPosition: focalObjectPosition(c.visual_image_focal_x, c.visual_image_focal_y) }}
               loading="eager"
+              fetchPriority="high"
               decoding="async"
             />
             {(c.visual_badge_title || c.visual_badge_text) && (

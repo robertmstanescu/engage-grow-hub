@@ -43,6 +43,7 @@ import { buildLlmsTxt } from "./lib/llmsTxt.mjs";
 /** The public booking page (ContactRow DEFAULT_BOOKING_URL). */
 const BOOKING_URL = "https://calendar.app.google/rCZX6w2RUWKpsKfRA";
 import { buildEntityGraph, founderId, orgId, FOUNDER_NAME, COMPANY_DEFINITION } from "./lib/entityGraph.mjs";
+import { heroImagePreload, heroPreloadHtml } from "./lib/heroPreload.mjs";
 
 /** /work/ when its search title is empty (US08); the brand is added once. */
 const WORK_FALLBACK_TITLE = "Work: case studies and playbooks";
@@ -187,14 +188,17 @@ function extractReadableContent(rows) {
  * runtime `usePageMeta` would set is set here statically instead.
  */
 function renderPage(shell, meta) {
-  const { title, description, url, image, ogType = "website", jsonLd, readable } = meta;
+  const { title, description, url, image, ogType = "website", jsonLd, readable, lcpImage } = meta;
   const t = escapeHtml(title);
+  const lcpPreload = heroPreloadHtml(lcpImage);
   const d = escapeHtml(description);
   const u = escapeHtml(url);
   const img = escapeHtml(image);
 
   let html = shell
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${t}</title>`)
+    // Put the real CMS hero image before the title so it is discovered with
+    // the first bytes of HTML, rather than after JS → CMS fetch → React render.
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `${lcpPreload ? `    ${lcpPreload}\n` : ""}    <title>${t}</title>`)
     .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${d}" />`)
     .replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${u}" />`)
     .replace(/<meta\s+property="og:type"[^>]*>/i, `<meta property="og:type" content="${ogType}" />`)
@@ -424,6 +428,7 @@ async function main() {
       description: homeSeo.meta_description || tagline,
       url: abs("/"),
       image: defaultImage,
+      lcpImage: heroImagePreload(homeRows),
       jsonLd: [faqLd(homeRows)].filter(Boolean),
       readable: readableMain(rowsHeading(homeRows) || brandName, [rowsToHtml(homeRows, rowsOpts)]),
     },
@@ -499,6 +504,7 @@ async function main() {
       description,
       url: abs(path),
       image: absImage(page.og_image),
+      lcpImage: heroImagePreload(rows),
       readable: readableMain(rowsHeading(rows) || page.title, [rowsToHtml(rows, rowsOpts)]),
       jsonLd: [
         isServicePage
