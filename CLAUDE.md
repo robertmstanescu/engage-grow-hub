@@ -207,7 +207,10 @@ Rules that are easy to get wrong:
   IndexNow. Keys live only in `integration_settings` (RLS, no policies;
   service role only) through the `search-console`, `bing-webmaster` and
   `indexnow` functions, all behind `_shared/adminGuard.ts`. Publishing
-  a page or post pings IndexNow (`notifyIndexNow`). Never read that
+  a page or post pings IndexNow (`notifyIndexNow`, live host only);
+  scheduled posts, scheduled updates and anything published elsewhere are
+  sent by pg_cron `indexnow-scheduled-hourly` (:10,
+  `ping_indexnow_scheduled()`, watermark `internal_settings.indexnow_last_run`). Never read that
   table from the client.
 - Supabase changes (schema, RLS, edge functions) go through Lovable.
 - Redirect records are admin-only. Public missing-page and missing-post
