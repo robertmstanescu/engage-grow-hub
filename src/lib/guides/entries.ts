@@ -92,7 +92,7 @@ export const GUIDES: GuideEntry[] = [
     pillar: "ic",
     metaTitle: "How to Run Internal News People Read",
     metaDescription:
-      "A step-by-step guide to internal company news: one home, a weekly pace, a story list, the right format for each story and page views that show what to write next.",
+      "A step-by-step guide to internal company news: one home, a weekly pace, a story list, the right format per story and page views that show what to write next.",
     answer: `${BY} on running internal company news that people read, with a story list to copy. For founders, heads of people and comms leads at companies of 10 to 2,000 people.`,
     accent: "Give the news one home.",
     intro:
@@ -782,7 +782,7 @@ export const GUIDES: GuideEntry[] = [
     pillar: "pay",
     metaTitle: "How Managers Answer Pay Questions",
     metaDescription:
-      "A step-by-step guide for managers on pay questions: know the levels and bands, explain how pay moves, say who answers what and reply within the time the law sets.",
+      "A step-by-step guide for managers on pay questions: know the levels and bands, explain how pay moves, say who answers what and reply in the time the law sets.",
     answer: `${BY} on preparing managers to answer pay questions, with five answers to copy. General information for start-ups and scale-ups preparing for the EU Pay Transparency Directive; check your own country's law with a lawyer.`,
     accent: "Know the answer before they ask.",
     intro:
@@ -1154,7 +1154,7 @@ export const GUIDES: GuideEntry[] = [
     pillar: "hrbp",
     metaTitle: "Supporting Your Team After a Restructure",
     metaDescription:
-      "A step-by-step guide to the days after a restructure: brief managers, follow up with the people affected, talk to the team that stays and check in two weeks later.",
+      "A step-by-step guide to the days after a restructure: brief managers, follow up with those affected, talk to the team that stays and check in two weeks later.",
     answer: `${BY} on supporting the team that stays after a restructure, with a first-week plan to copy. For founders, heads of people and managers at companies of 10 to 2,000 people.`,
     accent: "Look after the people who stay.",
     intro:
@@ -1283,7 +1283,7 @@ export const GUIDES: GuideEntry[] = [
     pillar: "mgr",
     metaTitle: "One-to-One Meeting Template for Managers",
     metaDescription:
-      "A one-to-one meeting template for first-time managers: five questions for the first meeting, a weekly agenda and the habits that build trust in the first 90 days.",
+      "A one-to-one meeting template for first-time managers: five questions for the first meeting, a weekly agenda and habits that build trust in the first 90 days.",
     answer: `${BY} on running one-to-one meetings as a new manager, with a first-meeting and weekly template to copy. For new managers and the people who coach them at companies of 10 to 2,000 people.`,
     accent: "Listen first, then set the rhythm.",
     intro:
@@ -1346,7 +1346,7 @@ export const GUIDES: GuideEntry[] = [
     pillar: "mgr",
     metaTitle: "How to Train New Customer Support Agents",
     metaDescription:
-      "A step-by-step guide to support agent onboarding: a two-week curriculum, quality audits, coaching one to one from the data and fixing processes that slow agents.",
+      "A step-by-step guide to support agent onboarding: a two-week curriculum, quality audits, data-led coaching one to one and fixing processes that slow agents.",
     answer: `${BY} on training new customer support agents in two weeks, then coaching from quality audits, with a curriculum outline to copy. For support leads and team managers at companies of 10 to 2,000 people.`,
     accent: "Train on practice cases, then coach from the data.",
     intro:
@@ -1407,7 +1407,7 @@ export const GUIDES: GuideEntry[] = [
     pillar: "mgr",
     metaTitle: "Inclusion Training for Leaders and Staff",
     metaDescription:
-      "A step-by-step guide to inclusion training in two tracks: start with leaders, open it to everyone, build or buy each module, make it mandatory and review it yearly.",
+      "A step-by-step guide to inclusion training in two tracks: leaders first, then everyone, build or buy each module, make it mandatory and review it yearly.",
     answer: `${BY} on setting up inclusion training with separate tracks for leaders and employees, with a module plan to copy. For heads of people and founders at companies of 10 to 2,000 people.`,
     accent: "Leaders set the tone, so they go first.",
     intro:
