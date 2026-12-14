@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Give the booking calendar enough height and compare two below-text arrangements
+  - [x] Verify the full calendar on desktop and phone and run the project gate
+  - [x] Owner chose full-width calendar below left-aligned copy
+  - [x] Apply the selected homepage layout without changing its words
+
 - [x] Improve LCP from the 7–14 Dec visitor readings without changing the design
   - [x] Measure current page-level p75 and verify the earlier homepage preload
   - [x] Start desktop article cover downloads in prerendered HTML, using the live cover URL

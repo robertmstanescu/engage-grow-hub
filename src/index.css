@@ -3316,8 +3316,8 @@ section.snap-section .contact-title[data-row-part="title"] {
    then the day's times) in a narrow box, shorter once the box is wide
    enough for Google to put them side by side. */
 .contact-cal { container-type: inline-size; }
-.contact-cal-frame { height: 1240px; }
-@container (min-width: 780px) { .contact-cal-frame { height: 760px; } }
+.contact-cal-frame { height: 1700px; }
+@container (min-width: 780px) { .contact-cal-frame { height: 1100px; } }
 
 /* 3D dots (owner, 10 Nov 2026): a small glass bead. The dot keeps its
    own background-color; a highlight and a soft inner shade sit on top. */

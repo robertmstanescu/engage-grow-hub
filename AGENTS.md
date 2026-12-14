@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Calendar frame heights follow the embed's container width, not the window; leave room for Google's appointment list and footer because cross-origin content cannot be auto-measured by the app.
+
 - Prerendered article image preloads must match BlogPost's cover src, never its social-preview image; restrict them to desktop so below-fold phone covers do not compete with initial content.
 
 - Keep redirect records administrator-only and resolve public links through an exact-path lookup returning only destination and status; visitors must not receive the management list or its metadata.
