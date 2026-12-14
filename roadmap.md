@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Improve LCP from the 7–14 Dec visitor readings without changing the design
+  - [x] Measure current page-level p75 and verify the earlier homepage preload
+  - [x] Start desktop article cover downloads in prerendered HTML, using the live cover URL
+  - [x] Run the project gate and compare article loading in desktop and phone Chromium
+  - Desktop-only hint verified: one reused cover request; phone does not preload. Controlled desktop LCP 5.07s → 4.44s in the final pair (lab only); real-visitor impact awaits publication and more readings.
+
 - [x] Improve real-visitor LCP (2–9 Dec 2026 baseline)
   - [x] Measure p75 and good-rate per metric and page from published-app Web Vitals
   - [x] Identify the homepage LCP element and its loading delay

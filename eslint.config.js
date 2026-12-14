@@ -7,6 +7,7 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     ignores: [
+      ".oj-cache",
       "dist",
       "supabase/functions/mcp/index.ts",
       // Lovable's own auto-generated preview-auth broker ("do not edit

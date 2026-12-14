@@ -256,6 +256,7 @@ const BlogPost = () => {
               alt={article.cover_image_alt || `${article.title} — cover image`}
               className="block w-full max-w-[1280px] mx-auto rounded-[28px] object-cover h-64 md:h-[420px] lg:h-[520px]"
               loading="eager"
+              fetchPriority="high"
               decoding="async"
             />
           </div>

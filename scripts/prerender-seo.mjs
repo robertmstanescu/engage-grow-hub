@@ -43,7 +43,7 @@ import { buildLlmsTxt } from "./lib/llmsTxt.mjs";
 /** The public booking page (ContactRow DEFAULT_BOOKING_URL). */
 const BOOKING_URL = "https://calendar.app.google/rCZX6w2RUWKpsKfRA";
 import { buildEntityGraph, founderId, orgId, FOUNDER_NAME, COMPANY_DEFINITION } from "./lib/entityGraph.mjs";
-import { heroImagePreload, heroPreloadHtml } from "./lib/heroPreload.mjs";
+import { blogCoverPreload, heroImagePreload, heroPreloadHtml } from "./lib/heroPreload.mjs";
 
 /** /work/ when its search title is empty (US08); the brand is added once. */
 const WORK_FALLBACK_TITLE = "Work: case studies and playbooks";
@@ -565,6 +565,7 @@ async function main() {
         url: abs(path),
         image,
         ogType: "article",
+        lcpImage: blogCoverPreload(post.cover_image),
         jsonLd: [
           {
             "@context": "https://schema.org",

@@ -24,6 +24,13 @@ const transformImage = (url, width) => {
 
 const srcSet = (url) => WIDTHS.map((width) => `${transformImage(url, width)} ${width}w`).join(", ");
 
+/** Match BlogPost's single cover src, not its social image. Desktop only:
+ * the cover sits below the headline on phones and must not delay that text. */
+export function blogCoverPreload(coverImage) {
+  if (typeof coverImage !== "string" || !coverImage.trim()) return null;
+  return { href: transformImage(coverImage, 1280), media: "(min-width: 1024px)" };
+}
+
 function flattenWidgets(rows) {
   const out = [];
   for (const row of Array.isArray(rows) ? rows : []) {
@@ -86,5 +93,6 @@ export function heroPreloadHtml(image) {
   if (!image?.href) return "";
   const srcSet = image.srcSet ? ` imagesrcset="${escapeAttribute(image.srcSet)}"` : "";
   const sizes = image.sizes ? ` imagesizes="${escapeAttribute(image.sizes)}"` : "";
-  return `<link rel="preload" as="image" href="${escapeAttribute(image.href)}"${srcSet}${sizes} fetchpriority="high" />`;
+  const media = image.media ? ` media="${escapeAttribute(image.media)}"` : "";
+  return `<link rel="preload" as="image" href="${escapeAttribute(image.href)}"${srcSet}${sizes}${media} fetchpriority="high" />`;
 }

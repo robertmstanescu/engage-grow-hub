@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { heroImagePreload, heroPreloadHtml } from "../../../scripts/lib/heroPreload.mjs";
+import { blogCoverPreload, heroImagePreload, heroPreloadHtml } from "../../../scripts/lib/heroPreload.mjs";
+import { transformImageUrl } from "@/services/mediaOptimization";
 
 const image = "https://example.supabase.co/storage/v1/object/public/editor-images/hero/photo.jpg";
 
@@ -50,5 +51,26 @@ describe("heroPreloadHtml", () => {
 
   it("prints nothing when the page has no eligible hero image", () => {
     expect(heroPreloadHtml(null)).toBe("");
+  });
+});
+
+describe("blogCoverPreload", () => {
+  it("matches the live article cover transform exactly so the browser reuses it", () => {
+    expect(blogCoverPreload(image)).toEqual({
+      href: transformImageUrl(image, { width: 1280, quality: 75 }),
+      media: "(min-width: 1024px)",
+    });
+  });
+
+  it("keeps local WebP covers unchanged and emits only one image candidate", () => {
+    const preload = blogCoverPreload("/blog-covers/11-sweden-pay-gap.webp");
+    expect(preload).toEqual({ href: "/blog-covers/11-sweden-pay-gap.webp", media: "(min-width: 1024px)" });
+    expect(heroPreloadHtml(preload)).toBe('<link rel="preload" as="image" href="/blog-covers/11-sweden-pay-gap.webp" media="(min-width: 1024px)" fetchpriority="high" />');
+  });
+
+  it("does not preload a missing or malformed cover", () => {
+    for (const cover of [null, undefined, "", "  ", {}]) {
+      expect(blogCoverPreload(cover)).toBeNull();
+    }
   });
 });

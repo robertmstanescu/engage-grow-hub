@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Prerendered article image preloads must match BlogPost's cover src, never its social-preview image; restrict them to desktop so below-fold phone covers do not compete with initial content.
+
 - Keep redirect records administrator-only and resolve public links through an exact-path lookup returning only destination and status; visitors must not receive the management list or its metadata.
 - Issue analytics view identifiers and signed engagement capabilities on the server; keep receipts per view in memory so another visitor's measurements cannot be overwritten.
 - Public site content uses an explicit section allowlist; public global blocks must be referenced by live published content, while icon catalogues and storage listings remain administrator-only to avoid exposing unpublished material.
