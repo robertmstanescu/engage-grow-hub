@@ -65,7 +65,7 @@ describe("Q&A and booking defaults", () => {
     expect(css).toMatch(/\[data-state="open"\] > \.faq-fold \{[^}]*grid-template-rows: 1fr;/);
   });
 
-  it("the calendar sits beside the copy unless the block says under", () => {
-    expect(read("src/features/site/rows/ContactRow.tsx")).toMatch(/const stacked = c\.layout === "stacked";/);
+  it("every embedded calendar sits below the copy regardless of legacy placement", () => {
+    expect(read("src/features/site/rows/ContactRow.tsx")).toMatch(/const stacked = showCalendar \|\| c\.layout === "stacked";/);
   });
 });

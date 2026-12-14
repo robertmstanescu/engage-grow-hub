@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Apply the wide, below-text calendar layout everywhere, including new blocks
+  - [ ] Update shared rendering and verify home, service and guide calendars
+  - [ ] Run the full project gate
+
 - [x] Give the booking calendar enough height and compare two below-text arrangements
   - [x] Verify the full calendar on desktop and phone and run the project gate
   - [x] Owner chose full-width calendar below left-aligned copy

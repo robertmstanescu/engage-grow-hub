@@ -30,6 +30,7 @@ registerWidget({
     body: "",
     booking_button_text: "Book a free call",
     show_calendar: true,
+    layout: "stacked",
   },
   adminComponent: ContactAdmin,
   frontendComponent: ContactFrontend,

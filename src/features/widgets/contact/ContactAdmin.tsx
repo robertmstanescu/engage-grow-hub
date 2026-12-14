@@ -3,7 +3,7 @@
  * Google Calendar appointment scheduling (embedded calendar + button).
  */
 
-import { MoreFields, Field, RichField, SelectField, ArrayField } from "@/features/admin/site-editor/FieldComponents";
+import { MoreFields, Field, RichField, ArrayField } from "@/features/admin/site-editor/FieldComponents";
 import TitleLinesEditor from "@/features/admin/editors/TitleLinesEditor";
 import ImagePickerField from "@/features/admin/ImagePickerField";
 import { DEFAULT_BOOKING_URL, DEFAULT_CALENDAR_EMBED_URL } from "@/features/site/rows/ContactRow";
@@ -39,15 +39,6 @@ const ContactAdmin = ({ content, onChange }: Props) => (
     </label>
 
     <MoreFields>
-      <SelectField
-        label="Calendar position"
-        value={content.layout === "stacked" ? "stacked" : "side"}
-        onChange={(v) => onChange("layout", v)}
-        options={[
-          { label: "Beside the text", value: "side" },
-          { label: "Under the text, full width", value: "stacked" },
-        ]}
-      />
       <Field
         label="Line above the examples"
         value={content.reach_label || DEFAULT_REACH_LABEL}

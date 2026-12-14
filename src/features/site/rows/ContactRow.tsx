@@ -37,21 +37,17 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
   const containerPos = align === "center" ? "mx-auto"
     : align === "right" ? "mx-auto"
     : "mx-auto";
-  const contentAlign = align === "center" ? "text-center"
+  const contentAlign = showCalendar ? "text-left" : align === "center" ? "text-center"
     : align === "right" ? "text-right"
     : "text-left";
 
   const { ref, isVisible } = useScrollReveal();
   const coverImage = c.cover_image?.trim() || undefined;
 
-  // Two layouts (Content ▸ More ▸ "Calendar position"):
-  //  - "side" (default, the artboard; owner, 10 Nov 2026): copy on the
-  //    left, the booking card on the right. The two wrap to a stack on
-  //    narrow screens (flex-basis, no breakpoint), so the calendar never
-  //    gets narrower than it can use. On a phone the stacked copy,
-  //    title included, is centred (`.contact-copy`).
-  //  - "stacked": the copy, then the card across the full column.
-  const stacked = c.layout === "stacked";
+  // Every embedded calendar sits full width below left-aligned copy.
+  // Legacy saved placement is ignored for calendars; phones keep their
+  // existing centred copy treatment through `.contact-copy`.
+  const stacked = showCalendar || c.layout === "stacked";
   // What to get in touch about, under the stamp. The owner's own list
   // wins; an empty block shows the starter list so the row never loses it.
   const reachLabel = typeof c.reach_label === "string" && c.reach_label.trim() ? c.reach_label.trim() : DEFAULT_REACH_LABEL;
@@ -59,7 +55,7 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
   const reachTopics = c.show_reach === false ? [] : ownTopics.length > 0 ? ownTopics : DEFAULT_REACH_TOPICS;
   const innerContent = (
     <div className={stacked ? "flex flex-col" : "flex flex-wrap items-start"} style={{ gap: stacked ? 36 : 56 }}>
-      <div className={`min-w-0 contact-copy ${contentAlign}`} style={{ ...(stacked ? { maxWidth: 820, ...(align === "center" ? { marginInline: "auto" } : align === "right" ? { marginLeft: "auto" } : {}) } : { flex: "1 1 440px" }), ...revealStyle(isVisible, 0) }}>
+      <div className={`min-w-0 contact-copy ${contentAlign}`} style={{ ...(stacked ? { maxWidth: 820, ...(!showCalendar && align === "center" ? { marginInline: "auto" } : !showCalendar && align === "right" ? { marginLeft: "auto" } : {}) } : { flex: "1 1 440px" }), ...revealStyle(isVisible, 0) }}>
         {c.eyebrow && (
           <RowEyebrow color={c.color_eyebrow || ""}>{c.eyebrow}</RowEyebrow>
         )}
