@@ -1327,6 +1327,10 @@ export type Database = {
         }
         Returns: number
       }
+      ping_indexnow_scheduled: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
