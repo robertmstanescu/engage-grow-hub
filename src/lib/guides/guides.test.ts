@@ -105,7 +105,7 @@ describe("guide entries", () => {
     // 41 + " | The Magic Coffin" = 60, so buildPageTitle never cuts it.
     expect(g.metaTitle.length).toBeLessThanOrEqual(41);
     expect(g.metaDescription.length).toBeGreaterThanOrEqual(120);
-    expect(g.metaDescription.length).toBeLessThanOrEqual(165);
+    expect(g.metaDescription.length).toBeLessThanOrEqual(160);
     expect(words(g.intro)).toBeGreaterThanOrEqual(35);
     expect(words(g.intro)).toBeLessThanOrEqual(65);
     expect(g.answer).toContain("Robert Stănescu");
