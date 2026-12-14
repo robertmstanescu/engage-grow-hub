@@ -544,9 +544,9 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       "Inside our internal comms audit: interviews, a channel audit, the top vampire moments and a 30/60/90 roadmap.",
     metaTitle: "Sample internal comms audit (The Autopsy)",
     metaDescription:
-      "See inside an internal communications audit: interviews, a channel audit, the moments that drain trust and a 30/60/90 roadmap. From €900.",
+      "See inside an internal communications audit: interviews, a channel audit, the moments that drain trust and a 30/60/90 roadmap. From €1,350.",
     aiSummary:
-      "Playbook, illustrative example, not client work. The Autopsy is The Magic Coffin's internal communications audit: interviews across three to five levels, a channel audit, the top vampire moments (where trust drains away) and a 30/60/90 day roadmap. From €900, two to three weeks. The sample is a four to six page excerpt of a 15 to 25 page report.",
+      "Playbook, illustrative example, not client work. The Autopsy is The Magic Coffin's internal communications audit: interviews across three to five levels, a channel audit, the top vampire moments (where trust drains away) and a 30/60/90 day roadmap. From €1,350, two to three weeks. The sample is a four to six page excerpt of a 15 to 25 page report.",
     honestyLabel: PLAYBOOK_LABEL,
     roleTitle: "The Magic Coffin playbook",
     year: "2026",
@@ -577,7 +577,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "The scenario",
         title: "What you get when you book The Autopsy",
         paras: [
-          "Something is off: messages land flat and people know less about the company than its LinkedIn page does. The Autopsy finds where, in two to three weeks, from €900.",
+          "Something is off: messages land flat and people know less about the company than its LinkedIn page does. The Autopsy finds where, in two to three weeks, from €1,350.",
         ],
       },
       {
@@ -604,7 +604,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     ],
     faq: [
       { q: "How long does an internal communications audit take?", a: "Two to three weeks, around 15 to 20 hours of your team's time." },
-      { q: "How much does The Autopsy cost?", a: "From €900." },
+      { q: "How much does The Autopsy cost?", a: "From €1,350." },
       { q: "What is a vampire moment?", a: "A moment in the working week that quietly drains trust or energy, such as news that reaches people second-hand." },
     ],
     questions: ["Do you want a downloadable PDF of the four to six page excerpt? It needs writing as a separate piece."],
@@ -1253,9 +1253,9 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
       "How we would support a fictional 200-person scale-up through one hard moment, hour by hour, as a fractional HR business partner.",
     metaTitle: "Sample Vigil: 72 hours of HRBP support",
     metaDescription:
-      "How a fractional HR business partner would support a fictional 200-person scale-up through one hard moment in 72 hours. From €500 a day.",
+      "How a fractional HR business partner would support a fictional 200-person scale-up through one hard moment in 72 hours. From €700 a day.",
     aiSummary:
-      "Playbook, illustrative example, not client work. The Vigil is The Magic Coffin's single hard-moment support from a fractional HR business partner: one defined moment (a restructure, a difficult exit, a policy crisis) handled end to end. This sample follows a fictional 200-person scale-up through 72 hours. From €500 a day, with a three-day minimum.",
+      "Playbook, illustrative example, not client work. The Vigil is The Magic Coffin's single hard-moment support from a fractional HR business partner: one defined moment (a restructure, a difficult exit, a policy crisis) handled end to end. This sample follows a fictional 200-person scale-up through 72 hours. From €700 a day, with a three-day minimum.",
     honestyLabel: PLAYBOOK_LABEL,
     roleTitle: "The Magic Coffin playbook",
     year: "2026",
@@ -1307,14 +1307,14 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "Where it comes from",
         title: "Built on years of hard moments",
         paras: [
-          "Robert supported around 500 people across the employee lifecycle in-house before starting The Magic Coffin. [The Vigil](/services/fractional-hrbp) is from €500 a day, with a three-day minimum.",
+          "Robert supported around 500 people across the employee lifecycle in-house before starting The Magic Coffin. [The Vigil](/services/fractional-hrbp) is from €700 a day, with a three-day minimum.",
           "Managers who want to get ahead of the moment can start with the [conversation guide](/work/manager-conversation-guide/).",
         ],
       },
     ],
     faq: [
       { q: "What is The Vigil?", a: "Single hard-moment support from a fractional HR business partner: one defined moment, handled end to end." },
-      { q: "How much does The Vigil cost?", a: "From €500 a day, with a three-day minimum." },
+      { q: "How much does The Vigil cost?", a: "From €700 a day, with a three-day minimum." },
       { q: "Is Lanternfish a real company?", a: "It is fictional. This is an illustrative example." },
     ],
     questions: [
@@ -1412,7 +1412,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     metaDescription:
       "A sample EU Pay Transparency Directive check for a fictional Stockholm scale-up: job ads, pay history, criteria and pay requests. Not legal advice.",
     aiSummary:
-      "Playbook, illustrative example, not client work, not legal advice. The Magic Coffin's Pay Transparency Check (The Autopsy) on a fictional 120-person Stockholm SaaS scale-up: it checks pay ranges in job ads, pay history questions, gender-neutral pay criteria and how people can ask about pay levels, and ends with a red, amber and green summary and three fixes. From €750, one to two weeks, about 12 to 15 hours.",
+      "Playbook, illustrative example, not client work, not legal advice. The Magic Coffin's Pay Transparency Check (The Autopsy) on a fictional 120-person Stockholm SaaS scale-up: it checks pay ranges in job ads, pay history questions, gender-neutral pay criteria and how people can ask about pay levels, and ends with a red, amber and green summary and three fixes. From €1,100, one to two weeks, about 12 to 15 hours.",
     honestyLabel: `${PLAYBOOK_LABEL}. Not legal advice`,
     roleTitle: "The Magic Coffin playbook",
     year: "2026",
@@ -1462,14 +1462,14 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "What you get",
         title: "A summary and three fixes",
         paras: [
-          "A red, amber and green summary, and the three fixes that move the most red to green. [The Autopsy for pay transparency](/services/pay-transparency) runs from €750, over one to two weeks and about 12 to 15 hours.",
+          "A red, amber and green summary, and the three fixes that move the most red to green. [The Autopsy for pay transparency](/services/pay-transparency) runs from €1,100, over one to two weeks and about 12 to 15 hours.",
           "Directive dates and national rules are checked on the day each report goes out. This sample is general and is not legal advice. Next comes explaining the bands to staff: see the [pay-range explainer](/work/pay-range-explainer/).",
         ],
       },
     ],
     faq: [
       { q: "What does a pay transparency readiness check cover?", a: "Pay ranges in job ads, pay history questions, gender-neutral pay criteria and how people can ask about pay levels." },
-      { q: "How long does it take?", a: "One to two weeks, about 12 to 15 hours, from €750." },
+      { q: "How long does it take?", a: "One to two weeks, about 12 to 15 hours, from €1,100." },
       { q: "Is this legal advice?", a: "No. It is a general sample; dates and national rules are checked on the day each report is issued." },
     ],
     questions: ["Happy with Kvarnby Software as the fictional company's name?"],
@@ -1488,7 +1488,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     metaDescription:
       "A one-page pay-range explainer and manager FAQ, with dummy pay bands, so staff know how pay works. Recreated sample, not legal advice.",
     aiSummary:
-      "Artefact, recreated with dummy data, not legal advice. A one-page explainer that tells staff how pay ranges work, with dummy bands, plus a manager FAQ for the questions that follow. It is the kind of material The Magic Coffin writes in The Reckoning, from €1,400.",
+      "Artefact, recreated with dummy data, not legal advice. A one-page explainer that tells staff how pay ranges work, with dummy bands, plus a manager FAQ for the questions that follow. It is the kind of material The Magic Coffin writes in The Reckoning, from €2,250.",
     honestyLabel: `${RECREATED_LABEL}. Not legal advice`,
     roleTitle: "The Magic Coffin sample",
     year: "2026",
@@ -1540,7 +1540,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "Where it fits",
         title: "Part of The Reckoning",
         paras: [
-          "We write this in [The Reckoning](/services/pay-transparency), from €1,400, after the [readiness check](/work/pay-readiness-check/) and the bands are set. All figures here are dummy data, and the sample is general and is not legal advice.",
+          "We write this in [The Reckoning](/services/pay-transparency), from €2,250, after the [readiness check](/work/pay-readiness-check/) and the bands are set. All figures here are dummy data, and the sample is general and is not legal advice.",
         ],
       },
     ],
@@ -1564,7 +1564,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     metaDescription:
       "A first-time manager's 90-day plan in three stages: listen, set the rhythm, then grow the team. From The Grimoire and The Night School.",
     aiSummary:
-      "Playbook, illustrative example, not client work. A 90-day plan for first-time managers in three stages: weeks one and two (listen and learn), weeks three to six (set the rhythm) and weeks seven to twelve (grow the team). It is built from The Magic Coffin's manager starter kit, The Grimoire (from €900), and the monthly clinic, The Night School (from €400 a month).",
+      "Playbook, illustrative example, not client work. A 90-day plan for first-time managers in three stages: weeks one and two (listen and learn), weeks three to six (set the rhythm) and weeks seven to twelve (grow the team). It is built from The Magic Coffin's manager starter kit, The Grimoire (from €1,650), and the monthly clinic, The Night School (from €550 a month).",
     honestyLabel: PLAYBOOK_LABEL,
     roleTitle: "The Magic Coffin playbook",
     year: "2026",
@@ -1612,14 +1612,14 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "Where it fits",
         title: "The Grimoire and The Night School",
         paras: [
-          "[The Grimoire](/services/manager-enablement) turns this plan into a kit with your company's tools and tone, from €900. [The Night School](/services/manager-enablement) keeps the habits going with a monthly clinic, from €400 a month.",
+          "[The Grimoire](/services/manager-enablement) turns this plan into a kit with your company's tools and tone, from €1,650. [The Night School](/services/manager-enablement) keeps the habits going with a monthly clinic, from €550 a month.",
           "It borrows from the [onboarding programme](/work/onboarding-buddy-programme/) Robert built for around 300 new hires.",
         ],
       },
     ],
     faq: [
       { q: "What should a new manager do in the first 90 days?", a: "Listen in weeks one and two, set the team's rhythm in weeks three to six and grow the team in weeks seven to twelve." },
-      { q: "How much do The Grimoire and The Night School cost?", a: "The Grimoire is from €900. The Night School is from €400 a month." },
+      { q: "How much do The Grimoire and The Night School cost?", a: "The Grimoire is from €1,650. The Night School is from €550 a month." },
     ],
     questions: ["Are the five listening questions worth printing on the page? We can write them."],
   },
