@@ -336,6 +336,10 @@
        family ships a dedicated italic face. Allow synthetic slanting so
        semantic <em>/<i> formatting remains visibly distinct everywhere. */
     font-synthesis: style;
+    /* viewport-fit=cover: keep copy clear of a notch in landscape. The
+       insets are 0 on desktops, so nothing moves there. */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   h1,
@@ -608,13 +612,27 @@
   /* The fixed mesh layer itself. pointer-events:none + z-index:-1 keep
      it out of hit-testing and below every section, and `fixed` keeps it
      continuous (and cheap) while the page scrolls. */
+  /* Phones (owner, 14 Dec 2026): the strips behind the status bar and
+     Safari's floating toolbar must show the moving mesh, blurred by
+     the browser, not a flat band. Two things make that work:
+     - the layer has NO background colour of its own. Safari 26 fills
+       its bars with the background colour of a fixed element touching
+       the screen edge, so an opaque colour here became the off-white
+       bands. The ground colour comes from the body (canvas) instead,
+       which looks identical under the transparent WebGL canvas.
+     - it is as tall as the LARGE viewport (100lvh), so it reaches
+       under the toolbar, with viewport-fit=cover in index.html. */
   .page-mesh-layer {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100lvh;
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
-    background: hsl(var(--background));
+    background: transparent;
   }
 
   /* ── Liquid ──
@@ -3426,4 +3444,10 @@ section.snap-section .contact-title[data-row-part="title"] {
 :is([data-row-part], .rich-text) a:not([class*="btn"]):focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* viewport-fit=cover: the phone menu bar sits 8px below the status bar
+   when the page runs under it, and stays at 8px everywhere else. */
+.nav-bar-phone {
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
 }
