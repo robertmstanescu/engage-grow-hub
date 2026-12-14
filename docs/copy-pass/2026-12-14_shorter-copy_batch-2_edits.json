@@ -1,0 +1,171 @@
+{
+ "title": "Website edits batch 2, 14 Dec 2026",
+ "rules": "Same rules as batch 1 (2026-12-14_shorter-copy-and-review_edits.json). An empty 'new' means clear the field (the About note repeats the How I work note). Apply batch 1's Facts price fix before the Facts edits here.",
+ "path_edits": [
+  {
+   "table": "cms_pages",
+   "key": "prices",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "507cda01",
+   "new": "<p>Every service has a starting price, a length and a clear end point. Most work starts with The Autopsy, a fixed-price audit.</p><p>Every project is priced at €90 an hour of Robert's own time and quoted up front as a fixed price. A bigger job takes more hours at the same rate.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "prices",
+   "path": "3.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "ff403d58",
+   "new": "You describe what is happening. You get a straight answer on fit and the offer that suits it."
+  },
+  {
+   "table": "cms_pages",
+   "key": "prices",
+   "path": "3.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "673804cd",
+   "new": "A short scope sets out the work, the dates, the price and what done looks like. You approve it before we start."
+  },
+  {
+   "table": "cms_pages",
+   "key": "prices",
+   "path": "3.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "cf4f6c0c",
+   "new": "Interviews, drafts and builds happen in your own tools, on the dates in the scope."
+  },
+  {
+   "table": "cms_pages",
+   "key": "prices",
+   "path": "3.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "e182a3d1",
+   "new": "You keep everything: the report, the templates and the playbook, ready for your team to run."
+  },
+  {
+   "table": "cms_pages",
+   "key": "prices",
+   "path": "5.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "c1d75cb1",
+   "new": "Book a free 30-minute call about your biggest vampire moment. You'll leave knowing what to fix first. You get a reply within one working day and a written summary after every call."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "2b7d02b0",
+   "new": "Start with what drains you most: news lost in the noise, new hires who leave in weeks, pay only the founder can explain, processes in one head, a hard people call or managers learning by guessing."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "cae78bea",
+   "new": "When important news gets lost: an audit, a playbook and a part-time comms lead, so people read and act on what you send."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "e90bc5cb",
+   "new": "When new hires leave in weeks: onboarding, surveys that lead to action and a map of the whole journey, from job advert to pay review."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "de805450",
+   "new": "When pay lives in the founder's head: job levels, pay bands and answers managers can give, ready for the EU Pay Transparency Directive."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.3.body",
+   "old_md5_8": "52393bdf",
+   "new": "When HR runs on one person's memory: HR systems, onboarding steps and written processes, handed over to your team."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.4.body",
+   "old_md5_8": "6c3da4b7",
+   "new": "For the hard people call you get one chance at: an HR partner by the day or by the month."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.5.body",
+   "old_md5_8": "9d463345",
+   "new": "For specialists you just promoted: a manager kit, small practice groups and coaching, so they lead well from week one."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "1.columns.0.cells.0.widgets.0.data.intro",
+   "old_md5_8": "2d48f0c4",
+   "new": "One pay band touches HR, finance, managers and comms. Robert works across all six services, so each fix fits the teams around it."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services",
+   "path": "3.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "c3292dee",
+   "new": "Book a free 30-minute call about your biggest vampire moment. You'll leave knowing what to fix first. You get a reply within one working day and a written summary after every call. Fixed-price audits start at €1,100 + VAT."
+  },
+  {
+   "table": "cms_pages",
+   "key": "blog-and-guides",
+   "path": "0.content.body",
+   "old_md5_8": "c8712467",
+   "new": "Read the news, then do the work. The blog explains what new laws, court rulings and studies mean for your people. The free guides give you the steps and templates."
+  },
+  {
+   "table": "cms_pages",
+   "key": "blog-and-guides",
+   "path": "1.content.cards.0.body",
+   "old_md5_8": "39cfb275",
+   "new": "Short articles on a new law, ruling or study. Each names its sources, says what it means for your people and what to do next."
+  },
+  {
+   "table": "cms_pages",
+   "key": "blog-and-guides",
+   "path": "1.content.cards.1.body",
+   "old_md5_8": "62813c41",
+   "new": "Step-by-step guides, one for each piece of our work. Each shows when to use it, the steps, how to adapt them and a template to copy."
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides",
+   "path": "0.content.body",
+   "old_md5_8": "f2a44361",
+   "new": "Take the method, keep the shovel. Each guide turns one piece of our work into steps you can run yourself, with a template to copy and a link to the real example."
+  },
+  {
+   "table": "cms_pages",
+   "key": "about-us",
+   "path": "4.columns.0.cells.0.widgets.1.data.note",
+   "old_md5_8": "eccbf314",
+   "new": ""
+  },
+  {
+   "table": "cms_pages",
+   "key": "about-us",
+   "path": "7.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "4f7049d0",
+   "new": "<div>Book a free 30-minute call about your biggest vampire moment. I'll tell you straight if I'm the right person to fix it, and where to start either way. You get a reply within one working day and a written summary after every call.</div>"
+  }
+ ],
+ "text_edits": [
+  {
+   "table": "cms_pages",
+   "key": "facts",
+   "field": "page_rows",
+   "old": "<li><p>All prices are in euros and exclude VAT.",
+   "new": "<li><p>Projects are priced at €90 an hour of Robert Stănescu's time and quoted up front as a fixed price.</p></li><li><p>All prices are in euros and exclude VAT.",
+   "why": "#30 rate line for AI answers"
+  },
+  {
+   "table": "cms_pages",
+   "key": "facts",
+   "field": "page_rows",
+   "old": "Every price is on the <a href=\\\"/p/prices/\\\">Prices page</a>, and the first call is free.</p></li></ul><p><em>Checked 25 November 2026</em>",
+   "new": "Every price is on the <a href=\\\"/p/prices/\\\">Prices page</a>, and the first call is free.</p></li></ul><p><em>Checked 14 December 2026</em>",
+   "why": "prices block re-checked after the 14 Dec price change (match in the JSON text, so quotes are escaped)"
+  }
+ ]
+}

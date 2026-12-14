@@ -1,0 +1,70 @@
+{
+ "title": "Website edits batch 3, 14 Dec 2026 (rest of the full-site review)",
+ "rules": "Same rules as batch 1. Text edits are exact matches; skip and list anything not found. Leave blog article text alone (the US spellings found are inside quotes or source titles, so item 29 is dropped).",
+ "text_edits": [
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "field": "meta_title",
+   "old": "Internal Comms Consulting for Scale-Ups",
+   "new": "Internal Comms Consulting for Scale-ups",
+   "why": "#14 one casing everywhere"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "field": "meta_title",
+   "old": "Manager Training & Coaching for Scale-Ups",
+   "new": "Manager Training & Coaching for Scale-ups",
+   "why": "#14 one casing everywhere"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "field": "meta_title",
+   "old": "People Ops Consulting for Scale-Ups",
+   "new": "People Ops Consulting for Scale-ups",
+   "why": "#14 one casing everywhere"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "field": "meta_title",
+   "old": "Fractional HRBP Consulting for Scale-Ups",
+   "new": "Fractional HRBP Consulting for Scale-ups",
+   "why": "#14 one casing everywhere"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "field": "page_rows (live + draft)",
+   "old": "Checked 25 Nov 2026.",
+   "new": "Checked 14 Dec 2026.",
+   "why": "#13 all occurrences; country list re-checked 14 Dec against the CMS tracker; leave 'Checked 3 Dec 2026.' as it is"
+  },
+  {
+   "table": "Home search settings (where the Home search title is stored; set by hand in Admin earlier)",
+   "key": "home",
+   "field": "search title",
+   "old": "Internal Comms, EX & Pay Transparency",
+   "new": "Internal Comms Consultant for Scale-ups",
+   "why": "#6 the brand suffix is added by buildPageTitle; 58 characters with it"
+  },
+  {
+   "table": "Home search settings",
+   "key": "home",
+   "field": "search description",
+   "old": "(whole value)",
+   "new": "Internal comms, employee experience and pay transparency for start-ups and scale-ups of 10 to 2,000 people. Fixed-price audits from €1,100 + VAT.",
+   "why": "#7 names reader, size and price"
+  },
+  {
+   "table": "site_content page_rows + cms_pages page_rows (Home, Prices, six service pages)",
+   "key": "contact rows",
+   "field": "legacy contact-form strings",
+   "old": "'We aim to respond within 24 hours' and the 'Keep me updated' newsletter tick label",
+   "new": "(remove those keys or set them empty)",
+   "why": "#28 never rendered; clashes with 'one working day' and the no-newsletter rule"
+  }
+ ]
+}

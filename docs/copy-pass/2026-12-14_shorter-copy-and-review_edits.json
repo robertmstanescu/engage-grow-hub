@@ -1,0 +1,2330 @@
+{
+ "title": "Website edits, 14 Dec 2026: shorter copy + approved review fixes",
+ "approved_by": "Robert, 14 Dec 2026: 'The website too' (shorter copy), 'short enough to be easy to grasp without changing the meaning or losing Key SEO words', 'fix that' (Home price), 'Let's always keep 800 to 1,300', 'very nice' (guide descriptions and blog titles); review-tab answers for #5, #8, #12",
+ "rules": [
+  "Apply to LIVE and DRAFT (cms_pages.page_rows + draft_page_rows; site_content.content + draft_content; work_items case_rows + draft_case_rows).",
+  "path_edits: apply only when left(md5(current value),8) equals old_md5_8; skip and list any mismatch. If the old value starts with <p> and the new does not, wrap the new in <p>...</p>.",
+  "text_edits: exact replacement of 'old' inside the named field; skip and list if 'old' is missing.",
+  "Blog posts: change title only. Do not touch content, published_at or revised_at.",
+  "Take a backup of every row touched into internal_settings key backup_2026-12-14_before_shorter_copy first.",
+  "After the writes, publish a build from a fresh commit so prerender, sitemap and llms.txt pick it up."
+ ],
+ "path_edits": [
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "eeecc4af",
+   "new": "Managers hear big news last. Surveys go nowhere. Only the founder can explain pay. We fix all three, so good people stay."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.0.columns.0.cells.0.widgets.0.data.tagline",
+   "old_md5_8": "3ab13dcc",
+   "new": "Fixed-price audits from €1,100 + VAT. Monthly support. Help by the day."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.2.columns.0.cells.0.widgets.0.data.lede",
+   "old_md5_8": "24e2ec0d",
+   "new": "Town halls, onboarding and news that land on the same day everywhere."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.5.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "979b4ca2",
+   "new": "<p>Sound familiar?</p><ul><li><p>Onboarding that changes with every manager</p></li><li><p>All-hands emails people skim</p></li><li><p>Processes that live in one person's head</p></li><li><p>Pay only the founder can explain</p></li><li><p>New managers learning by guesswork</p></li></ul><p>One cause: information misses the people who need it. We fix the route. Start with The Autopsy, from €1,100 + VAT.</p>"
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.subtitle",
+   "old_md5_8": "0c4e8ee3",
+   "new": "Something else? Bring it to the free call."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.10.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "c3292dee",
+   "new": "Book a free 30-minute call about your biggest vampire moment. You'll leave knowing what to fix first."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.3.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "97e6d3d6",
+   "new": "Updates get lost between Slack, email and the all-hands. We find what lands and write the playbook, so people act on your news."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.3.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "70de3568",
+   "new": "Good people leave in their first months. We fix onboarding and surveys, so they stay."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.3.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "c4facadd",
+   "new": "Staff can soon ask how their pay compares. We build the levels, bands and manager answers."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.3.columns.0.cells.0.widgets.0.data.cards.3.body",
+   "old_md5_8": "4b4d1525",
+   "new": "HR runs on one person's inbox. We write the processes and hand them to your team."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.3.columns.0.cells.0.widgets.0.data.cards.4.body",
+   "old_md5_8": "013f1a75",
+   "new": "A restructure or hard exit gets one chance. An HR partner plans the talk and the days after."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.3.columns.0.cells.0.widgets.0.data.cards.5.body",
+   "old_md5_8": "c0f6e2b0",
+   "new": "Your best specialist now runs a team. We give new managers a kit, practice and coaching."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.6.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "e3528687",
+   "new": "Managers hear big news with their teams. Surveys go nowhere. A process lives in one head. Each gap looks small. Together, they cost you good people."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.6.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "2942d26f",
+   "new": "Purpose-led start-ups and scale-ups of 10 to 2,000 people. Best fit: hiring fast, in several countries, with comms as a side job."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.6.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "293bb9a8",
+   "new": "Robert has three degrees in how people live through change. He ran comms and people systems at South Pole, in 36 countries. Your all-hands, onboarding and pay bands tell one story."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.6.columns.0.cells.0.widgets.0.data.cards.3.body",
+   "old_md5_8": "abaa432e",
+   "new": "Robert listens first and says the hard thing kindly. Over 70% kept answering his global survey. About 60% joined town halls live."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.7.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "d6f62ccb",
+   "new": "Now you know why people leave. Let's build the place they stay."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "b47dcb6f",
+   "new": "A consultancy for internal comms, employee experience and pay transparency, for start-ups and scale-ups of 10 to 2,000 people. Most work starts with a fixed-price audit."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "ec2d667c",
+   "new": "Yes. Robert works remotely from Stockholm with teams anywhere. His in-house record covers 36 countries."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.2.answer",
+   "old_md5_8": "af94af28",
+   "new": "<p>The Autopsy starts at €1,100 + VAT for pay transparency and €1,300 to €1,350 + VAT for the others. Every price is on the <a href=\"/p/prices/\">Prices page</a>.</p>"
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "9b691bb1",
+   "new": "Probably not. The work fits 10 to 2,000 people, and some EU pay rules apply at every size."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "37e9a10c",
+   "new": "A project has a fixed scope and end date. A retainer is monthly support, with a three-month minimum."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.5.answer",
+   "old_md5_8": "013e4290",
+   "new": "Yes. You work with Robert Stănescu from the first call to the handover."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "329b7058",
+   "new": "The point where a problem becomes normal, like a survey that ends as one slide. To find yours, ask five people what the last announcement said. Where their answers differ, you've found one."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.7.answer",
+   "old_md5_8": "e9c79b1f",
+   "new": "Yes. We build job levels, pay bands, a pay request process and manager scripts. Start with The Autopsy, from €1,100 + VAT."
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.8.answer",
+   "old_md5_8": "6fa376aa",
+   "new": "<p>Pay comes up in all-hands, onboarding and reviews, so comms and employee experience carry the pay messages. <a href=\"/services/pay-transparency/\">Pay Transparency</a> builds the levels and bands behind them.</p>"
+  },
+  {
+   "table": "site_content",
+   "key": "page_rows",
+   "path": "rows.8.columns.0.cells.0.widgets.0.data.items.9.answer",
+   "old_md5_8": "91178621",
+   "new": "<p>Yes. <a href=\"/services/manager-enablement/\">Manager Enablement</a> offers a kit, an eight-week group, one-to-one coaching and a monthly clinic.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "0203c3df",
+   "new": "News gets lost in the noise. Managers hear it with their teams. Rumours fill the gap. We build internal communications people read and act on."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "1.columns.0.cells.0.widgets.0.data.subtitle",
+   "old_md5_8": "6d5f2f80",
+   "new": "For teams past the odd Slack update, before their first comms hire."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "2.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "4f978ccf",
+   "new": "<p>A message lands when the channel, timing, messenger and trust are right.</p><p><strong>Try this before your next big announcement:</strong> give your managers the three sentences every team must hear. Ask them to repeat those sentences in their team meetings.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "3.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "8e399219",
+   "new": "<p>Under the EU Pay Transparency Directive, staff can ask how their pay compares. Pay becomes a comms job. We make sure your channels and managers carry it well.</p><p><a href=\"/services/pay-transparency/\">See how pay transparency works →</a></p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.subtitle",
+   "old_md5_8": "0c4e8ee3",
+   "new": "Something else? Bring it to the free call."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "89082c8e",
+   "new": "Companies of 10 to 2,000 people where comms is a side job."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "c1173100",
+   "new": "Teams across offices and time zones, where one message lands differently in each place."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "914baab2",
+   "new": "A second office, first managers or the EU pay rules: moments when old habits stop working."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "d92d3436",
+   "new": "On the first call, I ask one thing: do your people hear big news from you first?"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "f86883d2",
+   "new": "Managers hear news with their teams and can't answer questions. Only 49% of UK employees say their manager keeps them informed (CIPD Good Work Index, 2025). Fix the route, and every team hears the same message on the same day."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "57a84d2f",
+   "new": "Robert has worked in several departments. He shapes each message for every team that hears it."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "b5dcdc1d",
+   "new": "Robert ran monthly town halls in three time zones, with about 60% joining live. He has planned hard announcements too."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.note",
+   "old_md5_8": "95a437fa",
+   "new": "The usual first step. Its plan shows if The Burial comes next."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.subtitle",
+   "old_md5_8": "91922a98",
+   "new": "See where your news gets lost."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.description",
+   "old_md5_8": "4763eef5",
+   "new": "We find where messages break down, in your people's own words. Done looks like: a map of where news gets lost, your top vampire moments and a 90-day plan."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.description",
+   "old_md5_8": "04c5606d",
+   "new": "We build your comms system: channels, key messages, sign-off and a yearly calendar. Done looks like: your team runs an all-hands, newsletter and manager briefing from the templates."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.note",
+   "old_md5_8": "6a376727",
+   "new": "Three months gives the work time to settle."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.subtitle",
+   "old_md5_8": "87709462",
+   "new": "A part-time comms lead until you hire."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.description",
+   "old_md5_8": "bd9de912",
+   "new": "A Head of Internal Comms a few days a month. Done looks like, every month: the calendar planned, leadership messages drafted and a report on what people read."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "97bc84fd",
+   "new": "Your team runs the system after handover. The retainer covers you until a full-time hire makes sense."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "ccdb6dab",
+   "new": "<p>Both. The Burial and the retainer include scripts, announcements and manager briefings. Pay scripts sit with <a href=\"/services/pay-transparency/\">Pay Transparency</a>.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.2.answer",
+   "old_md5_8": "827c006e",
+   "new": "You hear it first, in private. Interviewees stay anonymous."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "f5161e3e",
+   "new": "<p>Yes. If it is more HR than comms, The Vigil under <a href=\"/services/fractional-hrbp\">Fractional HRBP</a> fits better.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "76a3676b",
+   "new": "Two to three weeks, about 15 to 20 hours. The Burial takes five to seven weeks."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.5.answer",
+   "old_md5_8": "7895288b",
+   "new": "A written report for your leadership team. The Burial adds a playbook with templates."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "fc86a48b",
+   "new": "<p>Too many channels, news that stalls with managers and one-way announcements. For manager gaps, see <a href=\"/services/manager-enablement/\">Manager Enablement</a>.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.7.answer",
+   "old_md5_8": "b4fe4074",
+   "new": "<p>Every pay change needs a clear story and managers ready to tell it. Comms carries it. <a href=\"/services/pay-transparency/\">Pay Transparency</a> builds the bands and scripts.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.8.answer",
+   "old_md5_8": "9dacb4eb",
+   "new": "Week one: kick-off, interviews and a channel review. Week two: findings ranked. Week three: the report, a walkthrough and the 90-day plan."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.0",
+   "old_md5_8": "a56ea8f2",
+   "new": "Interviews at three to five levels of the company"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.1",
+   "old_md5_8": "61d60a5f",
+   "new": "A review of channels, timing, tone and sign-off"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.2",
+   "old_md5_8": "b2b017c0",
+   "new": "Your top vampire moments: where communication drains energy"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.3",
+   "old_md5_8": "e89ac700",
+   "new": "A plain-language report (15 to 25 pages)"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.0",
+   "old_md5_8": "6d887117",
+   "new": "Interviews at every level, plus a pulse survey"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.1",
+   "old_md5_8": "5471df07",
+   "new": "Feedback on how leaders communicate"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.2",
+   "old_md5_8": "ffc77a4f",
+   "new": "Channel plan: what goes where"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.3",
+   "old_md5_8": "b8cb9941",
+   "new": "Key messages and a tone of voice guide"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.5",
+   "old_md5_8": "9ab50ae2",
+   "new": "The Playbook: one guide to the system"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.6",
+   "old_md5_8": "c9035ff6",
+   "new": "3 to 5 templates (all-hands, newsletter, announcement, manager briefing)"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.7",
+   "old_md5_8": "ec7c6986",
+   "new": "The numbers to track"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.8",
+   "old_md5_8": "1fc6f60c",
+   "new": "A leadership presentation and a 90-minute team training"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.0",
+   "old_md5_8": "9faa13e6",
+   "new": "Month one: channels reviewed, priorities set, leadership messages written"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.1",
+   "old_md5_8": "8a6a33f9",
+   "new": "Month two: calendar running, first report on what people read"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.2",
+   "old_md5_8": "b6694018",
+   "new": "Month three: one campaign run, next quarter planned"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.3",
+   "old_md5_8": "bcce2411",
+   "new": "Monthly strategy session"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.4",
+   "old_md5_8": "a8626293",
+   "new": "Comms calendar and priorities"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.5",
+   "old_md5_8": "e552a681",
+   "new": "Writing: all-hands, leadership messages, newsletters"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.6",
+   "old_md5_8": "44eded6f",
+   "new": "Advice on sensitive news"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.7",
+   "old_md5_8": "1debf8b6",
+   "new": "An up-to-date intranet"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/internal-communications",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.9",
+   "old_md5_8": "e8168fcd",
+   "new": "A monthly report on what people read"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "648b6f21",
+   "new": "New hires leave within weeks. Surveys go nowhere. People guess their next step. We design these moments on purpose, so your best people stay."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "1.columns.0.cells.0.widgets.0.data.subtitle",
+   "old_md5_8": "8a1e25b0",
+   "new": "For teams hiring faster than their onboarding can handle."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "2.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "8ca1425c",
+   "new": "<p>Each moment at work goes well when someone designed it.</p><p><strong>Try this before the month is out:</strong> ask your three newest hires when they first felt they'd made the right choice, or the wrong one. Fix that moment first.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "3.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "db5ab90f",
+   "new": "<p>Under the EU Pay Transparency Directive, candidates see pay ranges and staff can ask how their pay compares. We map who answers each pay question, and when.</p><p><a href=\"/services/pay-transparency/\">See how pay transparency works →</a></p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "f7c57544",
+   "new": "Companies of 10 to 2,000 people hiring fast, where onboarding depends on the manager."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "862b0124",
+   "new": "A first survey is coming, or people leave and nobody knows why."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "dff7dca0",
+   "new": "A People team buried in admin and hiring."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "ca1fa893",
+   "new": "On the first call, I ask one thing: who do new hires turn to in month one?"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "e448d7f7",
+   "new": "The survey gives you a number. Then the report sits in a folder. Only a third of employees believe their employer will act on feedback (Gartner, 2023)."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "7703bfa9",
+   "new": "New hires deal with recruiting, IT, payroll and HR. Problems start at each handover. Robert finds those gaps."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "a031a0b3",
+   "new": "Robert ran a global survey with over 70% taking part in 2025. He rebuilt onboarding for about 300 new hires."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.note",
+   "old_md5_8": "bf4a0508",
+   "new": "The usual first step. The map shows what comes next."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.subtitle",
+   "old_md5_8": "80001f4c",
+   "new": "See where new hires start to drift."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.description",
+   "old_md5_8": "66d1a9fc",
+   "new": "We map the employee journey and find where trust drains away. Done looks like: a one-page journey map, your top three vampire moments and quick wins."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.description",
+   "old_md5_8": "a0e49dd3",
+   "new": "We design the path from signed offer to month three, buddy programme included. Done looks like: onboarding live, with materials your team uses at once."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.subtitle",
+   "old_md5_8": "359fbc1e",
+   "new": "Survey results people can see change."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.description",
+   "old_md5_8": "52cc4589",
+   "new": "We design and run the survey, read the results with you and lead the plan. Done looks like: a 90-day plan with an owner, date and measure per action."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.note",
+   "old_md5_8": "6a376727",
+   "new": "Three months gives the work time to settle."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.subtitle",
+   "old_md5_8": "c8b28379",
+   "new": "A monthly read on why people leave."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.description",
+   "old_md5_8": "606724fc",
+   "new": "A monthly partner runs pulse surveys, exit interviews and onboarding updates. Done looks like, every month: a report on why people leave and what to change."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "e3883511",
+   "new": "An engagement survey gives you a score. The Autopsy finds why the experience breaks, and what to fix first."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "aaafa6b6",
+   "new": "Yes. Reports never name anyone."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.2.answer",
+   "old_md5_8": "da15a4ff",
+   "new": "That is common. We work from what you have, plus interviews."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "214dd6ae",
+   "new": "Alongside. The Séance adds the next step: acting on results."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "a78394ac",
+   "new": "A new hire leaves within weeks. A survey ends as one slide."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.5.answer",
+   "old_md5_8": "71302886",
+   "new": "<p>Four to six weeks. For new managers, <a href=\"/services/manager-enablement/\">Manager Enablement</a> adds a kit and coaching.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "fcae1381",
+   "new": "Yes. The Autopsy includes a one-page employee journey map, from job advert to exit, built from interviews with your people."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.7.answer",
+   "old_md5_8": "321c7048",
+   "new": "<p>At the job advert, the offer, pay reviews and promotions. The bands sit with <a href=\"/services/pay-transparency/\">Pay Transparency</a>.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.8.answer",
+   "old_md5_8": "61d1a9bf",
+   "new": "Count last year's leavers in their first six months. Add up what each cost to hire and train. That is your yearly cost of early leavers. The Autopsy shows where new hires drift, from €1,300 + VAT."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.9.answer",
+   "old_md5_8": "9f94eeb4",
+   "new": "Week one: kick-off, interviews and your data. Week two: the journey map, the report and a walkthrough."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.0",
+   "old_md5_8": "0001196b",
+   "new": "Interviews with new, mid-tenure and long-serving staff"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.1",
+   "old_md5_8": "c049c7f8",
+   "new": "A review of every step, advert to exit"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.2",
+   "old_md5_8": "574682b8",
+   "new": "A look at who leaves, when and why"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.5",
+   "old_md5_8": "be09544b",
+   "new": "A report, quick wins first"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.0",
+   "old_md5_8": "db8b86dc",
+   "new": "Interviews with managers, recent joiners and HR"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.2",
+   "old_md5_8": "dc1c1b68",
+   "new": "Goals for day one, week one, month one and month three"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.3",
+   "old_md5_8": "f9733b7a",
+   "new": "A content plan for new hires"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.4",
+   "old_md5_8": "67696fce",
+   "new": "A Buddy Programme and buddy guide"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.5",
+   "old_md5_8": "247568ae",
+   "new": "Course structure for your LMS"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.6",
+   "old_md5_8": "bda815ce",
+   "new": "A manager onboarding guide"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.7",
+   "old_md5_8": "dca9a33c",
+   "new": "Branded templates, video and images"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.8",
+   "old_md5_8": "2855cc86",
+   "new": "Handover and a 60-minute manager training"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.0",
+   "old_md5_8": "860ae2b8",
+   "new": "Engagement survey design, eNPS question included"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.1",
+   "old_md5_8": "7eeb45ad",
+   "new": "Comms before, during and after"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.3",
+   "old_md5_8": "3c655d15",
+   "new": "Live tracking and reminders"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.4",
+   "old_md5_8": "02a539fd",
+   "new": "Results analysis and comment themes"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.5",
+   "old_md5_8": "d9af48fd",
+   "new": "A results presentation for leaders"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.6",
+   "old_md5_8": "8beb7729",
+   "new": "A 2 to 3 hour leadership workshop"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.7",
+   "old_md5_8": "115c0bf6",
+   "new": "A 90-day action plan"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.0",
+   "old_md5_8": "bf38b7ae",
+   "new": "Month one: data reviewed, first pulse survey sent"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.1",
+   "old_md5_8": "13195d51",
+   "new": "Month two: exit interviews, first monthly report"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.2",
+   "old_md5_8": "9b350263",
+   "new": "Month three: first fix live, next quarter planned"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.3",
+   "old_md5_8": "152a2904",
+   "new": "Monthly strategy session"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.4",
+   "old_md5_8": "345cf260",
+   "new": "Onboarding and offboarding kept current"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.5",
+   "old_md5_8": "bd3aeaee",
+   "new": "Pulse surveys and eNPS"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.6",
+   "old_md5_8": "1e18e70a",
+   "new": "Support for employee resource groups"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.7",
+   "old_md5_8": "0b8914ec",
+   "new": "Your recognition programme"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/employee-experience",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.8",
+   "old_md5_8": "da07fe89",
+   "new": "Culture and engagement campaigns"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "ffd96754",
+   "new": "Someone asks what their colleague earns. Under the EU Pay Transparency Directive, that becomes a right, with a written answer due in two months. We build the answer: job levels, pay bands and manager scripts."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "1.columns.0.cells.0.widgets.0.data.subtitle",
+   "old_md5_8": "9607c8f8",
+   "new": "For companies that set pay one deal at a time."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "2.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "18fad970",
+   "new": "<p>Write down the level, the range and the criteria. A pay question then takes two minutes.</p><p><strong>Try this before your next pay review:</strong> pick one role. Write one sentence per person on why they earn what they earn. The hardest sentence is your first gap.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "3.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "81513691",
+   "new": "Each EU country writes its own law on its own timetable. Open the list for dated sources. Your lawyer confirms the detail."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "a1d12cfa",
+   "new": "Companies of 10 to 2,000 people that set pay case by case and now need a structure."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "594de957",
+   "new": "Companies hiring in several EU countries, each with its own rules."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "29e535ea",
+   "new": "Teams with a live pay question, like a new hire paid more than their trainer."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "e84ae983",
+   "new": "On the first call, I ask one thing: can your managers explain each salary today?"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "abfafc60",
+   "new": "Salaries set one deal at a time drift apart. Only 38% of employees understand how their pay is set (Gartner, 2022). You need bands that hold up and words managers can say."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "3bd4648b",
+   "new": "Robert worked on a gender pay gap review for South Pole's UK team of about 90 people. People take hard news better with a reason. You get both."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "7019c412",
+   "new": "Pay touches HR, finance, legal, managers and comms. The work brings all five to one table."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.note",
+   "old_md5_8": "554cc262",
+   "new": "The usual first step. It sizes the job, country by country."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.subtitle",
+   "old_md5_8": "f1b45569",
+   "new": "See how ready you are, and what each fix costs."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.description",
+   "old_md5_8": "f24976f9",
+   "new": "We check your adverts, contracts, handbook and pay data against the Directive and make quick fixes on the spot. Done looks like: every gap ranked and priced."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.subtitle",
+   "old_md5_8": "479cf412",
+   "new": "A written reason for every salary."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.description",
+   "old_md5_8": "4570aa84",
+   "new": "We build job levels and pay bands on gender-neutral criteria, from your data and a benchmark you choose. Done looks like: every role in a band, with the reason written down. Sized for 50 to 150 people."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.note",
+   "old_md5_8": "96a840b8",
+   "new": "Pairs with The Coven for a wider manager programme."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.subtitle",
+   "old_md5_8": "1c49a406",
+   "new": "Two-minute answers to every pay question."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.description",
+   "old_md5_8": "39f7aeae",
+   "new": "We write the all-hands, the staff explainer and the manager scripts. Done looks like: every manager can answer the three awkward pay questions."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.note",
+   "old_md5_8": "00e75eca",
+   "new": "Included in a People Operations retainer."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.subtitle",
+   "old_md5_8": "7ff91562",
+   "new": "Pay reviews inside the bands."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.description",
+   "old_md5_8": "ff75645e",
+   "new": "We brief managers and check every increase against its band. Done looks like, every cycle: increases inside the bands and pay requests answered on time."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "8333d60b",
+   "new": "Yes, once your country's law is in place. Pay ranges, the pay-history ban, visible criteria and pay requests apply at every size. Gap reports start at 100 staff, or 50 in some countries."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "5b075214",
+   "new": "Each country sets its own date. Five of the 27 had finished by late July 2026, and Spain followed in November 2026. The country list on this page has the latest position."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.2.answer",
+   "old_md5_8": "409dfb38",
+   "new": "The UK is outside the Directive, but UK firms follow EU rules for staff there. Sweden has no start date yet."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "77cf99bb",
+   "new": "No. We prepare the structure, words and rollout. Your lawyer signs off the legal detail."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "6f6ee086",
+   "new": "Your choice. We use your data plus a benchmark you pick."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.5.answer",
+   "old_md5_8": "b079c864",
+   "new": "Then you found it first. We split explained gaps from ones to close, with a plan and budget."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "7ea3a204",
+   "new": "<p>It is one slice: levels, bands and pay talks. <a href=\"/services/people-operations/\">People Operations</a> covers the rest of HR.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.7.answer",
+   "old_md5_8": "3afac2aa",
+   "new": "<p>Robert ran a gender pay gap review for South Pole's UK team. See two samples: <a href=\"/work/pay-readiness-check/\">a readiness check</a> and <a href=\"/work/pay-range-explainer/\">a pay-range explainer</a>.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.8.answer",
+   "old_md5_8": "419e4247",
+   "new": "Week one: your documents and pay data checked, quick fixes made. Week two: country summary, request template, priced gap list and walkthrough."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.0",
+   "old_md5_8": "41598511",
+   "new": "Adverts and interview scripts cleared of pay-history questions"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.1",
+   "old_md5_8": "4f0290ce",
+   "new": "Contracts checked for pay-secrecy clauses"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.2",
+   "old_md5_8": "019a6b39",
+   "new": "A dated summary per country"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.3",
+   "old_md5_8": "f1c45f43",
+   "new": "A reply template for pay requests"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.4",
+   "old_md5_8": "c291e13b",
+   "new": "A ranked, priced gap list"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.0",
+   "old_md5_8": "4e885405",
+   "new": "A one-page pay philosophy"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.1",
+   "old_md5_8": "0f5d967b",
+   "new": "Job levels for each role family"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.2",
+   "old_md5_8": "861c5d8e",
+   "new": "Gender-neutral pay bands"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.3",
+   "old_md5_8": "66c9033f",
+   "new": "Every role placed, with reasons"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.4",
+   "old_md5_8": "5fdadb1b",
+   "new": "A private pay-gap check and plan"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.0",
+   "old_md5_8": "6140f80c",
+   "new": "Rollout plan: who hears what, when"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.1",
+   "old_md5_8": "f0672046",
+   "new": "All-hands script and staff explainer"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.2",
+   "old_md5_8": "d55ac57f",
+   "new": "A pay-request process"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.3",
+   "old_md5_8": "7e851b46",
+   "new": "Manager FAQ and scripts"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.4",
+   "old_md5_8": "eeb3b326",
+   "new": "A 90-minute manager session"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.2.deliverables.5",
+   "old_md5_8": "844bee68",
+   "new": "A yearly reminder message"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.3.deliverables.4",
+   "old_md5_8": "db7359e4",
+   "new": "A post-cycle report"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "b2458d43",
+   "new": "Questions sit in chats. People work around the HR system. A process stops when its one owner leaves. We build HR processes and systems with written steps and an owner, then hand them to your team."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "2.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "24ec71b5",
+   "new": "<p>A laptop on day one. A pay change in the right month. A home for every question.</p><p><strong>Try this before your next new starter arrives:</strong> list your five most common people processes. Write one owner and one backup next to each. Every empty backup line will break.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "361b59fb",
+   "new": "Companies of 10 to 2,000 people where processes no longer fit in one head."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "8f1c457b",
+   "new": "Companies opening a new country or moving HR systems."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "ec4d1bd6",
+   "new": "A People team of one, where admin falls behind."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "fa82933a",
+   "new": "On the first call, I ask one thing: which process stops if one person leaves?"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "3.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "460a8ba3",
+   "new": "Many processes live in one person's memory. Only 44% of UK employers with 10 to 49 staff use any HR software (Longitudinal Small Business Survey, 2026). The fix is simple: written steps, an owner and a backup."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "3.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "8c956053",
+   "new": "Robert built HR automation, a self-service help desk and compliance training for 800 to 1,300 people in 36 countries. He ran monthly payroll checks for over 350 people."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "3.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "9af8288e",
+   "new": "Each build fits how your people work, so they keep using it."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.note",
+   "old_md5_8": "9c57eff4",
+   "new": "The usual first step. The map shows what comes next."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.description",
+   "old_md5_8": "0173371f",
+   "new": "We map every people process and find manual work a system should do. Done looks like: every process written down, with an owner and a backup."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.note",
+   "old_md5_8": "af11bce3",
+   "new": "Full setup with data move and pre-, on- and offboarding flows: from €6,300 + VAT · 6 to 8 weeks · about 70 to 90 hours."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.description",
+   "old_md5_8": "68373a61",
+   "new": "We build a self-service help desk, HR workflows and scheduled compliance training. Done looks like: the help desk live. Covers one HR system, up to 50 people, one country, with your team entering the data. Moves and extra countries add hours at the same rate."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.2.description",
+   "old_md5_8": "82a86119",
+   "new": "We write your onboarding and offboarding steps, policies and a playbook. Done looks like: both run to written steps with named owners."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.note",
+   "old_md5_8": "760ce015",
+   "new": "Three months gives new processes time to stick."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.description",
+   "old_md5_8": "dd71c30b",
+   "new": "Each month you pick the next build, and Robert builds it with your team. Done looks like, every month: one build tested and handed over, plus a short report."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "fc54e97e",
+   "new": "We use your tools and suggest new ones only if needed. Robert has run HiBob, HowNow, Sana Labs, LumApps, SharePoint, Google Sites and WordPress."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "dee78cba",
+   "new": "The Autopsy writes them down, from interviews with the people who run them."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.2.answer",
+   "old_md5_8": "1dd26c18",
+   "new": "Payroll stays with your provider. We build what feeds it, so the right numbers arrive on time."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "81155a93",
+   "new": "Yes. A review often shows which processes rest on one person."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "43c8cbf8",
+   "new": "<p>The software that holds employee records, such as HiBob (<a href=\"/work/sample-hibob-workflow/\">see a sample workflow</a>). The Reanimation sets it up properly.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.5.answer",
+   "old_md5_8": "f932eb8b",
+   "new": "<p>It is the operational half. <a href=\"/services/fractional-hrbp/\">Fractional HRBP</a> covers hard calls, and <a href=\"/services/pay-transparency/\">Pay Transparency</a> covers bands and pay rules.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "1f5ec140",
+   "new": "Pick one process only one person runs. Count the hours lost when they're away, times how often that happens a year. That is your cost today. The Autopsy finds every process like it, from €1,350 + VAT."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.7.answer",
+   "old_md5_8": "ee354b94",
+   "new": "Week one: kick-off, interviews and a tool list. Week two: every process mapped. Week three: the report and a 90-day plan."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.0",
+   "old_md5_8": "ec77e20e",
+   "new": "Interviews with People, Ops and a line manager"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.1",
+   "old_md5_8": "cfdb742a",
+   "new": "A list of your HR tools and how people use them"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.2",
+   "old_md5_8": "7f8e7efb",
+   "new": "A review of every process, onboarding to pay changes"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.3",
+   "old_md5_8": "8d1279ac",
+   "new": "Every one-person process, with a backup"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.4",
+   "old_md5_8": "78c26b0d",
+   "new": "A plain-language report (15 to 25 pages)"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.0",
+   "old_md5_8": "69be2ee5",
+   "new": "A self-service help desk"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.1",
+   "old_md5_8": "38419ff3",
+   "new": "Automated HR workflows for contract, pay and role changes"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.2",
+   "old_md5_8": "bd9a22f7",
+   "new": "Mandatory training in your learning platform"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.3",
+   "old_md5_8": "cc906fbb",
+   "new": "Setup notes that survive a tool change"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.4",
+   "old_md5_8": "703048c8",
+   "new": "Every workflow tested before launch"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.5",
+   "old_md5_8": "7f788941",
+   "new": "Handover and a 90-minute training"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.2.deliverables.0",
+   "old_md5_8": "3f81d74c",
+   "new": "Onboarding and offboarding steps with owners"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.2.deliverables.1",
+   "old_md5_8": "5010363f",
+   "new": "Policies and handbook, written or updated"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.2.deliverables.3",
+   "old_md5_8": "439da74c",
+   "new": "Response times and escalation"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.0",
+   "old_md5_8": "984b1715",
+   "new": "Month one: first build picked and started"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.1",
+   "old_md5_8": "1dcf99c8",
+   "new": "Month two: first build handed over"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.2",
+   "old_md5_8": "0de97814",
+   "new": "Month three: second build handed over, next quarter planned"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.3",
+   "old_md5_8": "76c30bae",
+   "new": "Monthly planning session"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.4",
+   "old_md5_8": "5d7b8b11",
+   "new": "Builds made and tested in your HR system"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.5",
+   "old_md5_8": "50cbc998",
+   "new": "New and updated processes"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.6",
+   "old_md5_8": "10712b87",
+   "new": "Policies kept current"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.7",
+   "old_md5_8": "0468d5de",
+   "new": "A handover for every build"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/people-operations",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.8",
+   "old_md5_8": "980aafe1",
+   "new": "A monthly report"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "9fb42312",
+   "new": "A restructure, a hard exit or a pay decision can set a precedent. A fractional HRBP helps you plan it, ideally before the decision is made."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "3.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "fdcc8498",
+   "new": "<p>Good looks like someone who has handled hard announcements before, planning the call and the days after.</p><p><strong>Try this before your next hard conversation:</strong> answer three questions. What does the person hear first? Who tells their team, and when? What happens on day two?</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "01795d82",
+   "new": "An HR business partner who works with you part time or for one engagement."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "1.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "8474081e",
+   "new": "You call before the decision is final. People affected hear it from a real person."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "2.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "8b9ee592",
+   "new": "A founder, Head of People or COO facing a restructure, exit or complaint for the first time."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "2.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "0517f20c",
+   "new": "Companies of 10 to 2,000 people where hard calls land on whoever is free."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "2.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "60135d5e",
+   "new": "A founder who wants a confidential partner before a decision goes public."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "2.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "33f7dd3b",
+   "new": "On the first call, I ask one thing: were the people affected part of the decision?"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "62a1277a",
+   "new": "Hard calls often land on whoever is most senior. Of 996 dismissed US workers, 1.7% who got a full explanation filed a claim. Without one, 20.3% did (Lind et al., 2000)."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.1.body",
+   "old_md5_8": "c33328b0",
+   "new": "Robert has handled hard announcements in 36 countries, supporting about 500 employees. He plans who hears first, from whom, and the 48 hours after."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "4.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "482c651a",
+   "new": "The plan covers legal, finance, managers and the team. Confidential, fast to start and on your side."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.description",
+   "old_md5_8": "3b15469c",
+   "new": "We handle one hard moment end to end, with your employment lawyer. Done looks like: risks read in 48 hours, managers briefed, letters and scripts drafted."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.note",
+   "old_md5_8": "4e793edb",
+   "new": "Three months, because trust takes more than one meeting."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.description",
+   "old_md5_8": "3d213aab",
+   "new": "An HR partner every month for the calls too sensitive to delegate. Done looks like, every month: cases handled, managers coached and a culture read-out."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.0.deliverables.4",
+   "old_md5_8": "7887458c",
+   "new": "The process written down for next time"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.0",
+   "old_md5_8": "7a1e61bc",
+   "new": "Month one: live cases reviewed, managers met, first culture read-out"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.1",
+   "old_md5_8": "3a38c1e2",
+   "new": "Month two: cases handled, managers coached"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.2",
+   "old_md5_8": "b70c7047",
+   "new": "Month three: review, policy gaps and next priorities"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.4",
+   "old_md5_8": "c4152ceb",
+   "new": "Support on complaints and disputes"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "5.columns.0.cells.0.widgets.0.data.services.1.deliverables.5",
+   "old_md5_8": "5f251fa4",
+   "new": "Coaching for hard manager conversations"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "0.columns.0.cells.0.widgets.0.data.body",
+   "old_md5_8": "2e279c5b",
+   "new": "Your best specialist now runs a team. They handle news, pay questions and hard talks on instinct. We give new managers a kit, peer practice and coaching."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "2.columns.0.cells.0.widgets.0.data.description",
+   "old_md5_8": "6050de28",
+   "new": "<p>One-to-ones, feedback and bad news go better with a script and a rehearsal.</p><p><strong>Try this with your newest manager:</strong> ask them to write the question they've been putting off. Then have them say it out loud to you twice.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.0.description",
+   "old_md5_8": "a687f715",
+   "new": "Companies of 10 to 2,000 people promoting specialists into first-time manager roles."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.1.description",
+   "old_md5_8": "77f038f5",
+   "new": "Scale-ups where news reaches each team at a different speed."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.2.description",
+   "old_md5_8": "40fe5931",
+   "new": "Teams facing a restructure, pay change or review cycle."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "1.columns.0.cells.0.widgets.0.data.steps.3.description",
+   "old_md5_8": "02af0675",
+   "new": "On the first call, I ask one thing: who do your managers call when stuck?"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "3.columns.0.cells.0.widgets.0.data.cards.0.body",
+   "old_md5_8": "01b73807",
+   "new": "New managers get the title in an afternoon and training months later. People with an ineffective manager are twice as likely to plan to leave: 50% against 21% (Chartered Management Institute, 2023)."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "3.columns.0.cells.0.widgets.0.data.cards.2.body",
+   "old_md5_8": "4e4ff309",
+   "new": "The kit covers comms, pay and HR questions in one place. Training runs on practice and peers."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.note",
+   "old_md5_8": "1b2f1e8e",
+   "new": "The usual first step, and the kit every Coven uses."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.description",
+   "old_md5_8": "69ae04a5",
+   "new": "A manager kit for the hardest moments, in your tools and tone. Done looks like: every manager holds the same kit, with one-page \"what do I say\" cards."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.description",
+   "old_md5_8": "1b3b5974",
+   "new": "Group manager training: up to 12 managers, four sessions over eight weeks, practising on each other first. Done looks like: every manager has rehearsed four hard conversations."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.2.description",
+   "old_md5_8": "854601ca",
+   "new": "Six one-to-one coaching sessions over six weeks, built around real upcoming conversations. Done looks like: those conversations prepared, run and reviewed."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.note",
+   "old_md5_8": "405f171a",
+   "new": "Three months, because habits take a few rounds."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.description",
+   "old_md5_8": "198a2b8e",
+   "new": "A monthly two-hour clinic and a shared channel keep training alive. Done looks like, every month: questions answered in two working days."
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.0",
+   "old_md5_8": "3b93fd2f",
+   "new": "One-to-one template and first-90-days checklist"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.2",
+   "old_md5_8": "f6dc153e",
+   "new": "A briefing template for company news"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.0.deliverables.3",
+   "old_md5_8": "f7dfe73f",
+   "new": "\"What to say when\" cards: pay, resignations, rumours, wellbeing"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.1",
+   "old_md5_8": "69b068dd",
+   "new": "Four 90-minute sessions: feedback, change, pay and hard moments"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.3",
+   "old_md5_8": "1e98c536",
+   "new": "An upward-feedback pulse before and after"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.1.deliverables.4",
+   "old_md5_8": "e4a93b7a",
+   "new": "A results report, with turnover and absence tracked for six months"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.0",
+   "old_md5_8": "c198bc71",
+   "new": "Month one: first clinic, channel open, kit handed out"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.1",
+   "old_md5_8": "7bb6ba68",
+   "new": "Month two: clinic on channel questions, first monthly note"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.2",
+   "old_md5_8": "7df9899c",
+   "new": "Month three: third clinic and kit refresh"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.4",
+   "old_md5_8": "78121d17",
+   "new": "A shared channel, answers within two working days"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "4.columns.0.cells.0.widgets.0.data.services.3.deliverables.7",
+   "old_md5_8": "3108a04c",
+   "new": "A monthly note on themes and risks"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "37318c56",
+   "new": "<p>It works beside legal advice. Your lawyer says what is compliant. A fractional HRBP says how it will land with the people affected and helps you say it well.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "36a9ed63",
+   "new": "<p>Fast. On The Vigil, the first read of the situation happens within 48 hours.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "b71291fc",
+   "new": "<p>We re-scope straight away. You see the new quote before anything changes, and you can adjust or stop.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "08873764",
+   "new": "<p>An HR Business Partner who works with you part time or for one engagement. You get an experienced HR lead's judgement on restructures, disputes and pay decisions, from €700 a day or €850 a month, without a full-time salary.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "76bb7457",
+   "new": "<p>A fractional CPO owns and builds the whole People function. A fractional HRBP brings judgement to the high-stakes calls (restructures, disputes and pay decisions) while your People function stays in-house. Many companies need the second long before the first.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/fractional-hrbp",
+   "path": "7.columns.0.cells.0.widgets.0.data.items.7.answer",
+   "old_md5_8": "d6f19bd1",
+   "new": "<p>Yes, as separate services. <a href=\"/services/manager-enablement/\">Manager Enablement</a> trains new managers. <a href=\"/services/pay-transparency/\">Pay Transparency</a> builds job levels and pay bands. Fractional HRBP covers the calls in between.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.0.answer",
+   "old_md5_8": "861fe0a2",
+   "new": "<p>It uses your own policies, tools and moments. Managers practise next week's conversations with colleagues who share the context.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.1.answer",
+   "old_md5_8": "36fa16dc",
+   "new": "<p>Four to twelve works best. With fewer managers, The Familiar gives the same practice one to one. The Grimoire works at any size.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.3.answer",
+   "old_md5_8": "2e2d7793",
+   "new": "<p>We agree it at the start: an upward-feedback pulse from each manager's team before and after, plus staff turnover and absence over the next six months.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.4.answer",
+   "old_md5_8": "ffc941ae",
+   "new": "<p>Yes. We build sessions and scripts around the change, so managers rehearse the exact conversations. It pairs well with <a href=\"/services/internal-communications/\">Internal Communications</a> and <a href=\"/services/pay-transparency/\">Pay Transparency</a>.</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "6.columns.0.cells.0.widgets.0.data.items.6.answer",
+   "old_md5_8": "ec7f6e77",
+   "new": "<p>Tools, practice and support for the people side of a manager's job: one-to-ones, feedback, company news and hard conversations. It comes as a kit (The Grimoire), a cohort (The Coven), coaching (The Familiar) and a monthly clinic (The Night School).</p>"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/manager-enablement",
+   "path": "0.columns.0.cells.0.widgets.0.data.title_lines.1",
+   "old_md5_8": "6ca38587",
+   "new": "<p><span style=\"color: rgb(112, 41, 99)\">Promoted on Tuesday. Confident as soon as possible.</span></p>"
+  }
+ ],
+ "text_edits": [
+  {
+   "table": "cms_pages",
+   "key": "facts",
+   "field": "page_rows",
+   "old": "from €1,300 for the other services",
+   "new": "from €1,300 to €1,350 for the other services",
+   "why": "#2 audits start at €1,350 since 14 Dec"
+  },
+  {
+   "table": "work_items",
+   "key": "inclusion-training-leaders-and-employees",
+   "field": "summary",
+   "old": "opened to all 1,200 people in a separate track",
+   "new": "opened to all staff in a separate track",
+   "why": "#3"
+  },
+  {
+   "table": "work_items",
+   "key": "inclusion-training-leaders-and-employees",
+   "field": "meta_description",
+   "old": "How a 1,200-person climate consultancy ran",
+   "new": "How a climate consultancy of 800 to 1,300 people ran",
+   "why": "#3"
+  },
+  {
+   "table": "work_items",
+   "key": "inclusion-training-leaders-and-employees",
+   "field": "ai_summary",
+   "old": "opened to all staff, about 1,200 people at the time, in two tracks",
+   "new": "opened to all staff in two tracks",
+   "why": "#3"
+  },
+  {
+   "table": "work_items",
+   "key": "inclusion-training-leaders-and-employees",
+   "field": "case_rows + draft_case_rows",
+   "old": "the whole company, about 1,200 people, each in",
+   "new": "the whole company, each in",
+   "why": "#3"
+  },
+  {
+   "table": "work_items",
+   "key": "inclusion-training-leaders-and-employees",
+   "field": "case_rows + draft_case_rows",
+   "old": "When the training opened to all staff, about 1,200 people at the time, it became",
+   "new": "When the training opened to all staff, it became",
+   "why": "#3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/inclusion-training-for-leaders-and-employees",
+   "field": "page_rows",
+   "old": "then for all staff, about 1,200 people, in two tracks",
+   "new": "then for all staff in two tracks",
+   "why": "#3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "blog-and-guides",
+   "field": "ai_summary",
+   "old": null,
+   "new": "The Magic Coffin's blog and free guides for start-ups and scale-ups of 10 to 2,000 people: sourced articles on new HR laws, rulings and studies, and step-by-step guides with templates.",
+   "why": "#9 only page without one (set when empty)"
+  },
+  {
+   "table": "cms_pages",
+   "key": "services/pay-transparency",
+   "field": "meta_description",
+   "old": "in the EU and UK",
+   "new": "in the EU",
+   "why": "#15 161 characters, Google cuts at ~160"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/company-anniversary-ideas-for-employees",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Plan a company anniversary that celebrates your people: award categories, posts that name real colleagues, a party in every office and the CEO live.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/explain-a-compensation-change",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Explain a pay, bonus or benefits change so staff hear it from their manager first: plain playbooks, a live briefing and a log of every question.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/get-promotions-paid-on-time",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Get every promotion paid in the right month: one request form, approvals, a budget check, a dated pay change and the payroll export on time.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/how-to-run-a-town-hall",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Run monthly town halls across time zones that people attend: a fixed slot, one story, written questions and an attendance count to learn from.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/how-to-run-an-enps-survey",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Run an eNPS survey people answer: the questions, the timing, a clear readout for leaders and one action each team owns.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/how-to-set-up-a-buddy-programme",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Set up a new-hire buddy programme that runs itself: who makes a good buddy, automatic matches in your HR system, weekly prompts and a checklist.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/how-to-write-a-careers-page",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Write a careers page for a purpose-led company: one clear idea, real people, plain words about the work and short videos that show it.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/how-to-write-a-message-house",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Prepare a hard announcement with a message house: one core message, three points with facts, a manager cascade, an FAQ and an hour-by-hour plan.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/hr-self-service-for-routine-questions",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Answer routine HR, IT and legal questions once: map what people ask, write answers they find first and send the rest to the right team.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/inclusion-training-for-leaders-and-employees",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Run inclusion training in two tracks, leaders first and then everyone: build or buy each module, make it mandatory and review it every year.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/internal-news-people-read",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Run internal news people read: one home, a weekly pace, a story list, the right format per story and page views that show what to write next.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/intranet-migration-plan",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Plan an intranet migration step by step: audit what exists, draw the structure, build pages by audience, migrate, train people and launch.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/keep-your-org-chart-up-to-date",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Keep your org chart up to date automatically: one source in your HR system, a sync to your directory and an intranet chart that reads from it.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/mandatory-training-across-countries",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Run mandatory training across many countries: recurring modules, audiences by role and country, reminders and tracked completion and accuracy.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/peer-recognition-with-the-tools-you-have",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Build a peer recognition tool in the workspace you already pay for: a kudos form, a chat post, a note to the manager and each thanks tied to a value.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/policy-explainer-video-script",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Turn a policy into a two-minute explainer video: find the three things people need, write the script in plain words, get sign-off, then film it.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/support-the-team-after-a-restructure",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Support your team after a restructure: brief managers, follow up with the people affected, talk to the team that stays and check in two weeks later.",
+   "why": "Group 3"
+  },
+  {
+   "table": "cms_pages",
+   "key": "guides/train-new-customer-support-agents",
+   "field": "meta_description",
+   "old": "(whole value, only if it starts with 'A step-by-step guide to')",
+   "new": "Train new customer support agents in two weeks: a set curriculum, quality audits, one-to-one coaching from the data and fixes for slow processes.",
+   "why": "Group 3"
+  },
+  {
+   "table": "work_items",
+   "key": "inclusion-training-leaders-and-employees",
+   "field": "meta_title",
+   "old": "Inclusion training for leaders and employees: case study",
+   "new": "Inclusion training for leaders and staff",
+   "why": "#16 too long with brand suffix"
+  },
+  {
+   "table": "work_items",
+   "key": "manager-training-compensation-changes",
+   "field": "meta_title",
+   "old": "Manager training for compensation changes: a case study",
+   "new": "Training managers to explain a pay change",
+   "why": "#17"
+  },
+  {
+   "table": "blog_posts",
+   "key": "flip-a-coin-and-then-you-get-the-ai-culture-result",
+   "field": "title",
+   "old": "Flip a Coin and then You Get the AI Culture Result",
+   "new": "AI made culture better for 24% and worse for 25%. Managers decided which",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "two-numbers-one-week-one-contradiction-worth-sitting-with",
+   "field": "title",
+   "old": "Two Numbers, One Week, One Contradiction Worth Sitting With",
+   "new": "55% of HR admin could be automated. HR keeps hiring anyway",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "let-s-start-with-the-rejection-letter",
+   "field": "title",
+   "old": "Let's Start With the Rejection Letter",
+   "new": "AI hiring tools invent their own bias. Start with the rejection letter",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "sixty-years-one-email-and-an-apology-that-told-the-truth",
+   "field": "title",
+   "old": "Sixty Years, One Email, and an Apology That Told the Truth",
+   "new": "Sixty years, one email and an apology that told the truth",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "silence-has-a-price-now-and-it-s-210-000",
+   "field": "title",
+   "old": "Silence Has a Price Now, and It's €210,000",
+   "new": "Silence has a price now, and it's €210,000",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "spain-and-portugal-the-new-written-rules-for-your-pay-gap",
+   "field": "title",
+   "old": "Spain and Portugal: The New Written Rules for Your Pay Gap",
+   "new": "Spain and Portugal: the new written rules for your pay gap",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "volkswagen-to-cut-50-000-jobs-its-own-workers-ranked-something-else-worse",
+   "field": "title",
+   "old": "Volkswagen to Cut 50,000 Jobs: Employees More Upset with Comms than Job Loss",
+   "new": "Volkswagen to cut 50,000 jobs: employees more upset with comms than job loss",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "the-immigration-rules-changed-on-3-september-who-told-your-people",
+   "field": "title",
+   "old": "The Immigration Rules Changed on 3 September. Who Told Your People?",
+   "new": "The immigration rules changed on 3 September. Who told your people?",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "who-signs-off-when-the-algorithm-sets-the-pay",
+   "field": "title",
+   "old": "Who Signs Off When the Algorithm Sets the Pay?",
+   "new": "Who signs off when the algorithm sets the pay?",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  },
+  {
+   "table": "blog_posts",
+   "key": "buried-benefits-what-employees-don-t-know-they-re-owed",
+   "field": "title",
+   "old": "Buried Benefits: What Employees Don't Know They're Owed",
+   "new": "Buried benefits: what employees don't know they're owed",
+   "why": "Group 4 (slug, dates and article text stay; keep published_at and revised_at)"
+  }
+ ]
+}
