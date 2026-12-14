@@ -48,13 +48,24 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
   // Legacy saved placement is ignored for calendars; phones keep their
   // existing centred copy treatment through `.contact-copy`.
   const stacked = showCalendar || c.layout === "stacked";
-  // What to get in touch about, under the stamp. The owner's own list
+  // What to get in touch about, beside the introduction. The owner's own list
   // wins; an empty block shows the starter list so the row never loses it.
   const reachLabel = typeof c.reach_label === "string" && c.reach_label.trim() ? c.reach_label.trim() : DEFAULT_REACH_LABEL;
   const ownTopics = Array.isArray(c.reach_topics) ? c.reach_topics.filter((t: unknown): t is string => typeof t === "string" && t.trim().length > 0) : [];
   const reachTopics = c.show_reach === false ? [] : ownTopics.length > 0 ? ownTopics : DEFAULT_REACH_TOPICS;
+  const reachContent = reachTopics.length > 0 ? (
+    <div className="contact-reach">
+      <p className="contact-reach-label">{reachLabel}</p>
+      <ul>
+        {reachTopics.map((topic: string, i: number) => (
+          <li key={i}>{topic}</li>
+        ))}
+      </ul>
+    </div>
+  ) : null;
   const innerContent = (
     <div className={stacked ? "flex flex-col" : "flex flex-wrap items-start"} style={{ gap: stacked ? 36 : 56 }}>
+      <div className={showCalendar ? "contact-intro" : "contents"}>
       <div className={`min-w-0 contact-copy ${contentAlign}`} style={{ ...(stacked ? { maxWidth: 820, ...(!showCalendar && align === "center" ? { marginInline: "auto" } : !showCalendar && align === "right" ? { marginLeft: "auto" } : {}) } : { flex: "1 1 440px" }), ...revealStyle(isVisible, 0) }}>
         {c.eyebrow && (
           <RowEyebrow color={c.color_eyebrow || ""}>{c.eyebrow}</RowEyebrow>
@@ -77,16 +88,9 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
         )}
         {/* The tilted stamp under the copy (artboard Main: "LID OFF"). */}
         {typeof c.stamp === "string" && c.stamp.trim() && <span className="contact-stamp">{c.stamp}</span>}
-        {reachTopics.length > 0 && (
-          <div className="contact-reach">
-            <p className="contact-reach-label">{reachLabel}</p>
-            <ul>
-              {reachTopics.map((topic: string, i: number) => (
-                <li key={i}>{topic}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {!showCalendar && reachContent}
+      </div>
+      {showCalendar && reachContent}
       </div>
 
       <div

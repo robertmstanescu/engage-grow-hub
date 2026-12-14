@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Arrange every calendar introduction and its Lid off stamp beside the reach-out topics, keeping page-specific wording
+  - [x] Verify desktop and phone layouts on Home, a service page and a guide
+  - [x] Run the full project gate
+
 - [x] Apply the wide, below-text calendar layout everywhere, including new blocks
   - [x] Update shared rendering and verify home, service and guide calendars
   - [x] Run the full project gate

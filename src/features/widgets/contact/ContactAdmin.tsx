@@ -57,7 +57,7 @@ const ContactAdmin = ({ content, onChange }: Props) => (
           onChange={(e) => onChange("show_reach", e.target.checked)}
           className="rounded"
         />
-        <span className="font-body text-xs text-muted-foreground">Show the examples under the stamp</span>
+        <span className="font-body text-xs text-muted-foreground">Show what people can reach out about</span>
       </label>
       <Field
         label="Stamp under the text (a word or two)"

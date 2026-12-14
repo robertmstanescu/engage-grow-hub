@@ -3063,7 +3063,13 @@ section.snap-section .contact-title[data-row-part="title"] {
   .hero-chip-split .hero-chips { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px; flex: 0 0 auto; }
 }
 
-/* "You can reach out about": a short list under the stamp. */
+/* Calendar introduction and examples share two columns above the full-width frame. */
+.contact-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; width: 100%; }
+.contact-intro > .contact-reach { margin-top: 0; min-width: 0; }
+@media (min-width: 768px) {
+  .contact-intro:has(> .contact-reach) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 5vw, 72px); }
+}
+/* "You can reach out about": examples beside the introduction. */
 .contact-reach { margin-top: 28px; }
 .contact-reach-label { font-family: var(--font-body); font-weight: 600; font-size: 15px; color: hsl(var(--heading)); margin: 0 0 10px; }
 .contact-reach ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
