@@ -51,8 +51,9 @@ test.beforeEach(async ({ page }) => {
  */
 const settle = async (page: Page) => {
   await page.waitForLoadState("networkidle");
-  // The public pages scroll inside a viewport-height `.snap-container`
-  // (Index.tsx / CmsPage.tsx), not the window. Playwright's full-page and
+  // The public pages used to scroll inside a viewport-height
+  // `.snap-container` (the window scrolls since 14 Dec 2026; the rule
+  // below stays as a guard). Playwright's full-page and
   // taller-than-viewport element captures scroll the *window*, so with
   // the inner container in place the full-page shot is one viewport tall
   // and tall rows are captured from two different scroll offsets and

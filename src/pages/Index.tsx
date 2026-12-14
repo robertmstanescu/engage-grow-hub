@@ -36,27 +36,23 @@ const Index = () => {
   // Slow, fluid glide for in-page anchor link clicks (Navbar items,
   // service-card "→" CTAs, footer links). Cancellable mid-flight by
   // any user wheel/touch gesture so it never traps the reader.
-  useSmoothAnchors(containerRef);
+  useSmoothAnchors();
 
   /* Landing on `/#some-row` from another page (footer / nav links on
      the blog, for example): rows load asynchronously, so the browser's
      native hash jump fires before the target exists — and it targets
-     the window, not our custom scroll container. Poll briefly for the
-     element and scroll the container to it ourselves. */
+     the window before the target exists. Poll briefly for the element
+     and scroll the window to it ourselves. */
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (!hash) return;
     let tries = 0;
     const timer = window.setInterval(() => {
-      const container = containerRef.current;
       const target = document.getElementById(hash);
-      if (container && target) {
+      if (target) {
         window.clearInterval(timer);
-        const top =
-          target.getBoundingClientRect().top -
-          container.getBoundingClientRect().top +
-          container.scrollTop;
-        container.scrollTo({ top, behavior: "smooth" });
+        const top = target.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top, behavior: "smooth" });
       } else if (++tries > 40) {
         window.clearInterval(timer);
       }

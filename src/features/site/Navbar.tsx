@@ -195,8 +195,8 @@ const Navbar = () => {
   }, [location.pathname, allItems]);
 
   useEffect(() => {
-    // Listen on the snap-container (scroll container) if available, else window
-    const scrollContainer = document.querySelector(".snap-container") || window;
+    // The window is the page's only scroller (owner, 14 Dec 2026).
+    const scrollContainer = window;
     /*
       requestAnimationFrame throttle — high-refresh-rate phones (90Hz/120Hz)
       can fire `scroll` events 100+ times per second. Recomputing the active
@@ -273,12 +273,10 @@ const Navbar = () => {
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const target = (document.querySelector(".snap-container") as HTMLElement | null) || window;
-    const read = () =>
-      setScrolled((target === window ? window.scrollY : (target as HTMLElement).scrollTop) > 12);
+    const read = () => setScrolled(window.scrollY > 12);
     read();
-    target.addEventListener("scroll", read, { passive: true });
-    return () => target.removeEventListener("scroll", read);
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
   }, []);
 
   return (
