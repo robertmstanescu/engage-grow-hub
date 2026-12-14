@@ -444,7 +444,7 @@ const Navbar = () => {
       {/* Mobile/tablet — compact floating island, content passes under */}
       <nav
         data-solid="true"
-        className="nav-bar lg-light lg:hidden fixed top-2 left-4 right-4 z-50 h-14 flex items-center justify-between px-4"
+        className="nav-bar nav-bar-phone lg-light lg:hidden fixed top-2 left-4 right-4 z-50 h-14 flex items-center justify-between px-4"
         style={{
           borderRadius: "calc(var(--radius) * 1.4)",
         }}

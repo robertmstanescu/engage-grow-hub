@@ -33,7 +33,13 @@
       }
     </script>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets the page (and its moving background) run
+         under the phone's status bar and Safari's floating toolbar
+         instead of Safari filling those strips with a flat colour. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Browsers that still tint their bars from theme-color (Chrome on
+         Android, older Safari) get the lilac of the page mesh. -->
+    <meta name="theme-color" content="#EFE2F1" />
     <!-- Safari hard-cache defeat: prevents the browser from serving a
          stale index.html (and therefore stale JS bundle references)
          from disk after a deploy. -->
