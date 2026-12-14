@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { sanitizeHtml } from "./sanitize";
 import { currentFace } from "@/lib/typefaces";
 
-/** Headings are Funnel Display and handwriting is Playwrite Cuba (owner, 10 Nov 2026). */
+/** Headings are Funnel Display (owner, 10 Nov 2026); handwriting is Literata (owner, 14 Dec 2026). */
 describe("typefaces", () => {
   it("saved text that names the old face is read as the new one", () => {
     const saved = `<span style="font-family: 'Architects Daughter', cursive">Now you get why people leave.</span>`;
     const out = sanitizeHtml(saved);
-    expect(out).toContain("Playwrite CU");
+    expect(out).toContain("Literata");
     expect(out).not.toContain("Architects Daughter");
+    expect(out).not.toContain("cursive");
     expect(out).toContain("Now you get why people leave.");
   });
 
@@ -26,8 +27,22 @@ describe("typefaces", () => {
 
   it("the page loads the new face and the helper class uses it", () => {
     const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
-    expect(html).toContain("family=Playwrite+CU");
+    expect(html).not.toContain("Playwrite");
     expect(html).not.toContain("Architects+Daughter");
-    expect(readFileSync(resolve(process.cwd(), "src/index.css"), "utf8")).toMatch(/\.font-hand \{ font-family: 'Playwrite CU'/);
+    const css = readFileSync(resolve(process.cwd(), "src/index.css"), "utf8");
+    expect(css).toMatch(/\.font-hand \{ font-family: var\(--font-hand\)/);
+    expect(css).toMatch(/--font-hand: "Literata"/);
+  });
+
+  it("saved text and settings in Playwrite Cuba are read as Literata", () => {
+    expect(currentFace("'Playwrite CU', cursive")).toBe("'Literata', Georgia, serif");
+    expect(sanitizeHtml(`<span style="font-family: 'Playwrite CU', cursive">Hi</span>`)).not.toContain("Playwrite");
+  });
+
+  it("no component sets the retired script face inline", async () => {
+    const { globSync } = await import("node:fs");
+    const files = (globSync as unknown as (p: string) => string[])("src/**/*.tsx");
+    const hits = files.filter((f) => readFileSync(f, "utf8").includes("Playwrite CU"));
+    expect(hits).toEqual([]);
   });
 });

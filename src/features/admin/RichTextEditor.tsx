@@ -74,7 +74,7 @@ import MediaGallery from "./MediaGallery";
 
 const FONT_OPTIONS = [
   { label: "Inter", value: "Inter, sans-serif" },
-  { label: "Playwrite Cuba", value: "'Playwrite CU', cursive" },
+  { label: "Literata", value: "Literata, Georgia, serif" },
   { label: "Funnel Display", value: "'Funnel Display', sans-serif" },
 ];
 

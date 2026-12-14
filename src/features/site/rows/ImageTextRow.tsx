@@ -177,7 +177,7 @@ const ImageTextRow = memo(({ row, rowIndex, align = "center", vAlign = "middle" 
               borderRadius: 14,
             }}
           >
-            <span style={{ fontFamily: "'Playwrite CU', cursive", fontSize: 20, lineHeight: 1.4, color: c.color_caption_text || "hsl(var(--link))", transform: "rotate(-3deg)", display: "inline-block" }}>
+            <span style={{ fontFamily: "var(--font-hand)", fontSize: 20, lineHeight: 1.4, color: c.color_caption_text || "hsl(var(--link))", transform: "rotate(-3deg)", display: "inline-block" }}>
               {c.floating_caption}
             </span>
           </span>
@@ -241,7 +241,7 @@ const ImageTextRow = memo(({ row, rowIndex, align = "center", vAlign = "middle" 
             className={c.note_handwritten ? "leading-[1.4]" : "font-body text-xs italic leading-[1.6]"}
             style={{
               color: c.note_handwritten && !c.color_note ? "hsl(var(--link))" : noteColor,
-              ...(c.note_handwritten ? { fontFamily: "'Playwrite CU', cursive", fontSize: "var(--fs-hand)", textWrap: "balance" } : {}),
+              ...(c.note_handwritten ? { fontFamily: "var(--font-hand)", fontSize: "var(--fs-hand)", textWrap: "balance" } : {}),
             }}
           >{c.note}</p>
         </div>

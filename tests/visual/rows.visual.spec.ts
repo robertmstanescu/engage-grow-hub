@@ -98,7 +98,7 @@ const settle = async (page: Page) => {
   // index.html loads the Google Fonts stylesheet asynchronously (preload,
   // then rel=stylesheet on load). `document.fonts.ready` can resolve
   // before that sheet arrives, when no web face is declared yet, so a row
-  // in Playwrite CU was sometimes shot in the fallback script face, which
+  // in the handwritten face was sometimes shot in a fallback face, which
   // wraps differently (the Home note row came out 194px or 236px tall
   // from one load to the next). Wait for the sheet, then load the three
   // faces the site uses, then let fonts settle again.
@@ -110,7 +110,7 @@ const settle = async (page: Page) => {
   await page.evaluate(async () => {
     const fonts = (document as Document & { fonts: FontFaceSet }).fonts;
     await Promise.all(
-      ["400 20px 'Playwrite CU'", "700 40px 'Funnel Display'", "400 16px 'Inter'", "600 16px 'Inter'", "400 20px 'Literata'", "500 32px 'Literata'"].map((f) =>
+      ["700 40px 'Funnel Display'", "400 16px 'Inter'", "600 16px 'Inter'", "400 20px 'Literata'", "500 32px 'Literata'"].map((f) =>
         fonts.load(f).catch(() => []),
       ),
     );

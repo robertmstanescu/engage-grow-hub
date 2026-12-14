@@ -6,15 +6,22 @@
  * Playwrite Cuba. Brand settings and rich text saved before that still
  * carry the old names; `currentFace` reads them as the new faces at
  * render time so nothing saved has to be rewritten.
+ *
+ * On 14 Dec 2026 the owner moved handwriting to Literata, the quote
+ * face, so Playwrite Cuba is retired the same way.
  */
 export const HEADING_FACE = "Funnel Display";
-export const HAND_FACE = "Playwrite CU";
-/** Every quote (owner, 25 Nov 2026). Handwritten notes keep HAND_FACE. */
+/** Every quote (owner, 25 Nov 2026). */
 export const QUOTE_FACE = "Literata";
+/** Handwritten notes: Literata since 14 Dec 2026 (owner), was Playwrite Cuba. */
+export const HAND_FACE = QUOTE_FACE;
 
 const RETIRED: [RegExp, string][] = [
   [/Bricolage Grotesque/g, HEADING_FACE],
-  [/Architects Daughter/g, HAND_FACE],
+  // A retired script face with its `cursive` fallback becomes Literata with
+  // a serif fallback; the bare name is caught by the next line.
+  [/(Architects Daughter|Playwrite CU)(['"]|&quot;)?(\s*,\s*)cursive/g, `${HAND_FACE}$2$3Georgia, serif`],
+  [/Architects Daughter|Playwrite CU/g, HAND_FACE],
 ];
 
 /** Swap any retired face name in a font-family value or an HTML string. */
