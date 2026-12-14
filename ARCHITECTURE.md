@@ -141,8 +141,8 @@ every PR, then runs the visual suite.
   try to push, and the second one fails with a rejected push (harmless,
   but it shows as a red `baseline` check).
   Never refresh a baseline to make an unexpected red job green.
-  `settle()` loads every face the site uses before a shot (Playwrite
-  CU, Funnel Display, Inter and Literata for quotes); a new face goes on
+  `settle()` loads every face the site uses before a shot (Funnel
+  Display, Inter and Literata for quotes and notes); a new face goes on
   that list in the same change, or its rows get shot in the fallback.
 - **strictNullChecks** is on. `noImplicitAny` is not yet.
 

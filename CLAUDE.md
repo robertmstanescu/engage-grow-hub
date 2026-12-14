@@ -21,7 +21,7 @@ Rules that are easy to get wrong:
   has 30s to settle. If it times out, find what keeps moving; never
   loosen the comparison tolerance. The suite renders LIVE content, so an
   owner's edit moves a shot; `settle()` waits for the Google Fonts sheet
-  and loads the faces first (it loads async, and a Playwrite row once
+  and loads the faces first (it loads async, and a handwritten row once
   flipped between 194px and 236px tall).
 - Type sizes come from the `--fs-*` tokens in `src/index.css`, sized
   by viewport width only. Never put `vh` in a font-size clamp, never
@@ -287,14 +287,22 @@ Rules that are easy to get wrong:
   round) but stay in the HTML (`forceMount`). The booking calendar sits
   beside the copy (the block can say "Under the text"); on a phone the
   copy is centred. Headings are Funnel Display and the
-  handwritten face is Playwrite Cuba (`'Playwrite CU'`), always at
+  handwritten notes are Literata too (`var(--font-hand)`, owner,
+  14 Dec 2026; Playwrite Cuba is retired and no longer loaded), always at
   `--fs-hand` (the hero's note under the buttons too: owner, 4 Dec 2026,
   one line on a laptop); every quote
   (quote bands, testimonials, Work pull lines, any `blockquote`) is
   Literata (`--font-quote`, `.font-quote`, `QUOTE_FACE`, roman 400 to
-  600 only) and handwritten notes keep Playwrite; saved text and
-  brand settings that still name Bricolage Grotesque or Architects
-  Daughter are read as the new faces (`lib/typefaces.ts`).
+  600 only); saved text and brand settings that still name Bricolage
+  Grotesque, Architects Daughter or Playwrite CU are read as the
+  current faces (`lib/typefaces.ts`). Never set a face inline in a
+  component: use `var(--font-hand)` or `var(--font-quote)`.
+- Phones (owner, 14 Dec 2026): `viewport-fit=cover`; `.page-mesh-layer`
+  has no background colour of its own (Safari 26 copies a fixed edge
+  element's colour into its bars) and is 100lvh tall; public pages put
+  the mesh lilac `#EADFEC` on the body so Safari's status-bar and
+  toolbar strips match the page (Safari never shows moving content
+  there at the top of a page).
 - Long reference text goes in the text block's fold, never a second
   row: `fold_label`, `folded_body` and `body_after` render a closed
   `<details>` (`.text-fold`) on the live page; the prerendered noscript

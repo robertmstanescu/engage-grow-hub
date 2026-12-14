@@ -41,7 +41,7 @@ interface HeroContent {
   title_lines?: any[];
   subtitle?: string;
   subtitle_color?: string;
-  /** Opt-in handwritten (Playwrite Cuba) styling for the subtitle. */
+  /** Opt-in handwritten (var(--font-hand), Literata) styling for the subtitle. */
   subtitle_handwritten?: boolean;
   /** Show the tagline as a handwritten note under the buttons instead of spaced capitals under the title. */
   tagline_handwritten?: boolean;
@@ -643,7 +643,7 @@ export const HeroView = ({
                 style={{
                   // Opt-in only: the script font is reserved for genuine
                   // handwritten annotations, not ordinary subtitle copy.
-                  ...(c.subtitle_handwritten ? { fontFamily: "'Playwrite CU', cursive" } : {}),
+                  ...(c.subtitle_handwritten ? { fontFamily: "var(--font-hand)" } : {}),
                   color: c.subtitle_color || "hsl(var(--hero-body))",
                   fontSize: "var(--fs-hero-subtitle)",
                 }}>
@@ -733,7 +733,7 @@ export const HeroView = ({
               className="mc-rise flex-shrink-0"
               style={{
                 "--rise-dur": "1s", "--rise-delay": "1.3s",
-                fontFamily: "'Playwrite CU', cursive",
+                fontFamily: "var(--font-hand)",
                 color: c.tagline_color || c.color_tagline || "hsl(var(--link))",
                 // Owner, 4 Dec 2026: the note was too big and wrapped to two
                 // lines on a laptop. The shared handwritten token keeps it on

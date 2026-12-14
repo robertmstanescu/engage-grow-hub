@@ -370,7 +370,7 @@ const BoxedRow = ({ row, rowIndex, align = "left", vAlign = "middle" }: { row: P
               <div
                 key={i}
                 className="rich-text"
-                style={{ fontFamily: "'Playwrite CU', cursive", fontSize: "clamp(18px, 1.5vw, 22px)", lineHeight: 1.4, color: "hsl(var(--link))", transform: "rotate(-1deg)" }}
+                style={{ fontFamily: "var(--font-hand)", fontSize: "clamp(18px, 1.5vw, 22px)", lineHeight: 1.4, color: "hsl(var(--link))", transform: "rotate(-1deg)" }}
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(card.body) }}
               />
             ))}
@@ -417,7 +417,7 @@ const BoxedRow = ({ row, rowIndex, align = "left", vAlign = "middle" }: { row: P
                    the fit lines); italic keeps it apart from the cards. */
                 ...(c.note_handwritten ? {} : { fontSize: "var(--fs-body)" }),
                 color: c.note_handwritten && !c.color_note ? "hsl(var(--link))" : noteColor,
-                ...(c.note_handwritten ? { fontFamily: "'Playwrite CU', cursive", fontSize: "var(--fs-hand)", textWrap: "balance" } : {}),
+                ...(c.note_handwritten ? { fontFamily: "var(--font-hand)", fontSize: "var(--fs-hand)", textWrap: "balance" } : {}),
               }}
             >{c.note}</p>
           </div>

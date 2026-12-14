@@ -1,5 +1,5 @@
 /**
- * Quotes are Literata (owner, 25 Nov 2026); handwriting stays Playwrite Cuba.
+ * Quotes are Literata (owner, 25 Nov 2026); handwriting is Literata too (owner, 14 Dec 2026).
  * Guards the four places that make that true: the font sheet, the token,
  * the blockquote rule and the quote band / testimonial markup.
  */
@@ -15,12 +15,12 @@ describe("quote face", () => {
     expect(html.match(/family=Literata:opsz,wght@7\.\.72,400\.\.600/g)?.length).toBe(2);
   });
 
-  it("sets every quote in Literata and leaves handwriting alone", () => {
+  it("sets every quote and handwritten note in Literata", () => {
     const css = read("src/index.css");
     expect(css).toMatch(/--font-quote: "Literata"/);
     expect(css).toMatch(/\.font-quote, blockquote \{ font-family: var\(--font-quote\); \}/);
     expect(css).toMatch(/\.work-card-quote \{ font-family: var\(--font-quote\)/);
-    expect(css).toMatch(/\.font-hand \{ font-family: 'Playwrite CU'/);
+    expect(css).toMatch(/\.font-hand \{ font-family: var\(--font-hand\)/);
   });
 
   it("uses the quote face in the quote band and testimonials", () => {
