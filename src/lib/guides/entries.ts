@@ -432,7 +432,7 @@ export const GUIDES: GuideEntry[] = [
         { title: "Under 30 people", text: "Swap the interviews for one team conversation with three questions. The channel list still helps." },
         { title: "A remote team", text: "Add a short survey: where do you get company news, how often, and what do you miss?" },
         { title: "After a hard moment", text: "Wait two to four weeks, then ask how people heard the news and what helped. Our [message house guide](/guides/how-to-write-a-message-house/) helps with the next one." },
-        { title: "Short on time", text: "Book [The Autopsy](/services/internal-communications/): two to three weeks, from €900 + VAT, with a 15 to 25 page report." },
+        { title: "Short on time", text: "Book [The Autopsy](/services/internal-communications/): two to three weeks, from €1,350 + VAT, with a 15 to 25 page report." },
       ],
     },
     template: {
@@ -1182,7 +1182,7 @@ export const GUIDES: GuideEntry[] = [
         { title: "Under 50 people", text: "The founder can meet the whole team in one room. Keep the one-to-ones after two weeks." },
         { title: "Several countries", text: "Check local rules on consultation with a lawyer before you set the dates." },
         { title: "Planning the announcement", text: "Write the message first. Our guide to a [message house](/guides/how-to-write-a-message-house/) covers the order people hear it in." },
-        { title: "A small people team", text: "Bring in a fractional HR business partner for the hard days. [The Vigil](/services/fractional-hrbp/) is from €500 + VAT a day." },
+        { title: "A small people team", text: "Bring in a fractional HR business partner for the hard days. [The Vigil](/services/fractional-hrbp/) is from €700 + VAT a day." },
       ],
     },
     template: {
@@ -1311,7 +1311,7 @@ export const GUIDES: GuideEntry[] = [
         { title: "A remote team", text: "Keep cameras on for one-to-ones and send the shared document link in the invite." },
         { title: "Managing former peers", text: "Say it out loud in the first meeting: the relationship changes, and you want to keep the trust." },
         { title: "A hard conversation", text: "When someone seems ready to leave, use our guide to [stay interview questions](/guides/stay-interview-questions/)." },
-        { title: "Support for managers", text: "[The Grimoire](/services/manager-enablement/) turns this into a kit with your tools and tone, from €900 + VAT." },
+        { title: "Support for managers", text: "[The Grimoire](/services/manager-enablement/) turns this into a kit with your tools and tone, from €1,650 + VAT." },
       ],
     },
     template: {
