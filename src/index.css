@@ -403,9 +403,13 @@
      * off so the two animation systems don't fight.
      */
     scroll-snap-type: none;
-    overflow-y: auto;
-    overflow-x: hidden;
-    height: calc(100vh - var(--nav-top-offset, 0px));
+    /* The WINDOW scrolls, not this box (owner, 14 Dec 2026). An inner
+       scroll box kept the page from ever passing under Safari's status
+       bar and toolbar on iPhone: Safari only slides the page under its
+       bars, and shrinks them, when the document itself scrolls. The
+       class stays as the page wrapper; `overflow-x: clip` keeps wide
+       rows from scrolling sideways without creating a scroll box. */
+    overflow-x: clip;
     scroll-behavior: auto;
   }
 

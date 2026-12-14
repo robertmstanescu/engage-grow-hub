@@ -16,11 +16,12 @@ import { useEffect } from "react";
  *  - Cancellable: a new wheel/touch gesture from the user will stop
  *    the tween in flight, returning control instantly.
  *
- * Pass the scroll container ref (the element with `overflow-y: auto`)
- * — anchors are resolved by `getElementById` against the document.
+ * The window is the page's only scroller since 14 Dec 2026 (owner: the
+ * page must pass under Safari's bars on iPhone), so the glide moves the
+ * document's scrolling element; anchors are resolved by
+ * `getElementById` against the document.
  */
 export const useSmoothAnchors = (
-  containerRef: React.RefObject<HTMLElement>,
   options?: {
     /** Glide duration in ms. Default 1400 — matches snap fluidity. */
     duration?: number;
@@ -29,8 +30,7 @@ export const useSmoothAnchors = (
   const duration = options?.duration ?? 1400;
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const container = (document.scrollingElement || document.documentElement) as HTMLElement;
 
     /** Soft cubic ease-in-out. */
     const ease = (t: number) =>
@@ -105,10 +105,8 @@ export const useSmoothAnchors = (
 
       e.preventDefault();
 
-      const containerRect = container.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
-      const desired =
-        container.scrollTop + (targetRect.top - containerRect.top);
+      const desired = container.scrollTop + targetRect.top;
 
       tweenTo(desired);
 
@@ -125,14 +123,14 @@ export const useSmoothAnchors = (
     };
 
     document.addEventListener("click", onClick);
-    container.addEventListener("wheel", onUserInput, { passive: true });
-    container.addEventListener("touchstart", onUserInput, { passive: true });
+    window.addEventListener("wheel", onUserInput, { passive: true });
+    window.addEventListener("touchstart", onUserInput, { passive: true });
 
     return () => {
       document.removeEventListener("click", onClick);
-      container.removeEventListener("wheel", onUserInput);
-      container.removeEventListener("touchstart", onUserInput);
+      window.removeEventListener("wheel", onUserInput);
+      window.removeEventListener("touchstart", onUserInput);
       cancel();
     };
-  }, [containerRef, duration]);
+  }, [duration]);
 };

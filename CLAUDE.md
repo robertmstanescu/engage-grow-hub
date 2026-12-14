@@ -302,7 +302,10 @@ Rules that are easy to get wrong:
   element's colour into its bars) and is 100lvh tall; public pages put
   the mesh lilac `#EADFEC` on the body so Safari's status-bar and
   toolbar strips match the page (Safari never shows moving content
-  there at the top of a page).
+  there at the top of a page). The WINDOW scrolls on every public page:
+  `.snap-container` is only a wrapper (no height, no overflow), because
+  an inner scroll box kept the page from passing under Safari's bars.
+  Never give a page its own scroll box again.
 - Long reference text goes in the text block's fold, never a second
   row: `fold_label`, `folded_body` and `body_after` render a closed
   `<details>` (`.text-fold`) on the live page; the prerendered noscript
