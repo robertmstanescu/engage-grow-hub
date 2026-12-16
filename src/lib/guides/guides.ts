@@ -66,6 +66,8 @@ export interface GuideEntry {
    *  small heading (`eyebrow`). */
   proof: { title: string; paras: string[]; eyebrow?: string };
   faq: { q: string; a: string }[];
+  /** The date this guide was last checked (YYYY-MM-DD); defaults to GUIDES_CHECKED. */
+  checked?: string;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -177,7 +179,7 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       eyebrow: "Questions people ask",
       title_lines: ["Quick answers"],
       items: g.faq.map((f) => ({ question: f.q, answer: `<p>${inline(f.a)}</p>` })),
-      last_checked: GUIDES_CHECKED,
+      last_checked: g.checked ?? GUIDES_CHECKED,
     }),
     struggleContactRow(id("contact"), link.struggle),
   ];

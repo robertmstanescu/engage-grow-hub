@@ -536,6 +536,7 @@ export const GUIDES: GuideEntry[] = [
       { q: "Who should sign the year-end message?", a: "The founder or CEO, by name. You're the captain steering the wheel, so the email is yours to own." },
       { q: "When should I send a year-end email?", a: "In the last week before the holidays, before the first office closes, so everyone reads it at work." },
     ],
+    checked: "2026-12-16",
   },
 
   /* ── Employee Experience ───────────────────────────────────────── */
