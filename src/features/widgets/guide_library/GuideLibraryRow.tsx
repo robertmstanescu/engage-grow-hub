@@ -190,7 +190,9 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
           {!pillar ? (
             <div className="work-shelves">
               {pillarsPresent.map((p) => {
-                const shelf = guides.filter((g) => g.pillar === p);
+                /* Newest first on a shelf (owner, 16 Dec 2026): in A to Z order a
+                   new guide sat at the far end, out of view, and looked missing. */
+                const shelf = newestGuides(guides.filter((g) => g.pillar === p), guides.length);
                 return (
                   <Shelf
                     key={p}
