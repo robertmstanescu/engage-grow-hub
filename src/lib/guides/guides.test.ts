@@ -3,9 +3,11 @@
  * written guide follows the owner's copy rules, and the rows each guide
  * becomes carry what the live page and the prerender rely on.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { WORK_PORTFOLIO } from "@/lib/work/entries";
 import { GUIDES } from "./entries";
-import { buildGuideRows, buildGuidesIndexRows, linkFor, type GuideEntry } from "./guides";
+import { buildGuideRows, buildGuidesIndexRows, linkFor, pillarSlug, type GuideEntry } from "./guides";
 import { WORK_GUIDES, guidePath, struggleContactRow } from "./workGuides";
 
 const SERVICE_SLUGS = [
@@ -64,11 +66,11 @@ describe("work guide links", () => {
   it("give each card a reason to click: a result, then the step count and what to copy", () => {
     const words = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
     for (const g of GUIDES) {
-      const card = WORK_GUIDES[g.work].card;
+      const card = linkFor(g).card;
       const n = card.split(/\s+/).length;
       expect(n, g.work).toBeGreaterThanOrEqual(15);
       expect(n, g.work).toBeLessThanOrEqual(26);
-      expect(card, g.work).toContain(`${words[g.steps.items.length]} steps`);
+      expect(card, g.work ?? g.own?.guide).toContain(`${words[g.steps.items.length]} steps`);
       expect(card).not.toMatch(/[—–?]/);
     }
   });
@@ -83,13 +85,36 @@ describe("work guide links", () => {
 
 describe("guide entries", () => {
   it("write one guide per Work piece, at most", () => {
-    const works = GUIDES.map((g) => g.work);
+    const works = GUIDES.flatMap((g) => (g.work ? [g.work] : []));
     expect(new Set(works).size).toBe(works.length);
-    for (const g of GUIDES) expect(WORK_GUIDES[g.work]).toBeDefined();
+    for (const w of works) expect(WORK_GUIDES[w]).toBeDefined();
+  });
+
+  it("name a Work piece or carry their own link, never both", () => {
+    for (const g of GUIDES) expect(Boolean(g.work) !== Boolean(g.own), g.work ?? g.own?.guide).toBe(true);
+  });
+
+  it("use guide slugs and titles that no other guide uses", () => {
+    const links = GUIDES.map(linkFor);
+    expect(new Set(links.map((l) => l.guide)).size).toBe(links.length);
+    expect(new Set(links.map((l) => l.title)).size).toBe(links.length);
+  });
+
+  it("give a standalone guide its own cover and share picture in public/", () => {
+    for (const g of GUIDES.filter((x) => x.own)) {
+      const own = g.own!;
+      expect(own.guide).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(own.struggle).toMatch(/^Struggling .+\?$/);
+      expect(own.struggle).not.toMatch(NEGATION);
+      expect(own.coverAlt.length).toBeGreaterThan(20);
+      for (const file of [own.cover, own.ogImage]) {
+        expect(fs.existsSync(path.join(process.cwd(), "public", file)), file).toBe(true);
+      }
+    }
   });
 
   it("sit in the same service as their Work piece", () => {
-    for (const g of GUIDES) {
+    for (const g of GUIDES.filter((x) => x.work)) {
       const work = WORK_PORTFOLIO.find((e) => e.slug === g.work);
       expect(work?.pillar, g.work).toBe(g.pillar);
     }
@@ -131,8 +156,12 @@ describe("guide entries", () => {
     }
   });
 
-  it("point to their own Work page as the worked example", () => {
-    for (const g of GUIDES) expect(g.proof.paras.join(" ")).toContain(`(/work/${g.work}/)`);
+  it("point to their own Work page as the worked example, or a standalone guide to its service", () => {
+    for (const g of GUIDES) {
+      const proof = g.proof.paras.join(" ");
+      if (g.work) expect(proof).toContain(`(/work/${g.work}/)`);
+      else expect(proof).toContain(`(/services/${pillarSlug(g.pillar)}/)`);
+    }
   });
 
   it("keep pay transparency guides general", () => {
@@ -176,7 +205,14 @@ describe("guide rows", () => {
     for (const g of GUIDES) {
       const hero = buildGuideRows(g, "alt")[0];
       expect(hero.content.pillar).toBe(g.pillar);
-      expect(hero.content.work_slug).toBe(g.work);
+      if (g.work) expect(hero.content.work_slug).toBe(g.work);
+      else {
+        // A standalone guide's card line and cover travel on its hero.
+        expect(hero.content.work_slug).toBeUndefined();
+        expect(hero.content.card).toBe(g.own!.card);
+        expect(hero.content.visual_image_url).toBe(g.own!.cover);
+        expect(hero.content.visual_image_alt).toBe(g.own!.coverAlt);
+      }
     }
   });
 });

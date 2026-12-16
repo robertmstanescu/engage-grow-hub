@@ -461,6 +461,83 @@ export const GUIDES: GuideEntry[] = [
     ],
   },
 
+  {
+    /* Standalone guide (owner, 16 Dec 2026): Robert's LinkedIn post of the
+       same day, in his own words where the copy rules allow, plus
+       FitzPatrick and Valskov (2014). No Work piece, so it points to the
+       Internal Communications service page. */
+    own: {
+      guide: "year-end-email-to-staff",
+      title: "How to write a year-end email to your staff",
+      struggle: "Struggling to write your year-end email?",
+      card: "Write a year-end email your people read to the end and act on in January. Five steps and an email shape to copy.",
+      cover: "/guides/year-end-email-to-staff/cover.webp",
+      coverAlt: "A founder reads over a colleague's shoulder as he types, beside a Christmas tree",
+      ogImage: "/guides/year-end-email-to-staff/og.jpg",
+    },
+    pillar: "ic",
+    metaTitle: "How to Write a Year-End Email to Staff",
+    metaDescription:
+      "Five things founders and CEOs put in a year-end email to staff: credit the crew, admit what went bad, say what changes in Q1, cut it in half and be you.",
+    answer: `${BY} on writing a founder or CEO year-end email to staff that people read to the end and act on in January, with an email shape to copy. For founders, CEOs and heads of people at companies of 10 to 2,000 people.`,
+    accent: "Make it worth opening.",
+    intro:
+      "Founder and CEO emails are about to pour in. When a year-end note only lists revenue highlights and vague thanks, people close it as fast as they opened it. So start from the best simple question in internal comms, \"What do we want people to do?\", and check you have these five things in.",
+    when: {
+      title: "When the holidays are a week away",
+      paras: [
+        "Use this before you (or whoever you ask to) write your year-end wishes.",
+        "The question comes from Liam FitzPatrick and Klavs Valskov's 2014 manual, which most aspiring communicators have to study (I had to too). Answer it in one line before you write anything else, because every other line in the email has to serve it.",
+      ],
+    },
+    steps: {
+      title: "Five things to have in before you send it",
+      items: [
+        { title: "Credit the crew that went the extra mile", text: "A company has real people in real executing teams. Name two or three of the ones that made things a little bit better, and say what each one did. Check with their manager first." },
+        { title: "Admit something that went bad", text: "Your employees know it went bad, so take off your rose-tinted glasses and say what went to SH*T! Use two sentences, one for what went wrong and one for what you changed. It reinforces trust, because it closes what FitzPatrick and Valskov call the \"say/do conflict\"." },
+        { title: "Tell them what changes in Q1", text: "Lessons are part of life, which means a new iteration is 'bout to land. Name one shift in workload, tooling or priorities and the date it starts, so staff know what to focus on. If the details are still open, say when they will hear more." },
+        { title: "Write it once, then cut it in half", text: "Copywriting 101 (wish I listened to that!). Short and sweet is always best, because short emails get read. Unless your email is a Substack, then it must be longer than that. Cut the wind-up, the adjectives and any sentence that repeats the one before it." },
+        { title: "Be you", text: "Your staff heard you all year round in all-hands, AMA sessions and in the office (and if they missed you, what have you been up to?!). So write it the way you spoke to them, and sign it with your own name instead of \"the leadership team\". They're a part of it, but you're the captain steering the wheel, so be accountable!" },
+      ],
+    },
+    adapt: {
+      title: "Make it fit your company",
+      items: [
+        { title: "A small start-up", text: "Thank people by name and keep it to four short paragraphs. Everyone knows everyone, so a list of teams sounds like a phone book." },
+        { title: "A hard year", text: "Open with what went bad and what you changed, then thank the crew who carried it. The thanks land better once the hard part is said." },
+        { title: "Several countries", text: "Send it before the first office closes for the holidays, in plain words for people reading in their second language." },
+        { title: "Bad news still to come", text: "Announce it on its own with a [message house](/guides/how-to-write-a-message-house/), and keep the year-end email for the year." },
+      ],
+    },
+    template: {
+      title: "The year-end email shape",
+      intro: "Four short paragraphs and your name. Fill each line, then cut it in half.",
+      fold: "Show the email shape",
+      lines: [
+        "A subject line that says what is inside, for example \"2026: what worked, what went bad and what changes in January\".",
+        "Paragraph 1. One line on the year, then the crew that went the extra mile and what each of them did.",
+        "Paragraph 2. What went bad, and what you changed.",
+        "Paragraph 3. The one shift coming in Q1, when it starts and what it means for them.",
+        "Paragraph 4. Your thanks and wishes, in your own words.",
+        "Your first name, sent from your own address.",
+        "Before you send, read it out loud and check it answers \"What do we want people to do?\"",
+      ],
+    },
+    proof: {
+      eyebrow: "Want a hand?",
+      title: "Still staring at a blank doc?",
+      paras: [
+        "Gimme and Lulu a shout, or tell me which of these five you struggle with most! Our [Internal Communications](/services/internal-communications/) service helps founders and CEOs write the messages their people read to the end.",
+      ],
+    },
+    faq: [
+      { q: "How long should a CEO's year-end email be?", a: "Short enough to read on a phone in about a minute. Write it once, then cut it in half." },
+      { q: "Should a year-end email mention what went wrong?", a: "Yes. Name one thing that went bad and what you changed. Your staff already know, and saying it reinforces trust." },
+      { q: "Who should sign the year-end message?", a: "The founder or CEO, by name. You're the captain steering the wheel, so the email is yours to own." },
+      { q: "When should I send a year-end email?", a: "In the last week before the holidays, before the first office closes, so everyone reads it at work." },
+    ],
+  },
+
   /* ── Employee Experience ───────────────────────────────────────── */
   {
     work: "onboarding-buddy-programme",

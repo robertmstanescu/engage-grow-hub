@@ -1,7 +1,8 @@
 /**
  * The published guides as cards: read from `cms_pages` (slug
  * `guides/<slug>`), with the hero's `work_slug` and `pillar` and the
- * struggle line from `WORK_GUIDES`. Kept apart from the row so it can be
+ * struggle line from `WORK_GUIDES` (a standalone guide's hero carries its
+ * own `card` line and cover). Kept apart from the row so it can be
  * tested without a browser.
  */
 import { WORK_GUIDES } from "@/lib/guides/workGuides";
@@ -40,9 +41,11 @@ export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
     path: `/${slug}/`,
     title,
     struggle: link?.struggle || "",
-    card: link?.card || link?.struggle || "",
+    /* A standalone guide (no Work piece) carries its card line and cover
+       on its own hero. */
+    card: link?.card || link?.struggle || (typeof hero.card === "string" ? hero.card : ""),
     pillar: typeof hero.pillar === "string" ? hero.pillar : "",
-    cover: work ? `/work/${work}/cover.webp` : "",
+    cover: work ? `/work/${work}/cover.webp` : typeof hero.visual_image_url === "string" ? hero.visual_image_url : "",
     created: typeof raw.created_at === "string" ? raw.created_at : "",
     order: work ? WORK_ORDER.indexOf(work) : -1,
   };
