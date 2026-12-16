@@ -15,6 +15,7 @@
  * page as the worked example and the Work page links back.
  */
 import { PILLAR_COLORS, PILLAR_KEY_TO_SLUG } from "@/lib/constants/pillarColors";
+import { GUIDE_ANSWERS } from "./answers";
 import type { Pillar } from "@/lib/work/portfolio";
 import { WORK_GUIDES, guidePath, guideSlug, struggleContactRow, type WorkGuideLink } from "./workGuides";
 
@@ -134,7 +135,7 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       title_lines: title,
       title_size: "compact",
       body: `<p>${inline(g.intro)}</p>`,
-      answer: g.answer,
+      answer: GUIDE_ANSWERS[link.guide] ?? g.answer,
       answer_strip: false,
       cta_label: "Book a free call",
       cta_url: "#contact",
