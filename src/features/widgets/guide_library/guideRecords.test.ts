@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newestGuides, toGuideCard } from "./guideRecords";
+import { newestGuides, sortGuides, toGuideCard } from "./guideRecords";
 
 describe("toGuideCard", () => {
   it("builds a card from a published guide page", () => {
@@ -49,5 +49,18 @@ describe("newestGuides", () => {
   it("puts the newest first, and the latest added first when dates tie", () => {
     const list = [g("a", "2026-12-05T23:00:00Z", 0), g("b", "2026-12-05T23:00:00Z", 5), g("c", "2026-12-07T08:00:00Z", 1), g("d", "2026-12-05T23:00:00Z", 3)];
     expect(newestGuides(list, 3).map((x) => x.slug)).toEqual(["c", "b", "d"]);
+  });
+});
+
+describe("sortGuides", () => {
+  const g = (title: string, created: string) => ({
+    slug: title, path: `/${title}/`, title, struggle: "", card: "", pillar: "ic", cover: "", created, order: 0,
+  });
+  const list = [g("B guide", "2026-12-05T00:00:00Z"), g("A guide", "2026-12-01T00:00:00Z"), g("C guide", "2026-12-16T00:00:00Z")];
+  it("puts the newest first by default", () => {
+    expect(sortGuides(list, "newest").map((x) => x.title)).toEqual(["C guide", "B guide", "A guide"]);
+  });
+  it("sorts A to Z by title", () => {
+    expect(sortGuides(list, "az").map((x) => x.title)).toEqual(["A guide", "B guide", "C guide"]);
   });
 });
