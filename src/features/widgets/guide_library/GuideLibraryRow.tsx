@@ -22,7 +22,7 @@ import Shelf from "@/features/site/shelf/Shelf";
 import { PILLAR_NAMES } from "@/features/site/work/workLabels";
 import { pillarColorFromKey } from "@/lib/constants/pillarColors";
 import { guideLibrarySchema } from "./schema";
-import { newestGuides, toGuideCard, type GuideCardData } from "./guideRecords";
+import { newestGuides, sortGuides, toGuideCard, type GuideCardData, type GuideOrder } from "./guideRecords";
 import FeaturedBand from "@/features/site/featured/FeaturedBand";
 
 const PILLAR_ORDER = Object.keys(PILLAR_NAMES);
@@ -99,6 +99,9 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
   const [guides, setGuides] = useState<GuideCardData[]>([]);
   const [looked, setLooked] = useState(false);
   const [pillar, setPillar] = useState("");
+  /* Visitors pick the order (owner, 16 Dec 2026): newest first by default,
+     so a new guide leads its shelf, or A to Z. */
+  const [order, setOrder] = useState<GuideOrder>("newest");
 
   useEffect(() => {
     let cancelled = false;
@@ -120,9 +123,10 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
   }, []);
 
   const pillarsPresent = useMemo(() => PILLAR_ORDER.filter((p) => guides.some((g) => g.pillar === p)), [guides]);
-  const visible = pillar ? guides.filter((g) => g.pillar === pillar) : guides;
+  const sorted = useMemo(() => sortGuides(guides, order), [guides, order]);
+  const visible = pillar ? sorted.filter((g) => g.pillar === pillar) : sorted;
   // Guides with an unknown service still show, after the six services.
-  const loose = guides.filter((g) => !PILLAR_ORDER.includes(g.pillar));
+  const loose = sorted.filter((g) => !PILLAR_ORDER.includes(g.pillar));
 
   if (guides.length === 0) {
     if (!builderEnabled || !looked) return null;
@@ -173,6 +177,16 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
               <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </label>
+          <label className="work-select">
+            <span className="work-select-name">Sort</span>
+            <select value={order} onChange={(e) => setOrder(e.target.value as GuideOrder)}>
+              <option value="newest">Newest first</option>
+              <option value="az">A to Z</option>
+            </select>
+            <svg aria-hidden viewBox="0 0 16 16" width="16" height="16" className="work-select-chevron">
+              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </label>
           <p aria-live="polite" className="work-count">
             Showing {visible.length} {visible.length === 1 ? "guide" : "guides"}
             {pillar && (
@@ -190,9 +204,7 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
           {!pillar ? (
             <div className="work-shelves">
               {pillarsPresent.map((p) => {
-                /* Newest first on a shelf (owner, 16 Dec 2026): in A to Z order a
-                   new guide sat at the far end, out of view, and looked missing. */
-                const shelf = newestGuides(guides.filter((g) => g.pillar === p), guides.length);
+                const shelf = sorted.filter((g) => g.pillar === p);
                 return (
                   <Shelf
                     key={p}

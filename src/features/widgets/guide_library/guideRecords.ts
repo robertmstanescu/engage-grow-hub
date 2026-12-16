@@ -60,3 +60,12 @@ export const newestGuides = (guides: GuideCardData[], count: number): GuideCardD
   [...guides]
     .sort((a, b) => (a.created === b.created ? b.order - a.order : a.created < b.created ? 1 : -1))
     .slice(0, count);
+
+/** How the guide library orders its cards: newest first, or A to Z by title. */
+export type GuideOrder = "newest" | "az";
+
+/** Every guide in the chosen order (the shelves and the grid both use it). */
+export const sortGuides = (guides: GuideCardData[], order: GuideOrder): GuideCardData[] =>
+  order === "az"
+    ? [...guides].sort((a, b) => a.title.localeCompare(b.title, "en"))
+    : newestGuides(guides, guides.length);
