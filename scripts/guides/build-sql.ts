@@ -65,6 +65,8 @@ const pages: PageSpec[] = GUIDES.map((g) => {
     title: link.title,
     metaTitle: g.metaTitle,
     metaDescription: g.metaDescription,
+    // The old "A free guide by" answer is the AI summary since batch 4
+    // (16 Dec 2026); the hero answer is answer-first (GUIDE_ANSWERS).
     aiSummary: g.answer,
     ogImage: guideOgImage(g),
     rows: buildGuideRows(g, work?.cover.alt ?? ""),

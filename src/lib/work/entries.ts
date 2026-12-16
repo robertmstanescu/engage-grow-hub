@@ -90,7 +90,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         quote:
           "Before Robert joined, the business line's town halls happened when the team could squeeze them in. However, once he came on board, he built the structure behind them, and that changed everything. They became reliable and engaging, delivering real impact and not just updates. This took a lot off the operations team, who were already stretched thin.",
         name: "Rachael Odhiambo",
-        role: "Head of Operations - Certificates, South Pole",
+        role: "Head of Operations, Certificates, South Pole",
         avatar: "/work/town-halls/rachael-odhiambo.webp",
         avatarAlt: "Portrait of Rachael Odhiambo",
         nameUrl: "https://www.linkedin.com/in/rachael-odhiambo-650a5a62/",
@@ -1564,7 +1564,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     metaDescription:
       "A first-time manager's 90-day plan in three stages: listen, set the rhythm, then grow the team. From The Grimoire and The Night School.",
     aiSummary:
-      "Playbook, illustrative example, not client work. A 90-day plan for first-time managers in three stages: weeks one and two (listen and learn), weeks three to six (set the rhythm) and weeks seven to twelve (grow the team). It is built from The Magic Coffin's manager starter kit, The Grimoire (from €1,650), and the monthly clinic, The Night School (from €550 a month).",
+      "Playbook, illustrative example, not client work. A 90-day plan for first-time managers in three stages: weeks one and two (listen and learn), weeks three to six (set the rhythm) and weeks seven to twelve (grow the team). It is built from The Magic Coffin's manager starter kit, The Grimoire (from €1,650), and the monthly clinic, The Night School (from €480 a month).",
     honestyLabel: PLAYBOOK_LABEL,
     roleTitle: "The Magic Coffin playbook",
     year: "2026",
@@ -1612,14 +1612,14 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "Where it fits",
         title: "The Grimoire and The Night School",
         paras: [
-          "[The Grimoire](/services/manager-enablement) turns this plan into a kit with your company's tools and tone, from €1,650. [The Night School](/services/manager-enablement) keeps the habits going with a monthly clinic, from €550 a month.",
+          "[The Grimoire](/services/manager-enablement) turns this plan into a kit with your company's tools and tone, from €1,650. [The Night School](/services/manager-enablement) keeps the habits going with a monthly clinic, from €480 a month.",
           "It borrows from the [onboarding programme](/work/onboarding-buddy-programme/) Robert built for around 300 new hires.",
         ],
       },
     ],
     faq: [
       { q: "What should a new manager do in the first 90 days?", a: "Listen in weeks one and two, set the team's rhythm in weeks three to six and grow the team in weeks seven to twelve." },
-      { q: "How much do The Grimoire and The Night School cost?", a: "The Grimoire is from €1,650. The Night School is from €550 a month." },
+      { q: "How much do The Grimoire and The Night School cost?", a: "The Grimoire is from €1,650. The Night School is from €480 a month." },
     ],
     questions: ["Are the five listening questions worth printing on the page? We can write them."],
   },

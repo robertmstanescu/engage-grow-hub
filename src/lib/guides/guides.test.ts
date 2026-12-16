@@ -4,6 +4,7 @@
  * becomes carry what the live page and the prerender rely on.
  */
 import fs from "node:fs";
+import { GUIDE_ANSWERS } from "./answers";
 import path from "node:path";
 import { WORK_PORTFOLIO } from "@/lib/work/entries";
 import { GUIDES } from "./entries";
@@ -179,7 +180,8 @@ describe("guide rows", () => {
   it("open on a hero that names the Work piece for the prerender", () => {
     expect(rows[0].type).toBe("hero");
     expect(rows[0].content.work_slug).toBe(g.work);
-    expect(rows[0].content.answer).toBe(g.answer);
+    // Answer-first plain answer (batch 4, 16 Dec 2026); every guide has one.
+    expect(rows[0].content.answer).toBe(GUIDE_ANSWERS[linkFor(g).guide]);
     expect(rows[0].content.cta_url).toBe("#contact");
   });
 

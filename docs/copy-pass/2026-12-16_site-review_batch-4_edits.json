@@ -1,0 +1,299 @@
+{
+ "title": "Website edits batch 4, 16 Dec 2026 (copy and search review, approved by Robert)",
+ "source_doc": "https://claude.ai/artifact/FAxbtuDVpBu2AE915kPcX4",
+ "rules": "Same rules as batches 1 to 3: write LIVE and DRAFT, exact matches only, skip and list anything not found, never press Publish in the builder for field-only changes, leave blog ARTICLE text and updated_at alone. substring_everywhere = replace every occurrence in cms_pages page_rows/hero/FAQ content and site_content (live + draft), then report the count per page. After the build: fresh commit so the prerender picks it up, IndexNow, GSC sitemap resubmit.",
+ "text_edits": [
+  {
+   "kind": "substring_everywhere",
+   "old": "Someone asks what their colleague earns. Under the EU Pay Transparency Directive, that becomes a right, with a written answer due in two months.",
+   "new": "Someone asks how their pay compares with colleagues doing the same work. Under the EU Pay Transparency Directive, that becomes a right, with a written answer due within two months.",
+   "where": "services/pay-transparency hero body (live + draft)",
+   "why": "Fix 1: Article 7 covers own pay and average pay by sex, never a named colleague's pay"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Every company got vampire moments.",
+   "new": "Every company has vampire moments.",
+   "where": "Home hero body (live + draft)",
+   "why": "Fix 2: grammar"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "On the first call, I ask one thing:",
+   "new": "On the first call, we ask one thing:",
+   "where": "all six service pages, 'Who this is for' step 4 (live + draft)",
+   "why": "Robert: use 'we'"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "whether we're the right people to bury it",
+   "new": "whether this coffin is the right size",
+   "where": "every occurrence: site-wide blog CTA band (contact content), Work index, Facts, and the 3 blog posts with saved page_rows (live + draft). Blog ARTICLE text untouched.",
+   "why": "Robert chose this line"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Promoted on Tuesday. Confident as soon as possible.",
+   "new": "Promoted on Tuesday. Ready for Monday's one-to-one.",
+   "where": "services/manager-enablement hero title line 2 (title_lines, live + draft)",
+   "why": "Robert chose option B"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "€1,200 a month",
+   "new": "€1,120 a month",
+   "where": "IC, EX and People Ops Resurrection tier lines; Prices cards (live + draft)",
+   "why": "Retainers at €80/h (Robert): 14 h x €80"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "€850 a month",
+   "new": "€800 a month",
+   "where": "HRBP Resurrection tier line, HRBP FAQ 5 and 6, Prices card (live + draft)",
+   "why": "Retainers at €80/h: 10 h x €80"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "€550 a month",
+   "new": "€480 a month",
+   "where": "Night School tier line, Prices card, Facts, Work 'A new manager's first 90 days' (live + draft)",
+   "why": "Retainers at €80/h: 6 h x €80"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Every project is priced at €90 an hour of Robert's own time and quoted up front as a fixed price.",
+   "new": "Every fixed project is priced at €90 an hour of Robert's own time and quoted up front. Monthly retainers are priced at €80 an hour.",
+   "where": "Prices hero body (live + draft)",
+   "why": "Rate line now matches the retainers"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Projects are priced at €90 an hour of Robert Stănescu's time and quoted up front as a fixed price.",
+   "new": "Fixed projects are priced at €90 an hour of Robert Stănescu's time and quoted up front. Monthly retainers are priced at €80 an hour.",
+   "where": "Facts, Prices section (live + draft)",
+   "why": "Rate line now matches the retainers"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Checked 14 December 2026",
+   "new": "Checked 16 December 2026",
+   "where": "Facts, Prices section only",
+   "why": "Prices changed today"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "He ran comms and people systems at South Pole, in 36 countries. Your all-hands, onboarding and pay bands tell one story.",
+   "new": "At South Pole he ran comms and people systems across 36 countries, so your all-hands, onboarding and pay bands tell one story.",
+   "where": "Home Why card 3 body",
+   "why": "Review: non sequitur fixed"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Your team runs the system after handover. The retainer covers you until a full-time hire makes sense.",
+   "new": "Not at first. Your team runs the system after handover, and the retainer covers you until a full-time hire makes sense.",
+   "where": "IC FAQ 1 answer",
+   "why": "Review: answer first"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Robert has worked in several departments. He shapes each message for every team that hears it.",
+   "new": "Robert has worked in banking, customer support, HR and comms. At South Pole he ran a newsroom for 36 countries, read 300,000+ times a year.",
+   "where": "IC Why card 2 body (title unchanged)",
+   "why": "Review: proof"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Each build fits how your people work, so they keep using it.",
+   "new": "Each build starts from how your people work today and is tested with them before handover.",
+   "where": "People Ops Why card 3 body",
+   "why": "Review: method"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Pay touches HR, finance, legal, managers and comms. The work brings all five to one table.",
+   "new": "Pay touches HR, finance, legal, managers and comms. The work brings all five to one table. Robert trained over 250 managers to explain an incentive plan change.",
+   "where": "PT Why card 3 body",
+   "why": "Review: proof"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Confidential, fast to start and on your side.",
+   "new": "A mutual NDA comes first, and the first read of the situation lands within 48 hours.",
+   "where": "HRBP Why card 3 body",
+   "why": "Review: checkable promises"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "The kit covers comms, pay and HR questions in one place. Training runs on practice and peers.",
+   "new": "Managers rehearse next week's real conversations with peers who share the context, using one kit for comms, pay and HR questions.",
+   "where": "Manager Why card 3 body",
+   "why": "Review: says what the practice is"
+  },
+  {
+   "kind": "substring_everywhere",
+   "old": "Head of Operations - Certificates, South Pole",
+   "new": "Head of Operations, Certificates, South Pole",
+   "where": "Work: town-halls quote role",
+   "why": "Review: one spelling"
+  }
+ ],
+ "field_edits": [
+  {
+   "kind": "field",
+   "target": "proof point 3 label (site content used on About and Work)",
+   "old": "people supported",
+   "new": "people supported through hard news",
+   "why": "Review: matches Facts"
+  },
+  {
+   "kind": "search_title",
+   "page": "Home",
+   "old": "Internal Comms Consultant for Scale-ups",
+   "new": "Internal Communications for Scale-ups",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "services (index)",
+   "old": "HR & Internal Comms Consulting Services",
+   "new": "HR and Internal Communications Services",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "services/internal-communications",
+   "old": "Internal Comms Consulting for Scale-ups",
+   "new": "Internal Communications Consulting",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "services/pay-transparency",
+   "old": "Pay Transparency Consulting for Scale-ups",
+   "new": "EU Pay Transparency Directive Consulting",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "services/people-operations",
+   "old": "People Ops Consulting for Scale-ups",
+   "new": "People Operations Consulting",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "services/fractional-hrbp",
+   "old": "Fractional HRBP Consulting for Scale-ups",
+   "new": "Fractional HR Business Partner",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "services/manager-enablement",
+   "old": "Manager Training & Coaching for Scale-ups",
+   "new": "Management Training for New Managers",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  },
+  {
+   "kind": "search_title",
+   "page": "/blog/ (blog_page)",
+   "old": "HR and Internal Comms Blog",
+   "new": "HR and Internal Communications Blog",
+   "why": "Robert approved, 16 Dec 2026. Stored value may carry ' | The Magic Coffin'; keep the suffix exactly as stored."
+  }
+ ],
+ "guide_summaries": {
+  "how": "For each guide page (slug guides/<key>): move the CURRENT hero plain answer (content.answer) into the AI summary field (ai_summary / AIO), unchanged, then set content.answer to the new text below. Live + draft.",
+  "items": {
+   "guides/one-to-one-meeting-template": "New managers should hold a one-to-one with each person in their first two weeks and ask everyone the same five questions. After that, meet each person weekly for 30 minutes, put their topics first and write down what you agree.",
+   "guides/how-managers-answer-pay-questions": "Managers answer \"why am I paid this?\" best with a one-page explainer of your levels and bands, a short FAQ and a clear route to HR for everything else. Under the EU Pay Transparency Directive, employees can ask for their own pay level and the average pay for their category of work, split by sex.",
+   "guides/internal-communications-audit-checklist": "To audit your internal communications in a week, interview about 10 people across three to five levels, list every channel with its owner and purpose, rank the moments that drain trust by how many people they touch, then fix the top three in the first month.",
+   "guides/company-anniversary-ideas-for-employees": "To celebrate a company anniversary with your people, choose award categories, name real employees in posts on the company page, split the budget so every office celebrates and bring the CEO in live to each office.",
+   "guides/explain-a-compensation-change": "To explain a compensation change, translate the policy into plain words, write one playbook for managers and one for employees, and give managers theirs before a live briefing. Publish both in one place and repeat the briefing so each region joins in working hours.",
+   "guides/get-promotions-paid-on-time": "Promotions get paid on time when each one has a request form, a clear approval path, a budget check, a pay change with the right start date and a payroll export before the cut-off. Every step needs an owner and a date.",
+   "guides/keep-your-org-chart-up-to-date": "To keep your org chart up to date automatically, change reporting lines only in your HR system, sync it to your company directory and let your intranet build the chart from that directory. Then test joiners, leavers and manager changes.",
+   "guides/intranet-migration-plan": "Plan an intranet migration in this order: audit every page, draw the structure around how people look for things, build a landing page for each audience, move the content with its owners, then train people and run a launch campaign.",
+   "guides/pay-ranges-in-job-ads": "To put pay ranges in job ads, set each role's range from written, gender-neutral criteria and give candidates the range in the ad or before the first interview. Stop asking what people earn now and keep job titles and ads gender-neutral, as Article 5 of the EU Pay Transparency Directive asks.",
+   "guides/how-to-run-a-town-hall": "People turn up to a town hall that has a fixed monthly slot, runs once for each time zone, tells one story built from the leaders' updates and takes questions in writing. Count who comes each time.",
+   "guides/how-to-run-an-enps-survey": "People keep answering an eNPS survey when it is short, runs on a fixed rhythm, sends reminders through the channels they read and ends in one clear readout for leaders. Then each team owns its own action.",
+   "guides/internal-news-people-read": "Internal news gets read when you publish about one story a week in one place, keep a running list of story ideas, pick the format each story needs and check the reads every month.",
+   "guides/mandatory-training-across-countries": "To run mandatory training across countries, build each module once in your learning system, assign it by role and country, set it to repeat every year and remind people before the deadline. Track two numbers: completion and accuracy.",
+   "guides/hr-self-service-for-routine-questions": "To set up HR self-service, list the questions people ask most, write a short answer for each, put the answers where people look first and route everything else to the right team as a ticket. Turn every new ticket into a better answer.",
+   "guides/how-to-set-up-a-buddy-programme": "To set up a buddy programme, pick buddies from outside the new hire's team, match them automatically when the offer is signed and send both people a short prompt each week of the first month. Give each part of onboarding one owner.",
+   "guides/inclusion-training-for-leaders-and-employees": "Start inclusion training with leaders, then open it to everyone in two tracks, because leaders and employees carry different responsibilities. Cover inclusive language, bias and harassment, make it mandatory with a yearly campaign and review it every year.",
+   "guides/peer-recognition-with-the-tools-you-have": "To start peer recognition with the tools you have, build a short kudos form, post each kudos in a shared chat channel, email a copy to the person's manager and tag every kudos with a company value.",
+   "guides/support-the-team-after-a-restructure": "To support the team that stays after a restructure, brief managers before the news, follow up with the people affected, then meet the team: say what changes, who owns what and where to ask. Check in again after two weeks.",
+   "guides/train-new-customer-support-agents": "Train new customer support agents in two weeks on two skills: how to investigate a case and how to treat a customer with care. Then audit their work, find the gaps and coach each person one to one.",
+   "guides/how-to-write-a-careers-page": "Build a careers page around one idea that says why the work matters. Write about the work in plain words, show real people and add short videos.",
+   "guides/how-to-write-a-message-house": "A message house for hard news fits on one page: one core message, three supporting points and the facts behind each. Brief managers the day before, tell the people affected first through their own manager and publish an FAQ as the all-hands ends.",
+   "guides/policy-explainer-video-script": "To write a two-minute policy explainer video, pull three things out of the policy: what it is, how to use it and where to ask. Write the script around them, get the policy owner's sign-off, then film and edit.",
+   "guides/stay-interview-questions": "In a stay interview, a manager asks a good team member what keeps them, what might pull them away and what to change. Hold one with each person once or twice a year, offer only what you can deliver and follow up within two weeks."
+  }
+ },
+ "guide_title_case": "Guide search titles: change Title Case to sentence case (first word and proper nouns only capitalised; keep EU, HR, eNPS, Article 5, Directive as in 'EU Pay Transparency Directive'). Card and page headlines are already sentence case.",
+ "service_page_guide_links": {
+  "how": "On each service page, at the end of the 'What good looks like' text (after the 'Try this' tip), add one line: 'Free guides: <link 1> · <link 2>' using the same link format the site already uses inside text blocks (links go through safeHref).",
+  "items": {
+   "services/internal-communications": [
+    {
+     "text": "How to audit your internal communications in a week",
+     "href": "/guides/internal-communications-audit-checklist/"
+    },
+    {
+     "text": "How to run a town hall people turn up for",
+     "href": "/guides/how-to-run-a-town-hall/"
+    }
+   ],
+   "services/employee-experience": [
+    {
+     "text": "How to set up a buddy programme for new hires",
+     "href": "/guides/how-to-set-up-a-buddy-programme/"
+    },
+    {
+     "text": "How to run an eNPS survey people keep answering",
+     "href": "/guides/how-to-run-an-enps-survey/"
+    }
+   ],
+   "services/pay-transparency": [
+    {
+     "text": "How to put pay ranges in job ads",
+     "href": "/guides/pay-ranges-in-job-ads/"
+    },
+    {
+     "text": "How managers can answer \"why am I paid this?\"",
+     "href": "/guides/how-managers-answer-pay-questions/"
+    }
+   ],
+   "services/people-operations": [
+    {
+     "text": "How to set up HR self-service for routine questions",
+     "href": "/guides/hr-self-service-for-routine-questions/"
+    },
+    {
+     "text": "How to get promotions paid on time",
+     "href": "/guides/get-promotions-paid-on-time/"
+    }
+   ],
+   "services/fractional-hrbp": [
+    {
+     "text": "How to support the team that stays after a restructure",
+     "href": "/guides/support-the-team-after-a-restructure/"
+    },
+    {
+     "text": "How to write a message house for hard news",
+     "href": "/guides/how-to-write-a-message-house/"
+    }
+   ],
+   "services/manager-enablement": [
+    {
+     "text": "A one-to-one meeting template for new managers",
+     "href": "/guides/one-to-one-meeting-template/"
+    },
+    {
+     "text": "Stay interviews: what to ask before good people leave",
+     "href": "/guides/stay-interview-questions/"
+    }
+   ]
+  }
+ }
+}
