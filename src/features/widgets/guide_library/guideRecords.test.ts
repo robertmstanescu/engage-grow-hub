@@ -17,6 +17,20 @@ describe("toGuideCard", () => {
     expect(card?.card).toMatch(/steps/);
   });
 
+  it("reads a standalone guide's card line and cover from its hero", () => {
+    const card = toGuideCard({
+      slug: "guides/year-end-email-to-staff",
+      title: "How to write a year-end email to your staff",
+      hero: { pillar: "ic", card: "Five steps and an email shape to copy.", visual_image_url: "/guides/year-end-email-to-staff/cover.webp" },
+    });
+    expect(card).toMatchObject({
+      pillar: "ic",
+      card: "Five steps and an email shape to copy.",
+      cover: "/guides/year-end-email-to-staff/cover.webp",
+      struggle: "",
+    });
+  });
+
   it("skips pages that are not guides", () => {
     expect(toGuideCard({ slug: "guides", title: "Guides" })).toBeNull();
     expect(toGuideCard({ slug: "about-us", title: "About" })).toBeNull();

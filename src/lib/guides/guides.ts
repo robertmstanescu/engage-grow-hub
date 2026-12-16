@@ -26,9 +26,25 @@ export interface GuideItem {
   text: string;
 }
 
+/**
+ * A guide with no Work piece behind it (owner, 16 Dec 2026: "Not all of
+ * the guides need to be linked to a work thing"). It carries its own link
+ * record and cover, since there is no Work folder to borrow them from.
+ */
+export interface StandaloneGuideLink extends WorkGuideLink {
+  /** Cover in public/ (served path), also the card picture. */
+  cover: string;
+  coverAlt: string;
+  /** 1200x630 share image (served path). */
+  ogImage: string;
+}
+
 export interface GuideEntry {
-  /** The Work piece this guide belongs to (a key of WORK_GUIDES). */
-  work: string;
+  /** The Work piece this guide belongs to (a key of WORK_GUIDES). Leave
+   *  out for a standalone guide and give `own` instead. */
+  work?: string;
+  /** A standalone guide's own link record (only when `work` is absent). */
+  own?: StandaloneGuideLink;
   pillar: Pillar;
   /** Search title, about 50 to 60 characters before the brand is added. */
   metaTitle: string;
@@ -45,9 +61,13 @@ export interface GuideEntry {
   adapt: { title: string; items: GuideItem[] };
   /** A template or checklist the reader can copy, folded closed on the page. */
   template: { title: string; intro: string; fold: string; lines: string[] };
-  /** The worked example: one or two sentences that link to the Work page. */
-  proof: { title: string; paras: string[] };
+  /** The worked example: one or two sentences that link to the Work page.
+   *  A standalone guide points to its service page instead, under its own
+   *  small heading (`eyebrow`). */
+  proof: { title: string; paras: string[]; eyebrow?: string };
   faq: { q: string; a: string }[];
+  /** The date this guide was last checked (YYYY-MM-DD); defaults to GUIDES_CHECKED. */
+  checked?: string;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -85,14 +105,19 @@ export const pillarSlug = (p: Pillar): string => PILLAR_KEY_TO_SLUG[p];
 
 /** The link record for a guide, from the one shared map. */
 export const linkFor = (g: GuideEntry): WorkGuideLink => {
-  const link = WORK_GUIDES[g.work];
+  if (g.work && g.own) throw new Error(`Guide "${g.own.guide}" names a Work piece and its own link; pick one`);
+  if (g.own) return g.own;
+  const link = g.work ? WORK_GUIDES[g.work] : undefined;
   if (!link) throw new Error(`No WORK_GUIDES entry for work piece "${g.work}"`);
   return link;
 };
 
-/** The cover a guide shares with its Work piece (static files in public/work/<slug>/). */
-export const guideCover = (g: GuideEntry) => `/work/${g.work}/cover.webp`;
-export const guideOgImage = (g: GuideEntry) => `/work/${g.work}/og.jpg`;
+/** The cover a guide shares with its Work piece (static files in public/work/<slug>/),
+ *  or a standalone guide's own. */
+export const guideCover = (g: GuideEntry) => g.own?.cover ?? `/work/${g.work}/cover.webp`;
+export const guideOgImage = (g: GuideEntry) => g.own?.ogImage ?? `/work/${g.work}/og.jpg`;
+/** The cover's alt text: a standalone guide's own, else the Work piece's (passed in). */
+export const guideCoverAlt = (g: GuideEntry, workAlt: string) => g.own?.coverAlt ?? workAlt;
 
 /** One guide's page rows, in reading order. */
 export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
@@ -115,10 +140,12 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       cta_url: "#contact",
       visual_layout: "half_bleed",
       visual_image_url: guideCover(g),
-      visual_image_alt: coverAlt,
+      visual_image_alt: guideCoverAlt(g, coverAlt),
       /* Read by the prerender to link the Work page back to this guide,
-         and by the guide library to sort its card under a service. */
-      work_slug: g.work,
+         and by the guide library to sort its card under a service. A
+         standalone guide has no Work piece, so its card line travels on
+         the hero for the library to print. */
+      ...(g.work ? { work_slug: g.work } : { card: link.card }),
       pillar: g.pillar,
     }),
     row(id("when"), "text", "When to use it", {
@@ -144,7 +171,7 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       folded_body: `<ol class="checklist">${g.template.lines.map((l) => `<li>${inline(l)}</li>`).join("")}</ol>`,
     }),
     row(id("proof"), "text", "See it done", {
-      eyebrow: "See it done",
+      eyebrow: g.proof.eyebrow ?? "See it done",
       title_lines: [esc(g.proof.title)],
       body: paras(g.proof.paras),
     }),
@@ -152,7 +179,7 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
       eyebrow: "Questions people ask",
       title_lines: ["Quick answers"],
       items: g.faq.map((f) => ({ question: f.q, answer: `<p>${inline(f.a)}</p>` })),
-      last_checked: GUIDES_CHECKED,
+      last_checked: g.checked ?? GUIDES_CHECKED,
     }),
     struggleContactRow(id("contact"), link.struggle),
   ];
