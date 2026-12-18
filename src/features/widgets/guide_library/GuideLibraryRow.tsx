@@ -109,13 +109,13 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
       .from("cms_pages")
       // Only the hero's content: the whole page_rows of every guide is
       // far more than a card needs.
-      .select("slug, title, created_at, hero:page_rows->0->content")
+      .select("slug, title, created_at, hero:page_rows->0->content, hero_v3:page_rows->0->columns->0->cells->0->widgets->0->data")
       .like("slug", "guides/%")
       .eq("status", "published")
       .order("title", { ascending: true })
       .then(({ data }) => {
         if (cancelled) return;
-        const rows = Array.isArray(data) ? (data as unknown as Array<{ slug?: unknown; title?: unknown; hero?: unknown; created_at?: unknown }>) : [];
+        const rows = Array.isArray(data) ? (data as unknown as Array<{ slug?: unknown; title?: unknown; hero?: unknown; hero_v3?: unknown; created_at?: unknown }>) : [];
         setGuides(rows.map(toGuideCard).filter((g): g is GuideCardData => Boolean(g)));
         setLooked(true);
       }, () => { if (!cancelled) setLooked(true); });

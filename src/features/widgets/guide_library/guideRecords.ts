@@ -1,17 +1,16 @@
 /**
  * The published guides as cards: read from `cms_pages` (slug
- * `guides/<slug>`), with the hero's `work_slug` and `pillar` and the
- * struggle line from `WORK_GUIDES` (a standalone guide's hero carries its
- * own `card` line and cover). Kept apart from the row so it can be
- * tested without a browser.
+ * `guides/<slug>`). Everything on a card comes from the guide's hero, as
+ * written in Admin, Guides: `pillar`, `card` (the line under the title)
+ * and the cover picture (owner, 18 Dec 2026: guides live in the
+ * database, never in code). Kept apart from the row so it can be tested
+ * without a browser.
  */
-import { WORK_GUIDES } from "@/lib/guides/workGuides";
 
 export type GuideCardData = {
   slug: string;
   path: string;
   title: string;
-  struggle: string;
   /** The line under the title: result, then what is inside to copy. */
   card: string;
   /** Pillar key (ic, ex, pay, ops, hrbp, mgr); "" when unknown. */
@@ -19,46 +18,48 @@ export type GuideCardData = {
   cover: string;
   /** When the page was created (ISO), "" when unknown; newest lead the band. */
   created: string;
-  /** Position in WORK_GUIDES (later = added later); breaks ties in `created`. */
-  order: number;
 };
 
-type RawGuide = { slug?: unknown; title?: unknown; hero?: unknown; created_at?: unknown };
-
-const WORK_ORDER = Object.keys(WORK_GUIDES);
+/** `hero` is the first row's v1 content; `hero_v3` its first widget's data
+ *  when the page builder saved the guide in the v3 shape. */
+type RawGuide = { slug?: unknown; title?: unknown; hero?: unknown; hero_v3?: unknown; created_at?: unknown };
 
 /** One stored page to a card, or null when it is not a usable guide. */
 export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
   const slug = typeof raw.slug === "string" ? raw.slug : "";
   if (!slug.startsWith("guides/") || slug.length <= "guides/".length) return null;
-  const hero = (raw.hero && typeof raw.hero === "object" ? raw.hero : {}) as Record<string, unknown>;
+  const source = raw.hero && typeof raw.hero === "object" ? raw.hero : raw.hero_v3 && typeof raw.hero_v3 === "object" ? raw.hero_v3 : {};
+  const hero = source as Record<string, unknown>;
   const work = typeof hero.work_slug === "string" ? hero.work_slug : "";
-  const link = work ? WORK_GUIDES[work] : undefined;
-  const title = typeof raw.title === "string" && raw.title ? raw.title : link?.title || "";
+  const title = typeof raw.title === "string" ? raw.title.trim() : "";
   if (!title) return null;
   return {
     slug,
     path: `/${slug}/`,
     title,
-    struggle: link?.struggle || "",
-    /* A standalone guide (no Work piece) carries its card line and cover
-       on its own hero. */
-    card: link?.card || link?.struggle || (typeof hero.card === "string" ? hero.card : ""),
+    card: typeof hero.card === "string" ? hero.card : "",
     pillar: typeof hero.pillar === "string" ? hero.pillar : "",
-    cover: work ? `/work/${work}/cover.webp` : typeof hero.visual_image_url === "string" ? hero.visual_image_url : "",
+    /* The hero's picture is the card's picture, so a new cover chosen in
+       the Guides form shows on the card too. */
+    cover: (typeof hero.visual_image_url === "string" && hero.visual_image_url) || (work ? `/work/${work}/cover.webp` : ""),
     created: typeof raw.created_at === "string" ? raw.created_at : "",
-    order: work ? WORK_ORDER.indexOf(work) : -1,
   };
 };
 
 /**
  * The newest guides first (owner, 6 Dec 2026: the guides page opens on the
- * three most recent, like /work and /blog/). The first 23 were all loaded
- * in one go, so equal dates fall back to the order they were added in.
+ * three most recent, like /work and /blog/). Each guide's `created_at` is
+ * unique (the first 23 were spaced a millisecond apart in the order they
+ * were written); equal dates, if any, fall back to A to Z.
  */
+const when = (iso: string) => {
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? 0 : t;
+};
+
 export const newestGuides = (guides: GuideCardData[], count: number): GuideCardData[] =>
   [...guides]
-    .sort((a, b) => (a.created === b.created ? b.order - a.order : a.created < b.created ? 1 : -1))
+    .sort((a, b) => when(b.created) - when(a.created) || a.title.localeCompare(b.title, "en"))
     .slice(0, count);
 
 /** How the guide library orders its cards: newest first, or A to Z by title. */
