@@ -6,15 +6,14 @@ describe("toGuideCard", () => {
     const card = toGuideCard({
       slug: "guides/how-to-run-a-town-hall",
       title: "How to run a town hall people turn up for",
-      hero: { work_slug: "town-halls", pillar: "ic" },
+      hero: { work_slug: "town-halls", pillar: "ic", card: "Six steps and a run sheet to copy." },
     });
     expect(card).toMatchObject({
       path: "/guides/how-to-run-a-town-hall/",
       pillar: "ic",
       cover: "/work/town-halls/cover.webp",
+      card: "Six steps and a run sheet to copy.",
     });
-    expect(card?.struggle).toMatch(/^Struggling .+\?$/);
-    expect(card?.card).toMatch(/steps/);
   });
 
   it("reads a standalone guide's card line and cover from its hero", () => {
@@ -27,8 +26,21 @@ describe("toGuideCard", () => {
       pillar: "ic",
       card: "Five steps and an email shape to copy.",
       cover: "/guides/year-end-email-to-staff/cover.webp",
-      struggle: "",
     });
+  });
+
+  it("uses the cover the Guides form chose over the Work piece's", () => {
+    const card = toGuideCard({
+      slug: "guides/how-to-run-a-town-hall",
+      title: "How to run a town hall people turn up for",
+      hero: { work_slug: "town-halls", pillar: "ic", card: "New card line.", visual_image_url: "/media/new-cover.webp" },
+    });
+    expect(card).toMatchObject({ card: "New card line.", cover: "/media/new-cover.webp" });
+  });
+
+  it("reads the hero from a page the builder saved in the v3 shape", () => {
+    const card = toGuideCard({ slug: "guides/x", title: "X", hero: null, hero_v3: { pillar: "ex", card: "Line." } });
+    expect(card).toMatchObject({ pillar: "ex", card: "Line." });
   });
 
   it("skips pages that are not guides", () => {
@@ -38,23 +50,23 @@ describe("toGuideCard", () => {
   });
 
   it("copes with a missing hero", () => {
-    expect(toGuideCard({ slug: "guides/x", title: "X", hero: null })).toMatchObject({ pillar: "", cover: "", struggle: "", card: "" });
+    expect(toGuideCard({ slug: "guides/x", title: "X", hero: null })).toMatchObject({ pillar: "", cover: "", card: "" });
   });
 });
 
 describe("newestGuides", () => {
-  const g = (slug: string, created: string, order: number) => ({
-    slug, path: `/${slug}/`, title: slug, struggle: "", card: "", pillar: "", cover: "", created, order,
+  const g = (slug: string, created: string) => ({
+    slug, path: `/${slug}/`, title: slug, card: "", pillar: "", cover: "", created,
   });
-  it("puts the newest first, and the latest added first when dates tie", () => {
-    const list = [g("a", "2026-12-05T23:00:00Z", 0), g("b", "2026-12-05T23:00:00Z", 5), g("c", "2026-12-07T08:00:00Z", 1), g("d", "2026-12-05T23:00:00Z", 3)];
-    expect(newestGuides(list, 3).map((x) => x.slug)).toEqual(["c", "b", "d"]);
+  it("puts the newest first, and A to Z when dates tie", () => {
+    const list = [g("d", "2026-12-05T23:00:00Z"), g("b", "2026-12-05T23:00:00Z"), g("c", "2026-12-07T08:00:00Z"), g("a", "2026-12-05T23:00:00.001Z")];
+    expect(newestGuides(list, 3).map((x) => x.slug)).toEqual(["c", "a", "b"]);
   });
 });
 
 describe("sortGuides", () => {
   const g = (title: string, created: string) => ({
-    slug: title, path: `/${title}/`, title, struggle: "", card: "", pillar: "ic", cover: "", created, order: 0,
+    slug: title, path: `/${title}/`, title, card: "", pillar: "ic", cover: "", created,
   });
   const list = [g("B guide", "2026-12-05T00:00:00Z"), g("A guide", "2026-12-01T00:00:00Z"), g("C guide", "2026-12-16T00:00:00Z")];
   it("puts the newest first by default", () => {

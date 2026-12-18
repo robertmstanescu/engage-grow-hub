@@ -9,7 +9,9 @@
  * closed <details>. The page ends on up to three more pieces of work
  * (same pillar first), the related service, the piece's free guide (once
  * that page is published) and the booking block, titled with the
- * problem the piece solves ("Struggling with …?", `lib/guides/workGuides.ts`).
+ * problem the piece solves (the guide's "Struggling with …?" line). The
+ * guide is found by the `work_slug` on its hero (`lib/guides/guideLink.ts`),
+ * so pairing a guide with a piece is a choice in Admin, Guides.
  *
  * The body is the item's rows through the normal row renderer, so
  * every row type works here; `.case-body` strips the rows' own padding
@@ -34,8 +36,9 @@ import { pillarColorFromKey, PILLAR_KEY_TO_SLUG } from "@/lib/constants/pillarCo
 import { safeHref } from "@/services/safeHref";
 import WorkTypeChip from "@/features/site/work/WorkTypeChip";
 import { pillarName } from "@/features/site/work/workLabels";
-import { supabase } from "@/integrations/supabase/client";
-import { WORK_GUIDES, guidePath, guideSlug, struggleContactRow } from "@/lib/guides/workGuides";
+import { struggleContactRow } from "@/lib/guides/workGuides";
+import { fetchGuideForWork } from "@/services/guideForWork";
+import type { GuideLink } from "@/lib/guides/guideLink";
 
 const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "").trim();
 const two = (n: number) => String(n).padStart(2, "0");
@@ -52,8 +55,7 @@ const WorkCase = () => {
   const [current, setCurrent] = useState("");
   const [others, setOthers] = useState<WorkCardItem[]>([]);
   const [approvedIds, setApprovedIds] = useState<Set<string>>(new Set());
-  const [guideLive, setGuideLive] = useState(false);
-  const guide = WORK_GUIDES[slug];
+  const [guide, setGuide] = useState<GuideLink | null>(null);
 
   usePageMeta({
     title: item?.meta_title || item?.title || "Work",
@@ -100,25 +102,17 @@ const WorkCase = () => {
     return () => { cancelled = true; };
   }, []);
 
-  /* The free guide links only once its page is published: a guide still
-     being written must never be a dead link. A failed check hides it. */
+  /* The free guide: the published guide whose hero names this piece.
+     Unpublished guides never match, so a guide still being written is
+     never a dead link. A failed check hides the card. */
   useEffect(() => {
     let cancelled = false;
-    setGuideLive(false);
-    if (!guide) return;
-    (async () => {
-      const { data } = await supabase
-        .from("cms_pages")
-        .select("slug")
-        .eq("slug", guideSlug(guide))
-        .eq("status", "published")
-        .maybeSingle();
-      if (!cancelled) setGuideLive(Boolean(data));
-    })().catch(() => {
-      if (!cancelled) setGuideLive(false);
-    });
+    setGuide(null);
+    fetchGuideForWork(slug)
+      .then((found) => { if (!cancelled) setGuide(found); })
+      .catch(() => { if (!cancelled) setGuide(null); });
     return () => { cancelled = true; };
-  }, [guide]);
+  }, [slug]);
 
   /* The closing booking block, titled with this piece's problem. */
   const contactRows = useMemo(
@@ -330,8 +324,8 @@ const WorkCase = () => {
                 </span>
               </Link>
             )}
-            {guide && guideLive && (
-              <Link to={guidePath(guide)} className="mc-card-glass mc-card-lift case-next-card">
+            {guide && (
+              <Link to={guide.path} className="mc-card-glass mc-card-lift case-next-card">
                 <span className="work-filter-name">Free guide</span>
                 <span className="case-next-service">{guide.title}</span>
                 <span className="case-next-link">

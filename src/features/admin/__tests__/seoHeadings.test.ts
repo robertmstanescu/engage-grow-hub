@@ -29,7 +29,7 @@ describe("SEO heading audit", () => {
   });
 });
 
-import { seoChecks, wordCount } from "../seoHeadings";
+import { fullSearchTitle, seoChecks, titleRoom, typedTitle, wordCount } from "../seoHeadings";
 
 describe("SEO checks", () => {
   it("names what is wrong in words with the thresholds", () => {
@@ -38,7 +38,9 @@ describe("SEO checks", () => {
     expect(by.title.ok).toBe(false); expect(by.title.label).toBe("Search title short");
     expect(by.description.label).toBe("Description short");
     expect(by.h1.ok).toBe(true);
-    expect(by.answer.label).toBe("Plain answer length");
+    expect(by.answer.label).toBe("Plain answer short");
+    // Every open check says why it matters and what to do.
+    for (const x of c.filter((y) => !y.ok)) { expect(x.why.length).toBeGreaterThan(10); expect(x.fix.length).toBeGreaterThan(10); }
     expect(by.alt.ok).toBe(true);
   });
   it("passes a well-formed page and skips answer/alt for posts", () => {
@@ -48,5 +50,25 @@ describe("SEO checks", () => {
     expect(wordCount(answer)).toBe(30);
     const post = seoChecks({ title: "Post", metaTitle: "", metaDescription: "", h1s: ["Post"], answer: "", isPost: true });
     expect(post.map((x) => x.key)).toEqual(["title", "description", "h1"]);
+  });
+});
+
+describe("search title check counts the brand that is added for you", () => {
+  it("knows the room left before ' | The Magic Coffin'", () => {
+    expect(titleRoom()).toBe(41);
+    expect(typedTitle("How to run a town hall | The Magic Coffin")).toBe("How to run a town hall");
+    expect(fullSearchTitle("How to run a town hall people turn up for", "x")).toBe("How to run a town hall people turn up for | The Magic Coffin");
+  });
+  it("passes a 41-character guide title and flags one that Google would cut", () => {
+    const base = { title: "x", metaDescription: "a".repeat(130), h1s: ["One"], answer: "", isPost: true };
+    expect(seoChecks({ ...base, metaTitle: "How to run a town hall people turn up for" })[0].ok).toBe(true);
+    const long = seoChecks({ ...base, metaTitle: "How to run a town hall that people across every time zone turn up for" })[0];
+    expect(long.label).toBe("Search title too long");
+    expect(long.detail).toContain("\u2026");
+  });
+  it("checks the AI summary only when the page has one", () => {
+    const base = { title: "x", metaTitle: "", metaDescription: "", h1s: [], answer: "", isPost: true };
+    expect(seoChecks(base).some((c) => c.key === "ai")).toBe(false);
+    expect(seoChecks({ ...base, aiSummary: "" }).find((c) => c.key === "ai")?.label).toBe("No AI summary");
   });
 });

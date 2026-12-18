@@ -1,7 +1,7 @@
 /**
  * Admin navigation — the ONE list of places the admin can go.
  *
- * Nine destinations on the rail. Screens that used to be their own
+ * Ten destinations on the rail (Guides joined on 18 Dec 2026). Screens that used to be their own
  * sidebar entries (Contacts, Campaigns, Tags, Redirects, Team, SEO,
  * Version History, Brand) are sub-tabs of a destination now, reached
  * with `?tab=`. Old URLs keep working through LEGACY_REDIRECTS so
@@ -11,11 +11,11 @@
  */
 import {
   LayoutDashboard, FileText, BookOpen, Image, Compass, Palette,
-  LineChart, Settings, Briefcase,
+  LineChart, Settings, Briefcase, BookMarked,
 } from "lucide-react";
 
 export type AdminTab =
-  | "overview" | "pages" | "blog" | "work" | "media" | "navigation"
+  | "overview" | "pages" | "blog" | "guides" | "work" | "media" | "navigation"
   | "design" | "insights" | "settings";
 
 export interface SubTab { key: string; label: string }
@@ -34,6 +34,7 @@ export const ADMIN_DESTINATIONS: AdminDestination[] = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "pages", label: "Pages", icon: FileText },
   { key: "blog", label: "Blog", icon: BookOpen, tabs: [{ key: "posts", label: "Posts" }, { key: "tags", label: "Tags" }] },
+  { key: "guides", label: "Guides", icon: BookMarked },
   { key: "work", label: "Work", icon: Briefcase, tabs: [{ key: "items", label: "Work items" }, { key: "proof", label: "Proof points" }] },
   { key: "media", label: "Media", icon: Image },
   { key: "navigation", label: "Navigation", icon: Compass },
