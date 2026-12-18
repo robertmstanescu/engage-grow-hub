@@ -103,7 +103,12 @@ const GuidesManager = ({ onEditPage }: Props) => {
       <GuideEditor
         key={editing.id}
         page={editing}
-        workOptions={workOptions}
+        workOptions={workOptions.map((o) => {
+          /* Each Work piece shows one guide: name the guide that already
+             claims a piece, so two guides never fight over one page. */
+          const other = guides.find((g) => g.id !== editing.id && readGuideForm(rowsOf(g)).work === o.value);
+          return other ? { ...o, label: `${o.label} (already linked to "${other.title}")` } : o;
+        })}
         onBack={() => setEditingId(null)}
         onChange={replace}
         onEditPage={onEditPage}
@@ -405,7 +410,12 @@ const GuideEditor = ({
           <Field label="Headline" value={form.title} onChange={set("title")} hint="Also the guide's name on cards and links. Start with 'How to…' where it fits." />
           <Field label="Second line, in the service colour" value={form.accent} onChange={set("accent")} hint="Optional. A short promise, e.g. 'Make it worth leaving Slack for.'" />
           <SelectField label="Service" value={form.pillar} onChange={(v) => set("pillar")(v as GuideForm["pillar"])} options={PILLAR_OPTIONS} />
-          <SelectField label="Work piece it comes from" value={form.work} onChange={set("work")} options={[{ label: "None (a stand-alone guide)", value: "" }, ...workOptions]} />
+          <div>
+            <SelectField label="Work piece it comes from" value={form.work} onChange={set("work")} options={[{ label: "None (a stand-alone guide)", value: "" }, ...workOptions]} />
+            <p className="font-body text-xs text-muted-foreground mt-1">
+              This links both pages: once the guide is live, that Work page shows a "Free guide" card and closes on this guide's booking question. Nothing else to set up.
+            </p>
+          </div>
           <Field label="Address" value={slug} onChange={changeAddress} hint={`The page lives at /guides/${slug}/.${live ? " Changing it adds a redirect from the old address." : ""}`} />
         </div>
         <ImagePickerField label="Cover picture" value={form.cover} onChange={set("cover")} altValue={form.coverAlt} onAltChange={set("coverAlt")} />

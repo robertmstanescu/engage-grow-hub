@@ -332,12 +332,16 @@ Rules that are easy to get wrong:
 - Free guides (owner, 5 Dec 2026): one how-to guide per Work piece,
   stored as CMS pages with slug `guides/<slug>` and served at
   `/guides/<slug>/` (`cmsPagePath`, `ROOT_SECTIONS`); the hub is the
-  `guides` page. Copy lives in `src/lib/guides/entries.ts`, the map of
-  Work slug to guide in `workGuides.ts` (every Work piece has an entry,
-  tested), rows from `guides.ts`; `scripts/guides/build-sql.ts` writes
-  the upsert SQL. A Work page links its guide only once that guide is
-  published, and ends with a contact row headed by its struggle line.
-  Guides are never blog posts.
+  `guides` page. Since 18 Dec 2026 the DATABASE is the only home of
+  guide copy (owner: "It shouldn't be code"): edit guides in Admin,
+  Guides; never add guide copy or a Work-to-guide map to the code again.
+  `lib/guides/guides.ts` only lays out a new guide's empty rows. A guide
+  belongs to a Work piece when its hero's `work_slug` names it (picked in
+  the form): the Work page finds it with `services/guideForWork.ts`
+  (published guides only), shows a "Free guide" card and closes on the
+  guide's booking question; the prerender pairs them the same way. The
+  card line under a guide's title is the hero's `card`. Guides are never
+  blog posts.
 - Blog & guides (owner, 6 Dec 2026): the "Blog & guides" menu link opens
   a landing page (CMS page `blog-and-guides`, /p/blog-and-guides/) that
   explains both, with Blog and Free guides under it. All three open with
@@ -354,7 +358,7 @@ Rules that are easy to get wrong:
   posts (owner, 6 Dec 2026), the same `site/featured/FeaturedBand.tsx` that
   draws the /work "top three"; each page only draws its slides' insides.
   The guides library does the same with the three newest guides
-  (`newestGuides`: created_at, ties broken by the order in WORK_GUIDES).
+  (`newestGuides`: created_at, newest first; ties A to Z).
 - A navbar link may carry `items` (label + href): it then opens a small
   menu like Services ("Blog & guides": Blog, Free guides). Edit it in
   Admin, Navigation ("Menu under this link").

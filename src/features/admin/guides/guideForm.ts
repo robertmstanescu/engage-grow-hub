@@ -22,7 +22,6 @@
  */
 import { PILLAR_COLORS } from "@/lib/constants/pillarColors";
 import { buildGuideRows, GUIDES_CHECKED, pillarSlug, type GuideEntry } from "@/lib/guides/guides";
-import { WORK_GUIDES } from "@/lib/guides/workGuides";
 import { isPageRowV2 } from "@/types/rows";
 import type { Pillar } from "@/lib/work/portfolio";
 
@@ -264,7 +263,7 @@ export const readGuideForm = (rowsIn: unknown): GuideForm => {
     faq: faqItems.map((f) => ({ q: str(f.question), a: htmlToParas(f.answer) })),
     checked: str(d("faq").last_checked),
     struggle: titleText(d("contact")),
-    card: str(hero.card) || (work ? WORK_GUIDES[work]?.card ?? "" : ""),
+    card: str(hero.card),
     answer: str(hero.answer),
   };
 };
@@ -425,12 +424,12 @@ export const blankGuideForm = (today = new Date().toISOString().slice(0, 10)): G
 /** The eight empty rows every guide starts from (the same shape the guide builder writes). */
 export const templateRows = (slug: string): Row[] => {
   const empty: GuideEntry = {
-    own: { guide: slug, title: "", struggle: "", card: "", cover: "", coverAlt: "", ogImage: "" },
-    pillar: "ic", metaTitle: "", metaDescription: "", answer: "", intro: "",
+    guide: slug, title: "", struggle: "", card: "", cover: "", coverAlt: "",
+    pillar: "ic", answer: "", intro: "",
     when: { title: "", paras: [] }, steps: { title: "", items: [] }, adapt: { title: "", items: [] },
     template: { title: "", intro: "", fold: "", lines: [] }, proof: { title: "", paras: [] }, faq: [],
   };
-  return buildGuideRows(empty, "") as unknown as Row[];
+  return buildGuideRows(empty) as unknown as Row[];
 };
 
 /** A new guide's rows, filled from the form. */

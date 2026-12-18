@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { GUIDES } from "@/lib/guides/entries";
-import { buildGuideRows, linkFor } from "@/lib/guides/guides";
+/* The 24 guides as they were first loaded (16 Dec 2026), before the
+   database became their only home: real copy, real row shapes. */
+import SNAPSHOT from "./__fixtures__/guides-2026-12-16.json";
 import {
   applyGuideForm, blankGuideForm, hasExtraFormatting, htmlToParas, missingBeforePublish,
   newGuideRows, parasToHtml, readGuideForm, rowData, textToInlineHtml,
@@ -15,6 +16,12 @@ const toV3 = (rows: Array<Record<string, unknown>>) =>
     layout: r.layout,
     columns: [{ id: `${r.id}-c`, cells: [{ id: `${r.id}-cell`, widgets: [{ id: `${r.id}-w`, type: r.type, data: r.content }] }] }],
   }));
+
+type Rows = Array<Record<string, unknown>>;
+const GUIDES = (SNAPSHOT as Array<{ slug: string; title: string; rows: Rows }>).filter((g) => g.slug.startsWith("guides/"));
+const guideSlugOf = (g: { slug: string }) => g.slug.replace(/^guides\//, "");
+/** A fresh copy of one snapshot guide's rows. */
+const rowsOf = (i = 0): Rows => JSON.parse(JSON.stringify(GUIDES[i].rows));
 
 describe("guide form text", () => {
   it("turns links and bold into HTML and back", () => {
@@ -42,20 +49,18 @@ describe("guide form text", () => {
 });
 
 describe("guide form <-> page rows", () => {
-  it.each(GUIDES.map((g) => [linkFor(g).guide, g] as const))("%s: reading then writing every field changes nothing", (_slug, g) => {
-    const rows = buildGuideRows(g, "Alt text") as unknown as Array<Record<string, unknown>>;
+  it.each(GUIDES.map((g) => [guideSlugOf(g), g] as const))("%s: reading then writing every field changes nothing", (slug, g) => {
+    const rows = JSON.parse(JSON.stringify(g.rows)) as Rows;
     const form = readGuideForm(rows);
-    expect(form.title).toBe(linkFor(g).title);
-    expect(form.steps).toHaveLength(g.steps.items.length);
-    expect(form.faq).toHaveLength(g.faq.length);
-    const back = applyGuideForm(rows, "all", form, linkFor(g).guide);
+    expect(form.title).toBe(g.title);
+    const back = applyGuideForm(rows, "all", form, slug);
     // The form always stores the card line on the hero; nothing else moves.
-    const expected = rows.map((r) => (r.type === "hero" ? { ...r, content: { ...(r.content as object), card: linkFor(g).card } } : r));
+    const expected = rows.map((r) => (r.type === "hero" ? { ...r, content: { ...(r.content as object), card: form.card } } : r));
     expect(back).toEqual(expected);
   });
 
   it("touches only the part whose field changed", () => {
-    const rows = buildGuideRows(GUIDES[0], "Alt") as unknown as Array<Record<string, unknown>>;
+    const rows = rowsOf(0);
     const prev = readGuideForm(rows);
     const next = { ...prev, whenTitle: "A new heading" };
     const out = applyGuideForm(rows, prev, next);
@@ -66,9 +71,9 @@ describe("guide form <-> page rows", () => {
   });
 
   it("edits a v3 row in its own shape", () => {
-    const rows = toV3(buildGuideRows(GUIDES[0], "Alt") as unknown as Array<Record<string, unknown>>);
+    const rows = toV3(rowsOf(0));
     const prev = readGuideForm(rows);
-    expect(prev.title).toBe(linkFor(GUIDES[0]).title);
+    expect(prev.title).toBe(GUIDES[0].title);
     const out = applyGuideForm(rows, prev, { ...prev, faq: [...prev.faq, { q: "New?", a: "Yes." }] });
     const faq = out.find((r) => String(r.id).endsWith("-faq")) as Record<string, unknown>;
     expect(faq.schema_version).toBe(3);
@@ -77,7 +82,7 @@ describe("guide form <-> page rows", () => {
   });
 
   it("changes the accent colour with the service", () => {
-    const rows = buildGuideRows(GUIDES[0], "Alt") as unknown as Array<Record<string, unknown>>;
+    const rows = rowsOf(0);
     const prev = readGuideForm(rows);
     const out = applyGuideForm(rows, prev, { ...prev, pillar: "pay" });
     const hero = rowData(out[0]);
@@ -86,14 +91,14 @@ describe("guide form <-> page rows", () => {
   });
 
   it("clears the Work link when set to none", () => {
-    const rows = buildGuideRows(GUIDES[0], "Alt") as unknown as Array<Record<string, unknown>>;
+    const rows = rowsOf(0);
     const prev = readGuideForm(rows);
     const out = applyGuideForm(rows, prev, { ...prev, work: "" });
     expect("work_slug" in rowData(out[0])).toBe(false);
   });
 
   it("adds a missing part back in its place", () => {
-    const rows = (buildGuideRows(GUIDES[0], "Alt") as unknown as Array<Record<string, unknown>>).filter((r) => !String(r.id).endsWith("-adapt"));
+    const rows = rowsOf(0).filter((r) => !String(r.id).endsWith("-adapt"));
     const prev = readGuideForm(rows);
     const out = applyGuideForm(rows, prev, { ...prev, adaptTitle: "Back again", adapt: [{ title: "Small team", text: "Do less." }] }, "x");
     expect(out.map((r) => String(r.id).split("-").pop())).toEqual(["hero", "when", "steps", "adapt", "template", "proof", "faq", "contact"]);
@@ -113,7 +118,9 @@ describe("a new guide", () => {
   });
 
   it("has nothing missing for a finished guide", () => {
-    const rows = buildGuideRows(GUIDES[0], "Alt") as unknown as Array<Record<string, unknown>>;
-    expect(missingBeforePublish(readGuideForm(rows))).toEqual([]);
+    // Every live guide carries its card line on the hero since 18 Dec 2026.
+    const rows = rowsOf(0);
+    expect(missingBeforePublish({ ...readGuideForm(rows), card: "Six steps and a run sheet to copy." })).toEqual([]);
+    expect(missingBeforePublish(readGuideForm(rows))).toEqual(["Card line"]);
   });
 });
