@@ -1796,12 +1796,12 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
     pillar: "mgr",
     title: "Inclusion training in two tracks, for leaders and for employees",
     summary:
-      "Inclusion training at South Pole from 2023 to 2025: built for leaders first, then opened to all 1,200 people in a separate track.",
+      "Inclusion training at South Pole from 2023 to 2025: built for leaders first, then opened to all staff in a separate track.",
     metaTitle: "Inclusion training for leaders and employees: case study",
     metaDescription:
-      "How a 1,200-person climate consultancy ran inclusion training from 2023 to 2025, with a leaders' track on trusting their people and one for staff.",
+      "How a climate consultancy of 800 to 1,300 people ran inclusion training from 2023 to 2025: a leaders' track on trusting their people and one for staff.",
     aiSummary:
-      `Case study. From 2023 to 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) set up inclusion training on inclusive language, racial bias and sexual harassment, after issues with the language used during an inclusion event. It started for managers and leaders in 2023 and was then opened to all staff, about 1,200 people at the time, in two tracks: one for leaders and one for employees, because their responsibilities differ. The leaders' track, which reached up to 500 managers, added training on believing in and empowering their people. He wrote part of it, outsourced part and licensed part from OpenSesame. It ran in HowNow as mandatory training with a yearly campaign, completion was above 90% each year, and the training was revisited every year.`,
+      `Case study. From 2023 to 2025, at ${CLIMATE}, Robert Stănescu (founder of The Magic Coffin) set up inclusion training on inclusive language, racial bias and sexual harassment, after issues with the language used during an inclusion event. It started for managers and leaders in 2023 and was then opened to all staff in two tracks: one for leaders and one for employees, because their responsibilities differ. The leaders' track, which reached up to 500 managers, added training on believing in and empowering their people. He wrote part of it, outsourced part and licensed part from OpenSesame. It ran in HowNow as mandatory training with a yearly campaign, completion was above 90% each year, and the training was revisited every year.`,
     honestyLabel: "Real work, South Pole, 2023 to 2025",
     roleTitle: SPECIALIST,
     year: "2023 to 2025",
@@ -1845,7 +1845,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         steps: [
           { title: "Started with leaders", text: "In 2023, it launched for managers and leaders." },
           { title: "Built or bought each part", text: "Robert wrote some modules himself, outsourced some and licensed some from OpenSesame." },
-          { title: "Split it in two", text: "When the training opened to all staff, about 1,200 people at the time, it became two tracks: one for leaders and one for employees." },
+          { title: "Split it in two", text: "When the training opened to all staff, it became two tracks: one for leaders and one for employees." },
           { title: "Added a leaders' module", text: "The leaders' track, for up to 500 managers, also covered believing in and empowering their people." },
           { title: "Made it mandatory in HowNow", text: "He set up each track in HowNow as mandatory training for its own audience, with a campaign around it every year and completion tracked." },
           { title: "Revisited it every year", text: "The team reviewed and updated it for 2024 and again for 2025." },
@@ -1857,7 +1857,7 @@ export const WORK_PORTFOLIO: PortfolioEntry[] = [
         eyebrow: "What changed",
         title: "Everyone trained to the same standard, in their own role",
         paras: [
-          "From 2023 to 2025, the training grew from the leadership team to the whole company, about 1,200 people, each in the track that matched their job. Completion was above 90% every year. Leaders also learned to trust and empower their teams.",
+          "From 2023 to 2025, the training grew from the leadership team to the whole company, each in the track that matched their job. Completion was above 90% every year. Leaders also learned to trust and empower their teams.",
           "[Manager Enablement](/services/manager-enablement) gives your leaders the same: training for the conversations only they can have. The same build-or-buy choice runs through the [mandatory training](/work/mandatory-training/) programme, and the same split between a guide for leaders and one for employees shaped the [incentive change training](/work/manager-training-compensation-changes/).",
         ],
       },

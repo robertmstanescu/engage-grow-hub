@@ -1533,7 +1533,7 @@ export const GUIDES: GuideEntry[] = [
     proof: {
       title: "Two tracks, above 90% completion",
       paras: [
-        "From 2023 to 2025, Robert set up inclusion training at South Pole: first for leaders, then for all staff, about 1,200 people, in two tracks. The leaders' track reached up to 500 managers. It ran in HowNow, with completion above 90% every year. [Read the case study](/work/inclusion-training-leaders-and-employees/).",
+        "From 2023 to 2025, Robert set up inclusion training at South Pole: first for leaders, then for all staff in two tracks. The leaders' track reached up to 500 managers. It ran in HowNow, with completion above 90% every year. [Read the case study](/work/inclusion-training-leaders-and-employees/).",
       ],
     },
     faq: [
