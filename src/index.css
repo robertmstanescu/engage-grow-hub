@@ -1684,6 +1684,36 @@
   .admin-table .m code { font: inherit; }
   .admin-table .r { text-align: right; white-space: nowrap; width: 1%; }
   .admin-table .act { text-align: right; white-space: nowrap; width: 1%; }
+  /* Pages list folders (owner, 18 Dec 2026): one <tbody> per folder. */
+  .admin-table tbody:not(:last-child) tr:last-child td { border-bottom: 1px solid hsl(var(--border)); }
+  .admin-table .admin-folder-head td { background: hsl(var(--muted) / .35); padding-top: 8px; padding-bottom: 8px; }
+  .admin-folder-toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: hsl(var(--foreground)); }
+  .admin-folder-toggle .admin-sub { font-weight: 400; }
+  .admin-folder-toggle:focus-visible { outline: 2px solid hsl(var(--admin-accent)); outline-offset: 2px; }
+  /* SEO checks, Page checks (owner, 18 Dec 2026: easier to read and fix). */
+  .admin-seg { display: inline-flex; border: 1px solid hsl(var(--border)); border-radius: 10px; overflow: hidden; background: hsl(var(--card)); }
+  .admin-seg button { padding: 7px 12px; font-size: 13px; color: hsl(var(--muted-foreground)); }
+  .admin-seg button + button { border-left: 1px solid hsl(var(--border)); }
+  .admin-seg button.on { background: hsl(var(--admin-accent) / .25); color: hsl(var(--foreground)); font-weight: 600; }
+  .seo-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 150px minmax(0, 2fr) auto; gap: 14px; align-items: center; padding: 12px 14px; }
+  @media (max-width: 900px) { .seo-row { grid-template-columns: minmax(0, 1fr) auto; } .seo-score, .seo-open { grid-column: 1 / -1; } }
+  .seo-score { display: flex; flex-direction: column; gap: 4px; }
+  .seo-meter { display: block; height: 6px; border-radius: 6px; background: hsl(var(--muted)); overflow: hidden; }
+  .seo-meter > span { display: block; height: 100%; background: hsl(var(--admin-ok)); }
+  .seo-open { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seo-chip { font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 6px; background: hsl(var(--admin-warn) / .16); color: hsl(var(--foreground)); }
+  .seo-fix { border-top: 1px solid hsl(var(--border)); padding: 14px; display: grid; gap: 12px; }
+  .seo-preview { border: 1px solid hsl(var(--border)); border-radius: 10px; padding: 12px 14px; background: hsl(var(--card)); max-width: 640px; }
+  .seo-preview-url { font-size: 12px; color: hsl(var(--admin-ok)); margin: 0; }
+  .seo-preview-title { font-size: 18px; line-height: 1.3; color: hsl(var(--admin-info)); margin: 2px 0; }
+  .seo-preview-desc { font-size: 13px; color: hsl(var(--muted-foreground)); margin: 0; }
+  .seo-check { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid hsl(var(--border)); }
+  .seo-check.todo { background: hsl(var(--admin-warn) / .06); }
+  .seo-check header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .seo-outline { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; }
+  .seo-outline li { padding-left: 22px; position: relative; color: hsl(var(--muted-foreground)); }
+  .seo-outline li.h1 { padding-left: 0; color: hsl(var(--foreground)); font-weight: 600; }
+  .seo-outline li span { display: inline-block; min-width: 26px; margin-right: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: hsl(var(--muted-foreground)); }
   .admin-table .act > * + * { margin-left: 6px; }
   .admin-table .addr { white-space: nowrap; }
   /* Status: a tinted pill with a dot, as on the site's chips */

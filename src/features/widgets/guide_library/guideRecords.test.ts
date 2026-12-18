@@ -31,6 +31,20 @@ describe("toGuideCard", () => {
     });
   });
 
+  it("prefers the hero's own card line and cover over the Work map (the Guides form writes them)", () => {
+    const card = toGuideCard({
+      slug: "guides/how-to-run-a-town-hall",
+      title: "How to run a town hall people turn up for",
+      hero: { work_slug: "town-halls", pillar: "ic", card: "New card line.", visual_image_url: "/media/new-cover.webp" },
+    });
+    expect(card).toMatchObject({ card: "New card line.", cover: "/media/new-cover.webp" });
+  });
+
+  it("reads the hero from a page the builder saved in the v3 shape", () => {
+    const card = toGuideCard({ slug: "guides/x", title: "X", hero: null, hero_v3: { pillar: "ex", card: "Line." } });
+    expect(card).toMatchObject({ pillar: "ex", card: "Line." });
+  });
+
   it("skips pages that are not guides", () => {
     expect(toGuideCard({ slug: "guides", title: "Guides" })).toBeNull();
     expect(toGuideCard({ slug: "about-us", title: "About" })).toBeNull();

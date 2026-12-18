@@ -29,8 +29,15 @@ Rules that are easy to get wrong:
   size prose with a `text-xs`/`text-sm` utility. Paragraph spacing is
   the single `--para-space` token; line length is `.measure`.
 - The admin has ONE navigation list: `src/features/admin/navigation.ts`
-  (nine destinations, sub-tabs via `?tab=`, and `LEGACY_REDIRECTS` for
-  old URLs). Do not add sidebar entries elsewhere. Every page opens in
+  (ten destinations, sub-tabs via `?tab=`, and `LEGACY_REDIRECTS` for
+  old URLs). Do not add sidebar entries elsewhere. Guides got their own
+  destination (owner, 18 Dec 2026): `admin/guides/GuidesManager.tsx` is a
+  fill-in form per guide that reads and writes the guide's page rows
+  through `guideForm.ts` (only the parts whose fields changed are
+  rewritten, v1 and v3 rows alike); guides are not listed under Pages.
+  Pages can be filed in folders (`admin/pageFolders.ts`, stored in the
+  admin-only `site_content` key `admin_page_folders`; a page under another
+  page's address files itself there). Folders never change an address. Every page opens in
   the canvas builder; there is no second list-based row editor. List
   rows get their actions from `ui/ActionMenu.tsx`.
 - A row's Style tab opens with a Look (Plain/Card/Band/Cover, derived by
@@ -155,6 +162,12 @@ Rules that are easy to get wrong:
   the top with the article. Round the bottom corners on the content,
   not the wrapper. The save bar is `AdminStickyBar` (small, centred,
   fixed).
+- SEO checks (Insights): "Page checks" (`admin/seo/PageChecks.tsx`) lists
+  each page with a score; "Fix" shows every check with why and what to
+  do and the box to fix it. Rules and words live in `seoHeadings.ts`
+  (`seoChecks`: each check has label, detail, why, fix). The search title
+  check measures the FULL title Google shows (`buildPageTitle` adds
+  " | The Magic Coffin"), so the typed part may be 41 characters at most.
 - Analytics: the beacon (`hooks/useAnalyticsBeacon.ts`) fires only on
   the production hosts (`services/analyticsGuards.ts`), never for a
   device flagged "Exclude this device", and sends a `viewId` plus

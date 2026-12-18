@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Eye } from "lucide-react";
+import { Eye, ChevronDown, ChevronRight, Folder, FolderPlus } from "lucide-react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import ActionMenu from "./ui/ActionMenu";
 import { MENU_DIVIDER } from "./ui/menu";
@@ -18,14 +19,18 @@ import {
   fetchAllCmsPages, createCmsPage, deleteCmsPage,
   togglePublishCmsPage, duplicateCmsPage, renameCmsPage, RESERVED_SLUGS,
 } from "@/services/cmsPages";
-import { DEFAULT_PAGE_SIZE } from "@/services/pagination";
+import { fetchAllPages } from "@/services/pagination";
+import { cmsPagePath } from "@/lib/cmsPagePath";
+import {
+  PAGE_FOLDERS_KEY, EMPTY_FOLDERS, groupPages, movePage, newFolderId, readFolders, removeFolder,
+  type FolderGroup, type PageFoldersData,
+} from "./pageFolders";
 import { fetchSection, publishSection, saveDraft } from "@/services/siteContent";
 import { hasUnpublishedChanges } from "./overviewTasks";
 import { notifyIndexNow } from "@/services/searchEngines";
 import { useListFilters } from "@/hooks/useListFilters";
 import { createRedirect } from "@/services/redirects";
 import ListFilters from "@/components/ui/list-filters";
-import { ListPager } from "@/components/ui/list-pager";
 import { contentState, STATE_LABEL } from "./naming";
 
 /**
@@ -96,8 +101,16 @@ interface Props {
 const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props) => {
   const [pages, setPages] = useState<CmsPage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [pageNum, setPageNum] = useState(1);
-  const [totalCmsPages, setTotalCmsPages] = useState(0);
+  /* Guides have their own screen (Guides in the menu); here they are only counted. */
+  const [guideCount, setGuideCount] = useState(0);
+  /* Folders (owner, 18 Dec 2026): admin-only filing, see pageFolders.ts. */
+  const [folders, setFolders] = useState<PageFoldersData>(EMPTY_FOLDERS);
+  const [closed, setClosed] = useState<Set<string>>(() => {
+    try { return new Set(JSON.parse(localStorage.getItem("admin.pages.closedFolders") || "[]") as string[]); } catch { return new Set(); }
+  });
+  const [moving, setMoving] = useState<string | null>(null);
+  const [newFolder, setNewFolder] = useState<string | null>(null);
+  const [renamingFolder, setRenamingFolder] = useState<{ id: string; name: string } | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; title: string; slug: string } | null>(null);
   /* Home lives in site_content; "unpublished changes" = its draft differs from live. */
   const [homeChanges, setHomeChanges] = useState(false);
@@ -149,14 +162,54 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
   const filteredPages = pageFilters.filteredItems;
 
   const load = useCallback(async () => {
-    const { data, count } = await fetchAllCmsPages(pageNum, DEFAULT_PAGE_SIZE);
-    setPages(((data as unknown) as CmsPage[]) || []);
-    if (typeof count === "number") setTotalCmsPages(count);
+    // Every page at once: folders need the whole list, and it is small.
+    const { data } = await fetchAllPages((n, size) => fetchAllCmsPages(n, size));
+    const all = ((data as unknown) as CmsPage[]) || [];
+    const isGuide = (p: CmsPage) => p.slug === "guides" || p.slug.startsWith("guides/");
+    setPages(all.filter((p) => !isGuide(p)));
+    setGuideCount(all.filter((p) => p.slug.startsWith("guides/")).length);
     setLoading(false);
-  }, [pageNum]);
+  }, []);
 
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { loadBlogPage(); loadWorkPage(); loadErrorPages(); loadHome(); }, []);
+  useEffect(() => { loadBlogPage(); loadWorkPage(); loadErrorPages(); loadHome(); loadFolders(); }, []);
+
+  const loadFolders = async () => {
+    const { data } = await fetchSection(PAGE_FOLDERS_KEY);
+    setFolders(readFolders(data?.content));
+  };
+
+  /** Save folders straight away: they are admin-only, nothing to publish. */
+  const saveFolders = (next: PageFoldersData, message: string) => {
+    const before = folders;
+    setFolders(next);
+    return runDbAction({
+      action: () => publishSection(PAGE_FOLDERS_KEY, next as unknown as Record<string, unknown>),
+      successMessage: message,
+      errorMessage: "Folders not saved",
+      onError: () => setFolders(before),
+    });
+  };
+
+  const toggleFolder = (id: string) => {
+    setClosed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      try { localStorage.setItem("admin.pages.closedFolders", JSON.stringify([...next])); } catch { /* private mode */ }
+      return next;
+    });
+  };
+
+  const addFolder = (name: string, thenMove?: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    const id = newFolderId();
+    let next: PageFoldersData = { ...folders, folders: [...folders.folders, { id, name: clean }] };
+    if (thenMove) next = movePage(next, thenMove, id);
+    setNewFolder(null);
+    setMoving(null);
+    return saveFolders(next, thenMove ? `Moved to ${clean}` : "Folder added");
+  };
 
   const loadHome = async () => {
     const { data } = await supabase.from("site_content").select("content, draft_content").eq("section_key", "page_rows").maybeSingle();
@@ -284,9 +337,7 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
       setNewTitle("");
       setNewSlug("");
       setShowCreate(false);
-      // New pages sort to page 1 (newest first) — jump there so it's visible.
-      if (pageNum !== 1) setPageNum(1);
-      else load();
+      load();
     }
   };
 
@@ -304,11 +355,9 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
       snapshot: () => pages,
       applyOptimistic: () => {
         setPages((p) => p.filter((x) => x.id !== id));
-        setTotalCmsPages((prev) => Math.max(0, prev - 1));
       },
       rollback: (prev) => {
         setPages(prev);
-        setTotalCmsPages((prev) => prev + 1);
       },
       action: async () => {
         const result = await deleteCmsPage(id);
@@ -337,7 +386,7 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
   };
 
   const previewPage = (page: CmsPage) => {
-    window.open(`/p/${page.slug}?preview=draft`, "_blank");
+    window.open(`${cmsPagePath(page.slug)}?preview=draft`, "_blank");
   };
 
   const togglePublish = async (page: CmsPage) => {
@@ -351,7 +400,8 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
 
   const renamePage = async () => {
     if (!renaming) return;
-    const slug = slugify(renaming.slug || renaming.title);
+    // Keep a section path (services/pay-transparency): tidy each part, not the slash.
+    const slug = (renaming.slug || slugify(renaming.title)).split("/").map(slugify).filter(Boolean).join("/");
     if (!renaming.title.trim()) { toast.error("Title required"); return; }
     if (RESERVED_SLUGS.includes(slug)) { toast.error(`"${slug}" is a reserved address.`); return; }
     const old = pages.find((p) => p.id === renaming.id);
@@ -570,6 +620,172 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
   const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const blocks = (p: CmsPage) => (Array.isArray(p.page_rows) ? p.page_rows.length : 0);
 
+  /** One page's row (or its rename / move form). */
+  const renderPage = (page: CmsPage, inFolder: boolean) => {
+            const st = status(page);
+            const live = page.status === "published";
+            if (moving === page.id) {
+              return (
+                <tr key={page.id}>
+                  <td colSpan={6}>
+                    <div className="flex items-end gap-2 flex-wrap">
+                      <div style={{ flex: "0 1 360px" }}>
+                        <label className="font-body text-[11px] block mb-1" style={{ color: "hsl(var(--muted-foreground))" }}>Move "{page.title}" to</label>
+                        {newFolder !== null ? (
+                          <input
+                            className="admin-input"
+                            placeholder="New folder name"
+                            value={newFolder}
+                            onChange={(e) => setNewFolder(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") void addFolder(newFolder, page.id); }}
+                            autoFocus
+                          />
+                        ) : (
+                          <select
+                            className="admin-input"
+                            value={folders.assign[page.id] ?? ""}
+                            onChange={(e) => {
+                              if (e.target.value === "__new") { setNewFolder(""); return; }
+                              const target = folders.folders.find((f) => f.id === e.target.value);
+                              void saveFolders(movePage(folders, page.id, e.target.value), target ? `Moved to ${target.name}` : "Taken out of the folder");
+                              setMoving(null);
+                            }}
+                            autoFocus
+                          >
+                            <option value="">No folder</option>
+                            {folders.folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                            <option value="__new">New folder…</option>
+                          </select>
+                        )}
+                      </div>
+                      {newFolder !== null && (
+                        <button type="button" className="admin-btn primary" disabled={!newFolder.trim()} onClick={() => addFolder(newFolder, page.id)}>Make folder and move</button>
+                      )}
+                      <button type="button" className="admin-btn" onClick={() => { setMoving(null); setNewFolder(null); }}>Cancel</button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            }
+            if (renaming?.id === page.id) {
+              return (
+                <tr key={page.id}>
+                  <td colSpan={6}>
+                    <div className="flex items-end gap-2 flex-wrap">
+                      <div style={{ flex: "1 1 200px" }}>
+                        <label className="font-body text-[11px] block mb-1" style={{ color: "hsl(var(--muted-foreground))" }}>Title</label>
+                        <input className="admin-input" value={renaming.title} onChange={(e) => setRenaming({ ...renaming, title: e.target.value })} autoFocus />
+                      </div>
+                      <div style={{ flex: "1 1 200px" }}>
+                        <label className="font-body text-[11px] block mb-1" style={{ color: "hsl(var(--muted-foreground))" }}>Address</label>
+                        <input className="admin-input" value={renaming.slug} onChange={(e) => setRenaming({ ...renaming, slug: e.target.value.split("/").map(slugify).join("/") })} />
+                      </div>
+                      <button type="button" className="admin-btn primary" onClick={renamePage}>Save</button>
+                      <button type="button" className="admin-btn" onClick={() => setRenaming(null)}>Cancel</button>
+                    </div>
+                    {live && <p className="admin-sub" style={{ marginTop: 6 }}>Changing the address of a live page adds a redirect from the old one.</p>}
+                  </td>
+                </tr>
+              );
+            }
+            return (
+              <tr key={page.id}>
+                <td className="n" style={inFolder ? { paddingLeft: 36 } : undefined}>{page.title}</td>
+                <td className="m addr"><code>{cmsPagePath(page.slug)}</code></td>
+                <td className="r">{blocks(page)}</td>
+                <td><span className={`admin-st ${st.cls}`}>{st.label}</span></td>
+                <td className="m">{when(page.updated_at || page.created_at)}</td>
+                <td className="act">
+                  <button
+                    type="button"
+                    className="admin-link"
+                    onClick={() => onEditPage?.({ id: page.id, slug: page.slug, title: page.title })}
+                  >
+                    Edit
+                  </button>
+                  <ActionMenu
+                    label={`Actions for ${page.title}`}
+                    items={[
+                      { key: "edit", label: "Edit", onSelect: () => onEditPage?.({ id: page.id, slug: page.slug, title: page.title }) },
+                      { key: "view", label: live ? "View live" : "Preview", onSelect: () => (live ? window.open(cmsPagePath(page.slug), "_blank", "noopener,noreferrer") : previewPage(page)) },
+                      { key: "dup", label: "Duplicate", onSelect: () => duplicatePage(page.id) },
+                      MENU_DIVIDER,
+                      { key: "pub", label: live ? "Take offline" : "Publish", onSelect: () => togglePublish(page) },
+                      { key: "rename", label: "Rename / change address", onSelect: () => setRenaming({ id: page.id, title: page.title, slug: page.slug }) },
+                      { key: "move", label: "Move to folder", onSelect: () => { setNewFolder(null); setMoving(page.id); } },
+                      MENU_DIVIDER,
+                      { key: "del", label: "Delete", danger: true, onSelect: () => deletePage(page.id) },
+                    ]}
+                  />
+                </td>
+              </tr>
+            );
+            };
+
+  const searching = pageFilters.state.searchInput.trim().length > 0;
+  const grouped = groupPages(filteredPages, folders);
+
+  /** A folder: a header row you can open and close, then its pages. */
+  const renderFolder = (g: FolderGroup<CmsPage>) => {
+    const open = !closed.has(g.id);
+    const Chevron = open ? ChevronDown : ChevronRight;
+    const renamingThis = renamingFolder?.id === g.id;
+    return (
+      <tbody key={g.id} className="admin-folder">
+        <tr className="admin-folder-head">
+          <td colSpan={5} className="n">
+            {renamingThis ? (
+              <span className="flex items-center gap-2">
+                <input
+                  className="admin-input"
+                  style={{ maxWidth: 260 }}
+                  value={renamingFolder.name}
+                  onChange={(e) => setRenamingFolder({ id: g.id, name: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && renamingFolder.name.trim()) {
+                      void saveFolders({ ...folders, folders: folders.folders.map((f) => (f.id === g.id ? { ...f, name: renamingFolder.name.trim() } : f)) }, "Folder renamed");
+                      setRenamingFolder(null);
+                    }
+                    if (e.key === "Escape") setRenamingFolder(null);
+                  }}
+                  aria-label="Folder name"
+                  autoFocus
+                />
+                <button type="button" className="admin-btn primary" disabled={!renamingFolder.name.trim()} onClick={() => {
+                  void saveFolders({ ...folders, folders: folders.folders.map((f) => (f.id === g.id ? { ...f, name: renamingFolder.name.trim() } : f)) }, "Folder renamed");
+                  setRenamingFolder(null);
+                }}>Save</button>
+                <button type="button" className="admin-btn" onClick={() => setRenamingFolder(null)}>Cancel</button>
+              </span>
+            ) : (
+              <button type="button" className="admin-folder-toggle" aria-expanded={open} onClick={() => toggleFolder(g.id)}>
+                <Chevron size={14} aria-hidden />
+                <Folder size={14} aria-hidden />
+                <span>{g.name}</span>
+                <span className="admin-sub">{g.pages.length} page{g.pages.length === 1 ? "" : "s"}{g.auto ? " · filed by address" : ""}</span>
+              </button>
+            )}
+          </td>
+          <td className="act">
+            {!g.auto && !renamingThis && (
+              <ActionMenu
+                label={`Actions for folder ${g.name}`}
+                items={[
+                  { key: "rename", label: "Rename folder", onSelect: () => setRenamingFolder({ id: g.id, name: g.name }) },
+                  { key: "del", label: "Remove folder (pages stay)", danger: true, onSelect: () => saveFolders(removeFolder(folders, g.id), "Folder removed. Its pages are back in the main list.") },
+                ]}
+              />
+            )}
+          </td>
+        </tr>
+        {open && g.pages.map((p) => renderPage(p, true))}
+        {open && g.pages.length === 0 && (
+          <tr><td colSpan={6} className="admin-sub" style={{ paddingLeft: 36 }}>Empty. Use "Move to folder" on a page to file it here.</td></tr>
+        )}
+      </tbody>
+    );
+  };
+
   return (
     <div className="admin-page space-y-4">
       <div className="admin-page-head">
@@ -584,8 +800,24 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
             aria-label="Filter pages"
           />
         )}
+        <button type="button" onClick={() => { setMoving(null); setNewFolder(newFolder === null ? "" : null); }} className="admin-btn">
+          <FolderPlus size={13} aria-hidden /> New folder
+        </button>
         <button type="button" onClick={() => setShowCreate(!showCreate)} className="admin-btn primary">New page</button>
       </div>
+
+      {newFolder !== null && moving === null && (
+        <div className="admin-panel flex items-end gap-2 flex-wrap" style={{ padding: 12 }}>
+          <div style={{ flex: "1 1 240px" }}>
+            <label className="font-body text-[11px] block mb-1" style={{ color: "hsl(var(--muted-foreground))" }}>Folder name</label>
+            <input className="admin-input" value={newFolder} placeholder="e.g. Landing pages" onChange={(e) => setNewFolder(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") void addFolder(newFolder); }} autoFocus />
+          </div>
+          <button type="button" className="admin-btn primary" disabled={!newFolder.trim()} onClick={() => addFolder(newFolder)}>Add folder</button>
+          <button type="button" className="admin-btn" onClick={() => setNewFolder(null)}>Cancel</button>
+          <p className="admin-sub w-full">Folders only tidy this list. They never change a page's address or anything visitors see.</p>
+        </div>
+      )}
 
       {showCreate && (
         <div className="admin-panel" style={{ padding: 12 }}>
@@ -652,63 +884,25 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
               />
             </td>
           </tr>
-          {filteredPages.map((page) => {
-            const st = status(page);
-            const live = page.status === "published";
-            if (renaming?.id === page.id) {
-              return (
-                <tr key={page.id}>
-                  <td colSpan={6}>
-                    <div className="flex items-end gap-2 flex-wrap">
-                      <div style={{ flex: "1 1 200px" }}>
-                        <label className="font-body text-[11px] block mb-1" style={{ color: "hsl(var(--muted-foreground))" }}>Title</label>
-                        <input className="admin-input" value={renaming.title} onChange={(e) => setRenaming({ ...renaming, title: e.target.value })} autoFocus />
-                      </div>
-                      <div style={{ flex: "1 1 200px" }}>
-                        <label className="font-body text-[11px] block mb-1" style={{ color: "hsl(var(--muted-foreground))" }}>Address</label>
-                        <input className="admin-input" value={renaming.slug} onChange={(e) => setRenaming({ ...renaming, slug: slugify(e.target.value) })} />
-                      </div>
-                      <button type="button" className="admin-btn primary" onClick={renamePage}>Save</button>
-                      <button type="button" className="admin-btn" onClick={() => setRenaming(null)}>Cancel</button>
-                    </div>
-                    {live && <p className="admin-sub" style={{ marginTop: 6 }}>Changing the address of a live page adds a redirect from the old one.</p>}
-                  </td>
-                </tr>
-              );
-            }
-            return (
-              <tr key={page.id}>
-                <td className="n">{page.title}</td>
-                <td className="m addr"><code>/{page.slug}</code></td>
-                <td className="r">{blocks(page)}</td>
-                <td><span className={`admin-st ${st.cls}`}>{st.label}</span></td>
-                <td className="m">{when(page.updated_at || page.created_at)}</td>
-                <td className="act">
-                  <button
-                    type="button"
-                    className="admin-link"
-                    onClick={() => onEditPage?.({ id: page.id, slug: page.slug, title: page.title })}
-                  >
-                    Edit
-                  </button>
-                  <ActionMenu
-                    label={`Actions for ${page.title}`}
-                    items={[
-                      { key: "edit", label: "Edit", onSelect: () => onEditPage?.({ id: page.id, slug: page.slug, title: page.title }) },
-                      { key: "view", label: live ? "View live" : "Preview", onSelect: () => (live ? window.open(`/p/${page.slug}`, "_blank") : previewPage(page)) },
-                      { key: "dup", label: "Duplicate", onSelect: () => duplicatePage(page.id) },
-                      MENU_DIVIDER,
-                      { key: "pub", label: live ? "Take offline" : "Publish", onSelect: () => togglePublish(page) },
-                      { key: "rename", label: "Rename / change address", onSelect: () => setRenaming({ id: page.id, title: page.title, slug: page.slug }) },
-                      MENU_DIVIDER,
-                      { key: "del", label: "Delete", danger: true, onSelect: () => deletePage(page.id) },
-                    ]}
-                  />
-                </td>
-              </tr>
-            );
-          })}
+          {/* Guides have their own screen, with a fill-in form for each guide. */}
+          {guideCount > 0 && (
+            <tr>
+              <td className="n">Guides<span className="admin-tag">{guideCount} guides</span></td>
+              <td className="m addr"><code>/guides/</code></td>
+              <td className="r">—</td>
+              <td className="m" colSpan={2}>Edited under Guides in the menu</td>
+              <td className="act"><Link className="admin-link" to="/admin/guides">Open Guides</Link></td>
+            </tr>
+          )}
         </tbody>
+        {searching
+          ? <tbody>{filteredPages.map((p) => renderPage(p, false))}</tbody>
+          : (
+            <>
+              {grouped.groups.map((g) => renderFolder(g))}
+              <tbody>{grouped.loose.map((p) => renderPage(p, false))}</tbody>
+            </>
+          )}
       </table>
       {pages.length > 0 && filteredPages.length === 0 && (
         <p className="admin-sub">No pages match your filter.</p>
@@ -716,7 +910,6 @@ const PagesManager = ({ onEditPage, autoOpenCreate, onAutoOpenConsumed }: Props)
       {pages.length === 0 && (
         <p className="admin-sub">No pages besides Home yet. Create one above.</p>
       )}
-      <ListPager page={pageNum} pageSize={DEFAULT_PAGE_SIZE} total={totalCmsPages} onPageChange={setPageNum} />
 
       {/* System pages: not built from blocks, so they keep their own small editors. */}
       <details className="admin-details">

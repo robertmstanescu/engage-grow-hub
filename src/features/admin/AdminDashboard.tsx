@@ -34,6 +34,8 @@ import WorkItemsManager from "./WorkItemsManager";
 import ProofPointsManager from "./ProofPointsManager";
 import RedirectsManager from "./RedirectsManager";
 import PagesManager from "./PagesManager";
+import GuidesManager from "./guides/GuidesManager";
+import { cmsPagePath } from "@/lib/cmsPagePath";
 import NavigationManager from "./NavigationManager";
 import MediaGallery from "./MediaGallery";
 import DesignScreen from "./DesignScreen";
@@ -133,7 +135,7 @@ const AdminDashboard = ({ theme = "light", onToggleTheme }: Props) => {
 
   const exitBuilder = useCallback(() => navigate("/admin/pages"), [navigate]);
 
-  const previewHref = isBuilderRoute ? (cmsPage ? `/p/${cmsPage.slug}` : "/") : "/";
+  const previewHref = isBuilderRoute ? (cmsPage ? cmsPagePath(cmsPage.slug) : "/") : "/";
   const title = isBuilderRoute ? (cmsPage ? cmsPage.title : "Home") : destination.label;
 
   const railItem = (d: (typeof ADMIN_DESTINATIONS)[number]) => {
@@ -240,6 +242,7 @@ const AdminDashboard = ({ theme = "light", onToggleTheme }: Props) => {
             {activeTab === "overview" && <AdminOverviewDashboard onGo={go} onOpenInBuilder={openInBuilder} />}
             {activeTab === "pages" && <PagesManager onEditPage={openInBuilder} />}
             {activeTab === "blog" && (activeSub === "tags" ? <TagsManager /> : <BlogEditor />)}
+            {activeTab === "guides" && <GuidesManager onEditPage={openInBuilder} />}
             {activeTab === "work" && (activeSub === "proof" ? <ProofPointsManager /> : <WorkItemsManager />)}
             {activeTab === "media" && <MediaGallery />}
             {activeTab === "navigation" && <NavigationManager />}

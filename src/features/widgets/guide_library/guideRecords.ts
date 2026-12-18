@@ -23,7 +23,9 @@ export type GuideCardData = {
   order: number;
 };
 
-type RawGuide = { slug?: unknown; title?: unknown; hero?: unknown; created_at?: unknown };
+/** `hero` is the first row's v1 content; `hero_v3` its first widget's data
+ *  when the page builder saved the guide in the v3 shape. */
+type RawGuide = { slug?: unknown; title?: unknown; hero?: unknown; hero_v3?: unknown; created_at?: unknown };
 
 const WORK_ORDER = Object.keys(WORK_GUIDES);
 
@@ -31,7 +33,8 @@ const WORK_ORDER = Object.keys(WORK_GUIDES);
 export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
   const slug = typeof raw.slug === "string" ? raw.slug : "";
   if (!slug.startsWith("guides/") || slug.length <= "guides/".length) return null;
-  const hero = (raw.hero && typeof raw.hero === "object" ? raw.hero : {}) as Record<string, unknown>;
+  const source = raw.hero && typeof raw.hero === "object" ? raw.hero : raw.hero_v3 && typeof raw.hero_v3 === "object" ? raw.hero_v3 : {};
+  const hero = source as Record<string, unknown>;
   const work = typeof hero.work_slug === "string" ? hero.work_slug : "";
   const link = work ? WORK_GUIDES[work] : undefined;
   const title = typeof raw.title === "string" && raw.title ? raw.title : link?.title || "";
@@ -41,11 +44,13 @@ export const toGuideCard = (raw: RawGuide): GuideCardData | null => {
     path: `/${slug}/`,
     title,
     struggle: link?.struggle || "",
-    /* A standalone guide (no Work piece) carries its card line and cover
-       on its own hero. */
-    card: link?.card || link?.struggle || (typeof hero.card === "string" ? hero.card : ""),
+    /* The hero's own card line wins (the admin's Guides form writes it,
+       owner, 18 Dec 2026); older guides fall back to WORK_GUIDES. */
+    card: (typeof hero.card === "string" && hero.card) || link?.card || link?.struggle || "",
     pillar: typeof hero.pillar === "string" ? hero.pillar : "",
-    cover: work ? `/work/${work}/cover.webp` : typeof hero.visual_image_url === "string" ? hero.visual_image_url : "",
+    /* The hero's picture is the card's picture, so a new cover chosen in
+       the Guides form shows on the card too. */
+    cover: (typeof hero.visual_image_url === "string" && hero.visual_image_url) || (work ? `/work/${work}/cover.webp` : ""),
     created: typeof raw.created_at === "string" ? raw.created_at : "",
     order: work ? WORK_ORDER.indexOf(work) : -1,
   };

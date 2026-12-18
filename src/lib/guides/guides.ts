@@ -189,7 +189,7 @@ export const buildGuideRows = (g: GuideEntry, coverAlt: string): V1Row[] => {
 /** The order services appear on the Guides page: the three lead services first. */
 export const GUIDE_PILLAR_ORDER: Pillar[] = ["ic", "ex", "pay", "ops", "hrbp", "mgr"];
 
-const PILLAR_TITLES: Record<Pillar, string> = {
+export const PILLAR_TITLES: Record<Pillar, string> = {
   ic: "Internal Communications",
   ex: "Employee Experience",
   pay: "Pay Transparency",
