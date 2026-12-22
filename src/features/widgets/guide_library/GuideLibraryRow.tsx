@@ -128,8 +128,22 @@ const GuideLibraryRow = ({ row }: { row: PageRow }) => {
   // Guides with an unknown service still show, after the six services.
   const loose = sorted.filter((g) => !PILLAR_ORDER.includes(g.pillar));
 
+  // Keep the following rows below the first viewport while the library
+  // loads. Returning null briefly exposed the booking section, then
+  // pushed it off screen when the guide cards arrived.
+  if (!looked) {
+    return (
+      <RowSection row={row}>
+        <div className="max-w-[1280px] mx-auto row-container guide-library-loading" role="status" aria-label="Loading guides">
+          <span className="sr-only">Loading guides…</span>
+          <div aria-hidden className="glass guide-library-loading-card" />
+        </div>
+      </RowSection>
+    );
+  }
+
   if (guides.length === 0) {
-    if (!builderEnabled || !looked) return null;
+    if (!builderEnabled) return null;
     return (
       <RowSection row={row}>
         <div className="max-w-[1280px] mx-auto row-container">

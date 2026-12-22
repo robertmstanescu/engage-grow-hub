@@ -2813,6 +2813,8 @@ a.showcase-card:focus-visible { outline: 2px solid hsl(var(--link)); outline-off
    other mid-change). The active dot fills over the slide's time so
    visitors see when it will move. */
 .work-featured-section { padding-bottom: clamp(32px, 4vw, 56px); }
+.guide-library-loading { min-height: 100svh; width: 100%; }
+.guide-library-loading-card { height: clamp(320px, 40vw, 560px); border-radius: 28px; }
 .work-featured-label { margin-bottom: 14px; }
 .work-featured { position: relative; overflow: hidden; border-radius: 28px; }
 .work-featured-track {

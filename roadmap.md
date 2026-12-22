@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Improve CLS from the 15–22 December visitor readings
+  - [x] Measure page-level readings and reproduce the guides library jump
+  - [x] Reserve loading space so booking content does not briefly appear above the library
+  - [x] Verify slow-loading desktop and phone layouts and run the project gate
+  - Controlled initial-load checks removed the booking-section jump at 1280px and 390px. All 714 unit tests, lint, production build and platform typechecks passed. Real-visitor CLS improvement awaits publication and new readings.
+
 - [x] Arrange every calendar introduction and its Lid off stamp beside the reach-out topics, keeping page-specific wording
   - [x] Verify desktop and phone layouts on Home, a service page and a guide
   - [x] Run the full project gate
