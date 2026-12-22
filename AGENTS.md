@@ -4,6 +4,8 @@
 
 - Embedded calendars use the shared ContactRow's full-width below-copy arrangement; introduction and stamp sit left, reach topics right on desktop and stacked on phones, regardless of legacy placement, so every page and future block stays consistent.
 
+- Do not put `content-visibility: auto` on page rows: tested 22 Dec 2026, it saved only ~40-170 ms of throttled layout work, and smooth jumps to a section (the booking block) landed about 1,000px off because unrendered rows change height mid-scroll.
+
 - Prerendered article image preloads must match BlogPost's cover src, never its social-preview image; restrict them to desktop so below-fold phone covers do not compete with initial content.
 
 - Keep redirect records administrator-only and resolve public links through an exact-path lookup returning only destination and status; visitors must not receive the management list or its metadata.
