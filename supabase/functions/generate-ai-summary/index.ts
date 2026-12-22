@@ -5,8 +5,10 @@
  * summary written for AI assistants (ChatGPT, Claude, Perplexity).
  * Uses the Lovable AI Gateway (no user API key required).
  *
- * Auth: verify_jwt defaults to true, so only signed-in admins can call it.
+ * Auth: the caller must be a signed-in admin (checked in code by
+ * requireAdmin before any input is read or any AI request is made).
  */
+import { requireAdmin } from "../_shared/adminGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,13 +23,18 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const access = await requireAdmin(req);
+  if (!access.ok) return access.response;
 
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!apiKey) return json({ error: "AI is not configured on this project." }, 500);
 
   try {
-    const { title = "", content = "", kind = "page" } = await req.json();
-    const body = String(content || "").slice(0, 12000);
+    const payload = await req.json();
+    const title = String(payload?.title ?? "").slice(0, 300);
+    const kind = payload?.kind === "blog post" ? "blog post" : "page";
+    const body = String(payload?.content ?? "").slice(0, 12000);
     if (!title && !body) return json({ error: "Nothing to summarise yet — add a title or content first." }, 400);
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

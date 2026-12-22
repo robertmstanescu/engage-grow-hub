@@ -505,17 +505,14 @@ Deno.serve(async (req) => {
     // visitor ids in a day is a scanner, however human its string looks.
     let fleet = false;
     if (!isBot && ipHash) {
-      const since = new Date(Date.now() - 86_400_000).toISOString();
-      const { data: recent } = await supabaseAdmin
-        .from("unified_analytics_logs")
-        .select("visitor_id")
-        .eq("ip_hash", ipHash)
-        .eq("user_agent", userAgent.slice(0, 500))
-        .gte("created_at", since)
-        .limit(200);
-      const ids = new Set((recent ?? []).map((r: { visitor_id: string | null }) => r.visitor_id).filter(Boolean));
-      if (visitorId) ids.add(visitorId);
-      fleet = ids.size > 5;
+      // The database answers yes or no; no analytics rows or visitor
+      // identifiers are read back into this public function.
+      const { data: isFleet, error: fleetError } = await supabaseAdmin.rpc("analytics_is_fleet", {
+        p_ip_hash: ipHash,
+        p_user_agent: userAgent.slice(0, 500),
+        p_visitor_id: visitorId,
+      });
+      fleet = !fleetError && isFleet === true;
     }
     const label = detectedBotName ?? (fleet ? "Fleet (fresh ids)" : PENDING_LABEL);
     if (!throttled) {

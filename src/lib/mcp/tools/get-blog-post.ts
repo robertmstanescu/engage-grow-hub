@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
+import { safeDbError } from "../dbError";
 
 export default defineTool({
   name: "get_blog_post",
@@ -18,7 +19,7 @@ export default defineTool({
       .select("id, slug, title, status, category, tags, excerpt, content, meta_title, meta_description, published_at, updated_at")
       .eq("slug", slug)
       .maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "read the post") }], isError: true };
     if (!data) return { content: [{ type: "text", text: `No blog post found with slug "${slug}".` }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],

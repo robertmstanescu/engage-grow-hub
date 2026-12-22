@@ -12,6 +12,7 @@
  * sentence for the Media details panel.
  */
 import { requireAdmin } from "../_shared/adminGuard.ts";
+import { ownImageUrl } from "../_shared/ownImage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,13 +32,16 @@ Deno.serve(async (req) => {
   if (!apiKey) return json({ error: "AI is not configured on this project." }, 500);
   try {
     const { imageUrl = "", context = "" } = await req.json();
-    const url = String(imageUrl || "");
+    let url = String(imageUrl || "");
     if (!url) return json({ error: "No picture given." }, 400);
     if (url.startsWith("data:")) {
       if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(url)) return json({ error: "Unsupported picture format." }, 400);
       if (url.length > MAX_DATA_URL) return json({ error: "Picture preview too large." }, 413);
-    } else if (!/^https:\/\//i.test(url)) {
-      return json({ error: "Picture must be an https address." }, 400);
+    } else {
+      // Only this site's own pictures may be fetched by the AI service.
+      const own = ownImageUrl(url);
+      if (!own) return json({ error: "Only pictures stored on this site can be described." }, 400);
+      url = own;
     }
     const hint = String(context || "").slice(0, 300);
 

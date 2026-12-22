@@ -50,6 +50,13 @@
       "when": 1796549376566,
       "tag": "0006_blog_posts_revised_at",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797938348004,
+      "tag": "0007_analytics_is_fleet",
+      "breakpoints": true
     }
   ]
 }

@@ -1204,6 +1204,10 @@ export type Database = {
       }
     }
     Functions: {
+      analytics_is_fleet: {
+        Args: { p_ip_hash: string; p_user_agent: string; p_visitor_id?: string }
+        Returns: boolean
+      }
       analytics_page_breakdown: {
         Args: {
           p_dimension?: string

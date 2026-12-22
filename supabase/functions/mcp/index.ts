@@ -58,6 +58,15 @@ function supabaseForUser(ctx) {
   });
 }
 
+// src/lib/mcp/dbError.ts
+var safeDbError = (error, action) => {
+  const code = error?.code ?? "";
+  if (code === "23505") return "That address (slug) is already in use. Choose another one.";
+  if (code === "42501" || code === "PGRST301") return "You do not have permission to do that.";
+  if (code === "23502" || code === "23514" || code === "22P02") return "Some of the values given are not valid.";
+  return `Could not ${action}. Please try again.`;
+};
+
 // src/lib/mcp/tools/list-blog-posts.ts
 var list_blog_posts_default = defineTool({
   name: "list_blog_posts",
@@ -76,7 +85,7 @@ var list_blog_posts_default = defineTool({
     let query = supabase.from("blog_posts").select("id, slug, title, status, category, tags, excerpt, published_at, updated_at").order("updated_at", { ascending: false }).limit(limit ?? 25);
     if (status) query = query.eq("status", status);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "list the posts") }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? [], null, 2) }],
       structuredContent: { posts: data ?? [] }
@@ -99,7 +108,7 @@ var get_blog_post_default = defineTool2({
     }
     const supabase = supabaseForUser(ctx);
     const { data, error } = await supabase.from("blog_posts").select("id, slug, title, status, category, tags, excerpt, content, meta_title, meta_description, published_at, updated_at").eq("slug", slug).maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "read the post") }], isError: true };
     if (!data) return { content: [{ type: "text", text: `No blog post found with slug "${slug}".` }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
@@ -138,7 +147,7 @@ var create_blog_post_default = defineTool3({
       ...tags ? { tags } : {},
       status: "draft"
     }).select("id, slug, title, status").maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "create the post") }], isError: true };
     return {
       content: [{ type: "text", text: `Draft created: ${data?.title} (/blog/${data?.slug})` }],
       structuredContent: { post: data }
@@ -176,7 +185,7 @@ var update_blog_post_default = defineTool4({
     }
     const supabase = supabaseForUser(ctx);
     const { data, error } = await supabase.from("blog_posts").update(patch).eq("slug", slug).select("id, slug, title, status, updated_at").maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "update the post") }], isError: true };
     if (!data) return { content: [{ type: "text", text: `No blog post found with slug "${slug}".` }], isError: true };
     return {
       content: [{ type: "text", text: `Updated ${data.title} (/blog/${data.slug}).` }],
@@ -205,7 +214,7 @@ var list_pages_default = defineTool5({
     let query = supabase.from("cms_pages").select("id, slug, title, status, template_type, meta_title, meta_description, updated_at").order("updated_at", { ascending: false }).limit(limit ?? 50);
     if (status) query = query.eq("status", status);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "list the pages") }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? [], null, 2) }],
       structuredContent: { pages: data ?? [] }

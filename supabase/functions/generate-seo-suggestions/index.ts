@@ -25,6 +25,7 @@
  */
 
 import { requireAdmin } from "../_shared/adminGuard.ts";
+import { ownImageUrl } from "../_shared/ownImage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -104,11 +105,11 @@ Deno.serve(async (req) => {
             key: String(i?.key ?? "").slice(0, 80),
             context: String(i?.context ?? "").slice(0, 120),
             current: String(i?.current ?? "").slice(0, 200),
-            // Only pass through URLs the model gateway can actually fetch —
-            // public http(s) URLs. Data URIs / blob URLs / relative paths
-            // are dropped rather than sent, since the gateway can't reach
-            // them and a broken image_url would fail the whole request.
-            url: /^https?:\/\//i.test(rawUrl) ? rawUrl : undefined,
+            // Only this site's own pictures (its storage and its own host,
+            // https) are handed to the AI service to fetch. Anything else
+            // (another site, data/blob URLs, relative paths) is dropped
+            // and that picture falls back to context-only alt text.
+            url: ownImageUrl(rawUrl) ?? undefined,
           };
         })
       : [];

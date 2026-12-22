@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
+import { safeDbError } from "../dbError";
 
 export default defineTool({
   name: "list_pages",
@@ -23,7 +24,7 @@ export default defineTool({
       .limit(limit ?? 50);
     if (status) query = query.eq("status", status);
     const { data, error } = await query;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "list the pages") }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? [], null, 2) }],
       structuredContent: { pages: data ?? [] },

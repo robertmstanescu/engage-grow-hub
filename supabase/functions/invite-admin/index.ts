@@ -35,6 +35,16 @@ function resolveRedirectOrigin(req: Request): string {
   return SITE_URL;
 }
 
+const MAX_INVITES_PER_HOUR = 5;
+
+// One plain address: no spaces, quotes, commas or angle brackets (which
+// could smuggle a second recipient or a display name), sane lengths.
+function isEmailAddress(value: string): boolean {
+  if (!value || value.length > 254) return false;
+  if (!/^[a-z0-9._%+-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(value)) return false;
+  return !value.includes("..");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -69,21 +79,37 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email } = await req.json();
-    if (!email || typeof email !== "string" || !email.includes("@")) {
+    const { email } = await req.json().catch(() => ({ email: null }));
+    const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (!isEmailAddress(cleanEmail)) {
       return new Response(JSON.stringify({ error: "Invalid email" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
     const adminClient = createClient(supabaseUrl, serviceKey);
+
+    // Cap how many invitation emails one admin can send, so a signed-in
+    // admin session cannot be used to mail a long list of addresses.
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const { count: recentInvites, error: countErr } = await adminClient
+      .from("admin_invites")
+      .select("id", { count: "exact", head: true })
+      .eq("invited_by", user.id)
+      .gte("created_at", hourAgo);
+    if (countErr) throw countErr;
+    if ((recentInvites ?? 0) >= MAX_INVITES_PER_HOUR) {
+      return new Response(JSON.stringify({ error: "Too many invitations in the last hour. Try again later." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const redirectTo = `${resolveRedirectOrigin(req)}/admin`;
 
     // Upsert invite row.
     const { error: insertErr } = await adminClient
       .from("admin_invites")
-      .upsert({ email: cleanEmail, invited_by: user.id, accepted_at: null }, { onConflict: "email" });
+      // created_at is restamped so a repeated invite counts toward the hourly cap.
+      .upsert({ email: cleanEmail, invited_by: user.id, accepted_at: null, created_at: new Date().toISOString() }, { onConflict: "email" });
     if (insertErr) throw insertErr;
 
     // Send magic link via Supabase Admin API.

@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForUser } from "../supabase";
+import { safeDbError } from "../dbError";
 
 export default defineTool({
   name: "create_blog_post",
@@ -33,7 +34,7 @@ export default defineTool({
       })
       .select("id, slug, title, status")
       .maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error) return { content: [{ type: "text", text: safeDbError(error, "create the post") }], isError: true };
     return {
       content: [{ type: "text", text: `Draft created: ${data?.title} (/blog/${data?.slug})` }],
       structuredContent: { post: data },
