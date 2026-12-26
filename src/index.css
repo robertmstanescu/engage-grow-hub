@@ -2324,6 +2324,37 @@ ol.checklist > li::before {
   border-radius: 3px;
   background: hsl(0 0% 100% / 0.55);
 }
+/* Tables in CMS copy (guides and blog posts; brief of 24 Dec 2026: "Keep
+   the tables"). Plain rows with hairline rules, a bold header in the
+   heading colour and the body's own size. On a phone a wide table
+   scrolls sideways inside its own box instead of squeezing the words,
+   so the page itself never scrolls sideways. */
+:is([data-row-part="body"], [data-row-part="folded_body"], [data-row-part="body_after"]) table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--para-space) 0;
+  font-size: inherit;
+  line-height: var(--lh-body, 1.6);
+}
+:is([data-row-part="body"], [data-row-part="folded_body"], [data-row-part="body_after"]) :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6em 0.9em 0.6em 0;
+  border-bottom: 1px solid hsl(var(--heading) / 0.16);
+}
+:is([data-row-part="body"], [data-row-part="folded_body"], [data-row-part="body_after"]) th {
+  font-weight: 600;
+  color: hsl(var(--heading));
+  border-bottom: 1.5px solid hsl(var(--heading) / 0.45);
+}
+@media (max-width: 640px) {
+  :is([data-row-part="body"], [data-row-part="folded_body"], [data-row-part="body_after"]) table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  :is([data-row-part="body"], [data-row-part="folded_body"], [data-row-part="body_after"]) :is(th, td) { min-width: 9em; }
+}
 .tier-inside > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; padding: 4px 0; }
 .tier-inside > summary::-webkit-details-marker { display: none; }
 .tier-inside-toggle::before { content: "+"; font-size: 18px; letter-spacing: 0; line-height: 1; }

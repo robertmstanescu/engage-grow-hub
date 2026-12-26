@@ -19,7 +19,7 @@ export interface PageRevision {
   entity_type: RevisionEntityType;
   entity_ref: string;
   version: number;
-  content: any;
+  content: unknown;
   label: string | null;
   created_at: string;
   created_by: string | null;
@@ -42,7 +42,7 @@ export async function listRevisions(
     .eq("entity_ref", entity_ref)
     .order("version", { ascending: false }) as unknown as Promise<{
     data: PageRevision[] | null;
-    error: any;
+    error: { message: string } | null;
   }>;
 }
 
@@ -61,7 +61,7 @@ export async function attachAuthors(
     .select("user_id, display_name")
     .in("user_id", ids);
   const map = new Map<string, string | null>();
-  (data || []).forEach((p: any) => map.set(p.user_id, p.display_name));
+  (data || []).forEach((p: { user_id: string; display_name: string | null }) => map.set(p.user_id, p.display_name));
   return revisions.map((r) => ({
     ...r,
     author_display_name: r.created_by ? map.get(r.created_by) ?? null : null,
@@ -113,13 +113,13 @@ export async function resolveEntityLabels(
 
   if (cmsIds.length) {
     const { data } = await supabase.from("cms_pages").select("id, title, slug").in("id", cmsIds);
-    (data || []).forEach((p: any) =>
+    (data || []).forEach((p: { id: string; title: string | null; slug: string }) =>
       (out[`cms_page:${p.id}`] = p.title || `/${p.slug}`),
     );
   }
   if (blogIds.length) {
     const { data } = await supabase.from("blog_posts").select("id, title, slug").in("id", blogIds);
-    (data || []).forEach((p: any) =>
+    (data || []).forEach((p: { id: string; title: string | null; slug: string }) =>
       (out[`blog_post:${p.id}`] = p.title || `/blog/${p.slug}`),
     );
   }
