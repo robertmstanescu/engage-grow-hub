@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from "react";
 import { DEFAULT_REACH_LABEL, DEFAULT_REACH_TOPICS } from "./contactDefaults";
 import { sanitizeHtml } from "@/services/sanitize";
 import type { PageRow } from "@/types/rows";
@@ -40,6 +41,14 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
   const contentAlign = showCalendar ? "text-left" : align === "center" ? "text-center"
     : align === "right" ? "text-right"
     : "text-left";
+
+  // Google may save cookies as soon as its calendar loads, so nothing from
+  // Google loads before the visitor asks for it.
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const noticeId = useId();
+  const calendarRef = useRef<HTMLDivElement>(null);
+  // The button goes when the calendar comes, so the focus moves along.
+  useEffect(() => { if (calendarOpen) calendarRef.current?.focus(); }, [calendarOpen]);
 
   const { ref, isVisible } = useScrollReveal();
   const coverImage = c.cover_image?.trim() || undefined;
@@ -96,13 +105,13 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
       <div
         className="surface-card min-w-0 p-3 md:p-6"
         style={{ ...(stacked ? { width: "100%" } : { flex: "1 1 420px" }), ...revealStyle(isVisible, 1) }}>
-        {showCalendar && (
+        {showCalendar && calendarOpen && (
           /* Google's booking page has no inner scroll here, so the frame
              must be as tall as Google's own layout: the month above the
              times when the box is narrow, side by side when it is wide.
              `.contact-cal` measures the box itself (container query), so
              the calendar is never cut at the bottom. */
-          <div className="contact-cal overflow-hidden rounded-2xl bg-card">
+          <div ref={calendarRef} tabIndex={-1} className="contact-cal overflow-hidden rounded-2xl bg-card">
             <iframe
               src={embedUrl}
               title="Book a time with The Magic Coffin"
@@ -113,7 +122,12 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
             />
           </div>
         )}
-        <div className={`flex ${showCalendar ? "mt-5" : ""} justify-start`}>
+        <div className={`flex flex-wrap items-center gap-3 ${calendarOpen ? "mt-5" : ""} justify-start`}>
+          {showCalendar && !calendarOpen && (
+            <button type="button" onClick={() => setCalendarOpen(true)} aria-describedby={noticeId} className="btn-ghost-ink">
+              Show the calendar
+            </button>
+          )}
           <a
             href={bookingUrl}
             target="_blank"
@@ -124,6 +138,11 @@ const ContactRow = ({ row, align = "left", vAlign = "middle" }: { row: PageRow; 
             {buttonText}
           </a>
         </div>
+        {showCalendar && !calendarOpen && (
+          <p id={noticeId} className="mt-3 font-body text-left" style={{ fontSize: "var(--fs-small)", lineHeight: 1.5, color: "hsl(var(--hero-label))" }}>
+            The calendar comes from Google, which may save cookies in your browser.
+          </p>
+        )}
         {/* The shared line under every "Book a free call" (owner, 4 Dec 2026). */}
         <BookingNote className="mt-3 text-left" />
       </div>

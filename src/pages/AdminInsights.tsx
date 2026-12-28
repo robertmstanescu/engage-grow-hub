@@ -6,7 +6,7 @@
  * existing bookmarks keep working.
  *
  * Sections:
- *   A. Hero metrics  — Human Reach, AI Mindshare, Conversion Index
+ *   A. Hero metrics  — Page openings, AI Mindshare, Conversion Index
  *   B. Human report  — Top countries, device/browser breakdown, journeys
  *   C. AI report     — Bot leaderboard + content audit + llms.txt link
  *
@@ -43,23 +43,18 @@ import { fetchAllCmsPages } from "@/services/cmsPages";
 import { fetchAllPages } from "@/services/pagination";
 import {
   countAnalyticsRows,
-  countUniqueHumanVisitors,
   fetchBotLeaderboard,
   fetchDeviceBrowserBreakdown,
   fetchTopCountries,
   fetchConvertedJourneys,
   countLeadsInWindow,
   fetchPageStats,
-  fetchVisitorDepth,
-  fetchPageTransitions,
   fetchPageBreakdown,
   fetchPageTrend,
   type AnalyticsRangeFilter,
   type TrafficTypeFilter,
   type JourneyRecord,
   type PageStatRow,
-  type VisitorDepthRow,
-  type TransitionRow,
   type LabelCountRow,
   type PageTrendRow,
 } from "@/services/unifiedAnalytics";
@@ -115,7 +110,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
   // unifiedAnalytics.ts's ROW_CAP note) — the numbers below are computed
   // over a truncated sample of the selected window, not the full thing.
   const [resultsTruncated, setResultsTruncated] = useState(false);
-  const [humanReach, setHumanReach] = useState(0);
+  const [pageOpenings, setPageOpenings] = useState(0);
   const [aiMindshare, setAiMindshare] = useState(0);
   const [leadsCount, setLeadsCount] = useState(0);
   const [topCountries, setTopCountries] = useState<Array<{ country: string; count: number }>>([]);
@@ -126,10 +121,6 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const [journeys, setJourneys] = useState<JourneyRecord[]>([]);
   // Server-side aggregated panels (exact, no ROW_CAP sampling).
   const [pageStats, setPageStats] = useState<PageStatRow[]>([]);
-  const [visitorDepth, setVisitorDepth] = useState<VisitorDepthRow>({
-    total_visitors: 0, multi_page_visitors: 0, avg_pages_per_visitor: 0,
-  });
-  const [transitions, setTransitions] = useState<TransitionRow[]>([]);
   // Single-page drill-down
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -175,13 +166,13 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
     setLoading(true);
     try {
       const [
-        uniqueHumans, botCountResult, leadsResult,
+        openingsResult, botCountResult, leadsResult,
         countriesResult, deviceResult, leaderboardResult,
         journeysResult, blogResult, pageResult,
-        pageStatsResult, depthResult, transitionsResult,
+        pageStatsResult,
         engagementResult, sourcesResult,
       ] = await Promise.all([
-        countUniqueHumanVisitors(filters),
+        countAnalyticsRows({ ...filters, trafficType: "human" }),
         countAnalyticsRows({ ...filters, trafficType: "bot" }),
         countLeadsInWindow(filters),
         fetchTopCountries(filters, 5),
@@ -195,8 +186,6 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
         fetchAllPages(fetchAllBlogPosts),
         fetchAllPages(fetchAllCmsPages),
         fetchPageStats(filters),
-        fetchVisitorDepth(filters),
-        fetchPageTransitions(filters, 10),
         fetchEngagement(filters),
         fetchSources(filters),
       ]);
@@ -205,10 +194,8 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
       setPageEngagement(engagementResult.pages);
 
       setPageStats(pageStatsResult.data);
-      setVisitorDepth(depthResult.data);
-      setTransitions(transitionsResult.data);
 
-      setHumanReach(uniqueHumans.count ?? 0);
+      setPageOpenings(openingsResult.count ?? 0);
       setAiMindshare(botCountResult.count ?? 0);
       setLeadsCount(leadsResult.count ?? 0);
       setTopCountries(countriesResult.data || []);
@@ -217,7 +204,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
       setBotLeaderboard(leaderboardResult.data || []);
       setJourneys(journeysResult.data || []);
       setResultsTruncated(
-        !!(uniqueHumans.truncated || countriesResult.truncated || deviceResult.truncated
+        !!(sourcesResult.truncated || countriesResult.truncated || deviceResult.truncated
           || leaderboardResult.truncated || journeysResult.truncated),
       );
 
@@ -294,7 +281,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const totalAudit = auditRows.length;
   const optimizedCount = auditRows.filter((r) => r.optimized).length;
   const visibilityScore = totalAudit > 0 ? Math.round((optimizedCount / totalAudit) * 100) : 0;
-  const conversionIndex = humanReach > 0 ? ((leadsCount / humanReach) * 100).toFixed(1) : "0.0";
+  const conversionIndex = pageOpenings > 0 ? ((leadsCount / pageOpenings) * 100).toFixed(1) : "0.0";
   const totalDeviceCount = devices.reduce((s, d) => s + d.count, 0) || 1;
   const totalBrowserCount = browsers.reduce((s, b) => s + b.count, 0) || 1;
   const allCountries = Array.from(new Set([...topCountries.map((c) => c.country), countryFilter !== "all" ? countryFilter : ""].filter(Boolean)));
@@ -385,25 +372,25 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
 
         {/* ── Section A: Hero metrics ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon={<Users size={16} />} label="Human Reach" value={humanReach.toString()}
-            hint="People who stayed at least a second" accentHsl="var(--foreground)" />
+          <StatCard icon={<Users size={16} />} label="Page openings" value={pageOpenings.toString()}
+            hint="Open for at least a second, machines left out" accentHsl="var(--foreground)" />
           <StatCard icon={<Bot size={16} />} label="AI Mindshare" value={aiMindshare.toString()}
             hint="Crawler hits in window" accentHsl="var(--admin-accent)" />
           <StatCard icon={<Sparkles size={16} />} label="Conversion Index" value={`${conversionIndex}%`}
-            hint={`${leadsCount} leads from ${humanReach} visitors`} accentHsl="var(--admin-ok)" />
+            hint={`${leadsCount} leads from ${pageOpenings} openings`} accentHsl="var(--admin-ok)" />
           <StatCard icon={<Activity size={16} />} label="Time on page" value={engagement.engagedViews ? formatSeconds(engagement.medianSeconds) : "—"}
-            hint={engagement.engagedViews ? `Median over ${engagement.engagedViews} engaged views` : "Arrives with the first engaged view"} accentHsl="var(--admin-info)" />
+            hint={engagement.engagedViews ? `Median over ${engagement.engagedViews} engaged views` : "No longer measured"} accentHsl="var(--admin-info)" />
         </div>
 
         {/* ── Section B: Human Behavioural Report ── */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <Panel title="Where they are" loading={loading}>
             {topCountries.length === 0 ? (
-              <Empty>No country data yet. New visits carry a country from the browser's time zone.</Empty>
+              <Empty>No country in this window. The site stopped saving it in January 2027.</Empty>
             ) : (
               <ul className="space-y-2">
                 {topCountries.map((c) => {
-                  const pct = humanReach > 0 ? Math.round((c.count / Math.max(humanReach, c.count)) * 100) : 0;
+                  const pct = pageOpenings > 0 ? Math.round((c.count / Math.max(pageOpenings, c.count)) * 100) : 0;
                   return (
                     <li key={c.country} className="space-y-1">
                       <div className="flex justify-between font-body text-xs"><span>{countryName(c.country)}</span><span style={{ color: "hsl(var(--muted-foreground))" }}>{c.count}</span></div>
@@ -418,7 +405,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
           </Panel>
 
           <Panel title="Devices" loading={loading}>
-            {devices.length === 0 ? <Empty>No device data yet.</Empty> : (
+            {devices.length === 0 ? <Empty>No device in this window. The site stopped saving it in January 2027.</Empty> : (
               <ul className="space-y-2">
                 {devices.slice(0, 5).map((d) => (
                   <li key={d.name} className="flex items-center justify-between font-body text-xs">
@@ -431,7 +418,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
           </Panel>
 
           <Panel title="Browsers" loading={loading}>
-            {browsers.length === 0 ? <Empty>No browser data yet.</Empty> : (
+            {browsers.length === 0 ? <Empty>No browser in this window. The site stopped saving it in January 2027.</Empty> : (
               <ul className="space-y-2">
                 {browsers.slice(0, 5).map((b) => (
                   <li key={b.name} className="flex items-center justify-between font-body text-xs">
@@ -454,8 +441,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
                     <thead>
                       <tr style={{ color: "hsl(var(--muted-foreground))" }}>
                         <th className="text-left font-medium pb-2">Page</th>
-                        <th className="text-right font-medium pb-2">Views</th>
-                        <th className="text-right font-medium pb-2">Unique</th>
+                        <th className="text-right font-medium pb-2">Openings</th>
                         <th className="text-right font-medium pb-2" title="Median foreground time over engaged views">Time</th>
                         <th className="text-right font-medium pb-2" title="Share of engaged views that reached half the page">Read&nbsp;½</th>
                       </tr>
@@ -472,7 +458,6 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
                         >
                           <td className="py-1.5 pr-2 truncate max-w-[240px]" style={{ color: "hsl(var(--foreground))" }}>{row.path}</td>
                           <td className="py-1.5 text-right" style={{ color: "hsl(var(--foreground))" }}>{row.views}</td>
-                          <td className="py-1.5 text-right" style={{ color: "hsl(var(--muted-foreground))" }}>{row.unique_visitors}</td>
                           <td className="py-1.5 text-right" style={{ color: "hsl(var(--muted-foreground))" }}>{(() => { const e = pageEngagement.find((p) => p.path === row.path); return e ? formatSeconds(e.medianSeconds) : "—"; })()}</td>
                           <td className="py-1.5 text-right" style={{ color: "hsl(var(--muted-foreground))" }}>{(() => { const e = pageEngagement.find((p) => p.path === row.path); return e ? `${e.depth.reached50}%` : "—"; })()}</td>
                         </tr>
@@ -489,18 +474,18 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
               {channels.length === 0 ? <Empty>No visits in this window yet.</Empty> : (
                 <ul className="space-y-1.5 font-body text-xs">
                   {channels.map((c) => {
-                    const total = channels.reduce((n, x) => n + x.visitors, 0) || 1;
+                    const total = channels.reduce((n, x) => n + x.hits, 0) || 1;
                     const open = openChannel === c.channel;
                     return (
                       <li key={c.channel}>
                         <button type="button" onClick={() => setOpenChannel(open ? null : c.channel)} className="w-full text-left" aria-expanded={open}>
-                          <div className="flex justify-between"><span style={{ color: "hsl(var(--foreground))" }}>{c.channel}</span><span style={{ color: "hsl(var(--muted-foreground))" }}>{c.visitors} {c.visitors === 1 ? "person" : "people"}</span></div>
-                          <div className="h-1.5 rounded-full overflow-hidden mt-1" style={{ backgroundColor: "hsl(var(--muted))" }}><div className="h-full" style={{ width: `${Math.round((c.visitors / total) * 100)}%`, backgroundColor: "hsl(var(--foreground))" }} /></div>
+                          <div className="flex justify-between"><span style={{ color: "hsl(var(--foreground))" }}>{c.channel === "Direct" ? "Direct or unknown" : c.channel}</span><span style={{ color: "hsl(var(--muted-foreground))" }}>{c.hits}</span></div>
+                          <div className="h-1.5 rounded-full overflow-hidden mt-1" style={{ backgroundColor: "hsl(var(--muted))" }}><div className="h-full" style={{ width: `${Math.round((c.hits / total) * 100)}%`, backgroundColor: "hsl(var(--foreground))" }} /></div>
                         </button>
                         {open && (
                           <ul className="mt-1.5 mb-2 pl-3 space-y-1" style={{ borderLeft: "1px solid hsl(var(--border))" }}>
                             {c.sources.slice(0, 8).map((src) => (
-                              <li key={src.label} className="flex justify-between"><span style={{ color: "hsl(var(--foreground))" }}>{src.label}</span><span style={{ color: "hsl(var(--muted-foreground))" }}>{src.visitors} · {src.hits} views</span></li>
+                              <li key={src.label} className="flex justify-between"><span style={{ color: "hsl(var(--foreground))" }}>{src.label}</span><span style={{ color: "hsl(var(--muted-foreground))" }}>{src.hits}</span></li>
                             ))}
                           </ul>
                         )}
@@ -513,7 +498,7 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
 
             <Panel title="Read depth" loading={loading}>
               {engagement.depth.views === 0 ? (
-                <Empty>How far down the page people reach; arrives with the first engaged view.</Empty>
+                <Empty>No read depth in this window. The site stopped saving it in January 2027.</Empty>
               ) : (
                 <ul className="space-y-2 font-body text-xs mb-3">
                   {([["Started", 25, engagement.depth.reached25], ["Halfway", 50, engagement.depth.reached50], ["Most of it", 75, engagement.depth.reached75], ["To the end", 100, engagement.depth.reached100]] as Array<[string, number, number]>).map(([label, mark, pct]) => (
@@ -524,11 +509,6 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   ))}
                 </ul>
               )}
-              <ul className="space-y-2 font-body text-xs">
-                <li className="flex justify-between"><span style={{ color: "hsl(var(--muted-foreground))" }}>Unique visitors</span><span style={{ color: "hsl(var(--foreground))" }}>{visitorDepth.total_visitors}</span></li>
-                <li className="flex justify-between"><span style={{ color: "hsl(var(--muted-foreground))" }}>Read 2+ pages</span><span style={{ color: "hsl(var(--foreground))" }}>{visitorDepth.multi_page_visitors}</span></li>
-                <li className="flex justify-between"><span style={{ color: "hsl(var(--muted-foreground))" }}>Avg pages / visitor</span><span style={{ color: "hsl(var(--foreground))" }}>{visitorDepth.avg_pages_per_visitor}</span></li>
-              </ul>
             </Panel>
           </div>
         </div>
@@ -541,13 +521,13 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
               <MiniList title="Devices" rows={detailDevices} />
               <MiniList title="Countries" rows={detailCountries} />
               <div>
-                <h4 className="font-body text-[10px] uppercase tracking-wider mb-2" style={{ color: "hsl(var(--muted-foreground))" }}>Daily views</h4>
+                <h4 className="font-body text-[10px] uppercase tracking-wider mb-2" style={{ color: "hsl(var(--muted-foreground))" }}>Daily openings</h4>
                 {detailTrend.length === 0 ? <Empty>No data.</Empty> : (
                   <ul className="space-y-1 max-h-[160px] overflow-y-auto">
                     {detailTrend.map((d) => (
                       <li key={d.day} className="flex justify-between font-body text-xs">
                         <span style={{ color: "hsl(var(--muted-foreground))" }}>{d.day}</span>
-                        <span style={{ color: "hsl(var(--foreground))" }}>{d.views} · {d.unique_visitors}u</span>
+                        <span style={{ color: "hsl(var(--foreground))" }}>{d.views}</span>
                       </li>
                     ))}
                   </ul>
@@ -559,22 +539,6 @@ const AdminInsights = ({ embedded = false }: { embedded?: boolean } = {}) => {
             </button>
           </Panel>
         )}
-
-        {/* Where visitors go next */}
-        <Panel title="Where they go next" loading={loading}>
-          {transitions.length === 0 ? <Empty>Not enough multi-page sessions yet.</Empty> : (
-            <ul className="space-y-1.5">
-              {transitions.map((t) => (
-                <li key={`${t.from_path}->${t.to_path}`} className="flex items-center gap-2 font-body text-xs">
-                  <span className="px-1.5 py-0.5 rounded truncate max-w-[38%]" style={{ backgroundColor: "hsl(var(--muted))", color: "hsl(var(--foreground))" }}>{t.from_path}</span>
-                  <ChevronRight size={11} style={{ color: "hsl(var(--muted-foreground))" }} />
-                  <span className="px-1.5 py-0.5 rounded truncate max-w-[38%]" style={{ backgroundColor: "hsl(var(--admin-accent) / 0.18)", color: "hsl(var(--foreground))" }}>{t.to_path}</span>
-                  <span className="ml-auto" style={{ color: "hsl(var(--muted-foreground))" }}>{t.transitions}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
 
         {/* Path to Lead */}
         <Panel title="Path to a lead" loading={loading}>

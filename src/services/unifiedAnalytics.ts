@@ -102,29 +102,6 @@ export const countAnalyticsRows = async (filters: AnalyticsRangeFilter) => {
 const ROW_CAP = 5000;
 
 /**
- * Count distinct human visitors in the window. We approximate "unique"
- * by counting distinct `visitor_id`s when present, falling back to
- * distinct `ip_hash` for anonymous-while-not-consented rows.
- *
- * @returns approximate unique-visitor count
- */
-export const countUniqueHumanVisitors = async (filters: AnalyticsRangeFilter) => {
-  const humanFilters: AnalyticsRangeFilter = { ...filters, trafficType: "human" };
-  const base = supabase
-    .from("unified_analytics_logs")
-    .select("visitor_id, ip_hash");
-  const { data, error } = await applyAnalyticsFilters(base as never, humanFilters)
-    .limit(ROW_CAP);
-  if (error || !data) return { count: 0, error, truncated: false };
-  const seen = new Set<string>();
-  for (const row of data as Array<{ visitor_id: string | null; ip_hash: string | null }>) {
-    seen.add(row.visitor_id || row.ip_hash || "");
-  }
-  seen.delete("");
-  return { count: seen.size, error: null, truncated: data.length >= ROW_CAP };
-};
-
-/**
  * Group bot hits by entity_name (which doubles as the bot family) and
  * return the leaderboard. Used by both the "AI Mindshare" stat card and
  * the "Bot Leaderboard" panel.
@@ -164,11 +141,10 @@ export const fetchDeviceBrowserBreakdown = async (filters: AnalyticsRangeFilter)
   }
   const deviceMap = new Map<string, number>();
   const browserMap = new Map<string, number>();
-  for (const row of data as Array<{ device: string | null; browser: string | null }>) {
-    const d = row.device || "Unknown";
-    const b = row.browser || "Unknown";
-    deviceMap.set(d, (deviceMap.get(d) ?? 0) + 1);
-    browserMap.set(b, (browserMap.get(b) ?? 0) + 1);
+  // Openings counted since January 2027 hold neither, so they are left out.
+  for (const { device, browser } of data as Array<{ device: string | null; browser: string | null }>) {
+    if (device) deviceMap.set(device, (deviceMap.get(device) ?? 0) + 1);
+    if (browser) browserMap.set(browser, (browserMap.get(browser) ?? 0) + 1);
   }
   const toArr = (m: Map<string, number>) =>
     Array.from(m, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
@@ -255,7 +231,7 @@ export interface JourneyRecord {
 
 /**
  * Count rows in the leads table for the same window — needed to compute
- * the "Conversion Index" stat (leads / unique humans).
+ * the "Conversion Index" stat (leads / page openings).
  */
 export const countLeadsInWindow = async (filters: AnalyticsRangeFilter) => {
   return supabase
@@ -278,28 +254,8 @@ export const countLeadsInWindow = async (filters: AnalyticsRangeFilter) => {
 export interface PageStatRow {
   path: string;
   views: number;
-  unique_visitors: number;
   avg_duration: number | null;
   avg_scroll: number | null;
-}
-
-export interface ReferrerStatRow {
-  label: string;
-  kind: "search" | "campaign" | "direct" | "referral";
-  visits: number;
-  unique_visitors: number;
-}
-
-export interface VisitorDepthRow {
-  total_visitors: number;
-  multi_page_visitors: number;
-  avg_pages_per_visitor: number;
-}
-
-export interface TransitionRow {
-  from_path: string;
-  to_path: string;
-  transitions: number;
 }
 
 export interface LabelCountRow {
@@ -310,10 +266,9 @@ export interface LabelCountRow {
 export interface PageTrendRow {
   day: string;
   views: number;
-  unique_visitors: number;
 }
 
-/** Per-page views / unique visitors / engagement for the filter window. */
+/** Per-page openings and engagement for the filter window. */
 export const fetchPageStats = async (filters: AnalyticsRangeFilter) => {
   const { data, error } = await supabase.rpc("analytics_page_stats", {
     p_since: filters.since,
@@ -323,40 +278,6 @@ export const fetchPageStats = async (filters: AnalyticsRangeFilter) => {
     p_category: filters.category ?? undefined,
   });
   return { data: (data ?? []) as PageStatRow[], error };
-};
-
-/** Where the traffic came from (search engine, campaign, referral, direct). */
-export const fetchReferrerStats = async (filters: AnalyticsRangeFilter) => {
-  const { data, error } = await supabase.rpc("analytics_referrer_stats", {
-    p_since: filters.since,
-    p_until: filters.until,
-    p_traffic: filters.trafficType,
-  });
-  return { data: (data ?? []) as ReferrerStatRow[], error };
-};
-
-/** How many visitors read more than one page, and the average depth. */
-export const fetchVisitorDepth = async (filters: AnalyticsRangeFilter) => {
-  const { data, error } = await supabase.rpc("analytics_visitor_depth", {
-    p_since: filters.since,
-    p_until: filters.until,
-  });
-  const row = (data as VisitorDepthRow[] | null)?.[0] ?? {
-    total_visitors: 0,
-    multi_page_visitors: 0,
-    avg_pages_per_visitor: 0,
-  };
-  return { data: row, error };
-};
-
-/** Most common page-to-page hops (which page leads to which). */
-export const fetchPageTransitions = async (filters: AnalyticsRangeFilter, limit = 12) => {
-  const { data, error } = await supabase.rpc("analytics_page_transitions", {
-    p_since: filters.since,
-    p_until: filters.until,
-    p_limit: limit,
-  });
-  return { data: (data ?? []) as TransitionRow[], error };
 };
 
 /** Drill-down for one page: referrers / devices / browsers / countries. */
@@ -374,7 +295,7 @@ export const fetchPageBreakdown = async (
   return { data: (data ?? []) as LabelCountRow[], error };
 };
 
-/** Daily views / unique visitors for one page. */
+/** Daily openings of one page. */
 export const fetchPageTrend = async (path: string, filters: AnalyticsRangeFilter) => {
   const { data, error } = await supabase.rpc("analytics_page_trend", {
     p_path: path,

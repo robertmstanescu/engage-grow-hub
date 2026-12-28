@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { collectSignals, isDeviceExcluded, isPreviewHost, isTrackableHost, setDeviceExcluded } from "../analyticsGuards";
+import { isDeviceExcluded, isPreviewHost, isTrackableHost, setDeviceExcluded } from "../analyticsGuards";
 import { startEngagement } from "../engagement";
 
 describe("analytics guards", () => {
@@ -24,12 +24,6 @@ describe("analytics guards", () => {
     expect(isDeviceExcluded()).toBe(true);
     setDeviceExcluded(false);
     expect(isDeviceExcluded()).toBe(false);
-  });
-
-  it("collects signals without throwing", () => {
-    const s = collectSignals();
-    expect(typeof s.webdriver).toBe("boolean");
-    expect(Array.isArray(s.screen)).toBe(true);
   });
 });
 

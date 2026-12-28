@@ -1,76 +1,26 @@
 /**
  * Edge Function: track-visitor
  * ──────────────────────────────────────────────────────────────────────────
- * Single beacon endpoint for both human and bot traffic. The client fires
- * one POST per route change; the function:
+ * Counts how often a page is opened, and saves nothing about the person.
  *
- *   1. Inspects the request's User-Agent (NOT anything in the body) to
- *      decide whether the caller is a known crawler / scraper / headless
- *      browser. If so, the row is flagged `is_bot = true` and excluded
- *      from "human" dashboard counts.
- *   2. Extracts country from `CF-IPCountry` (or, in dev/preview, the
- *      `x-forwarded-for` header → falls back to "Unknown").
- *   3. Hashes the IP with a salt for de-duplication without storing PII.
- *   4. Inserts ONE row into `unified_analytics_logs` describing the hit.
+ * The page sends its address and, when one of OUR OWN links brought the
+ * reader, that link's label (`?utm_source=linkedin`). One row is saved:
+ * page, label, machine yes or no, time. Nothing else, whatever a page
+ * sends: pages opened before this change keep sending an ID, a referrer
+ * and device details for a while, and all of that is dropped here.
+ * `src/services/__tests__/pageCount.edge.test.ts` runs this file and
+ * fails if anything more reaches the row.
  *
- * Errors are swallowed and a 200 returned — telemetry must never block
- * page rendering. The client uses `supabase.functions.invoke` so even a
- * 5xx here doesn't propagate to React.
+ * Machine or not is read from the User-Agent header that comes with every
+ * request. Only the answer is kept, never the header.
  *
- * ──────────────────────────────────────────────────────────────────────────
- *  WHY WE GO HARD ON BOT FILTERING (read me, junior dev!)
- * ──────────────────────────────────────────────────────────────────────────
+ * Floods: `analytics_allow_view` in the database counts requests per
+ * address and day in a separate place, under a random key that is thrown
+ * away each day. That code never reaches the row and never counts people.
+ * No limit means no row, so run its SQL before deploying this function.
  *
- * Analytics are USELESS if half the rows come from scrapers. Two specific
- * failure modes inflate "human" counts and pollute every dashboard chart:
- *
- *   1. Scrapers that don't bother spoofing a real browser UA:
- *      `python-requests/2.x`, `curl/8.x`, `Go-http-client`, etc. These are
- *      cheap to detect by substring match. If we don't, every cron-job
- *      hitting our pages bumps "Human Reach".
- *
- *   2. Headless / automation runtimes:
- *      `HeadlessChrome`, `Puppeteer`, `Selenium`, `Playwright`. Marketing
- *      tools, SEO crawlers, and uptime monitors all use these. They look
- *      almost-human if you only check for `Mozilla` so we explicitly
- *      pattern-match the giveaway tokens.
- *
- *   3. Empty User-Agent:
- *      Real browsers ALWAYS send a UA. An empty string is a near-100%
- *      signal of a scripted client (custom HTTP client, network probe,
- *      half-broken integration). We therefore treat empty UA as a bot
- *      with a dedicated label so we can monitor that volume separately.
- *
- * Flagging these as bots doesn't drop the row — it still gets stored, it
- * just goes into the bot bucket so you can audit the volume on the
- * dashboard's "Bot Leaderboard" panel without it skewing humans.
- *
- * ──────────────────────────────────────────────────────────────────────────
- *  DEDUPLICATION HIERARCHY (visitorId vs ip_hash)
- * ──────────────────────────────────────────────────────────────────────────
- *
- * To count "unique humans" the dashboard groups rows by an identity key.
- * That key is computed in `countUniqueHumanVisitors` like this:
- *
- *     identityKey = visitor_id ?? ip_hash
- *
- * `visitor_id` is the PRIMARY source of truth because:
- *   • It's persisted in localStorage on the client, so it survives IP
- *     changes (mobile carriers, VPNs, NAT swaps, switching wifi).
- *   • One person on three networks still maps to ONE visitor_id.
- *
- * `ip_hash` is the FALLBACK. It only matters when:
- *   • The client is too old / too locked-down to give us localStorage
- *     (some privacy modes wipe it on every tab close).
- *   • The very first beacon fires before our React effect has a chance
- *     to mint the visitor_id (rare; we initialise eagerly).
- *
- * It's strictly secondary because IPs are unstable: shared NATs make
- * many people look like one (under-count), and dynamic ISPs make one
- * person look like many (over-count). Using IP as the primary key is
- * how every "30k unique visitors!!!" stat ends up being a lie.
- *
- * @see src/services/analytics.ts for the corresponding client helpers.
+ * Errors are swallowed and a 200 returned: counting must never get in the
+ * way of reading.
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -78,8 +28,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // The service client as createClient(url, key) returns it (untyped schema).
 // deno-lint-ignore no-explicit-any
 type AdminClient = ReturnType<typeof createClient<any, "public", any>>;
-import { countryFromTimezone } from "./tzCountry.ts";
-import { issueEngagementToken, verifyEngagementToken } from "./engagementToken.ts";
+import { addressCode, sourceLabel } from "./pageCount.ts";
 
 // ── CORS — every browser-originating call needs this preflight. ──────────
 const corsHeaders = {
@@ -93,8 +42,8 @@ const corsHeaders = {
  * Master bot list — combines AI crawlers, search engine spiders, SEO
  * scrapers, headless automation runtimes, and generic HTTP clients.
  *
- * ORDER MATTERS for the friendly name only (first match wins). Patterns
- * are case-insensitive. When adding a new entry, prefer the most
+ * The names only document the patterns; no name is saved. Patterns are
+ * case-insensitive. When adding a new entry, prefer the most
  * specific token possible so we don't false-positive real browsers.
  */
 const KNOWN_BOTS: { pattern: RegExp; name: string }[] = [
@@ -180,26 +129,11 @@ const KNOWN_BOTS: { pattern: RegExp; name: string }[] = [
 ];
 
 /**
- * Identify a User-Agent against our master bot list.
- *
- * Special-case: an empty / whitespace-only User-Agent is itself a strong
- * bot signal. Real browsers send something. Empty UA is almost always a
- * scripted client (custom HTTP, half-broken integration, network probe).
- *
- * @param userAgent - Raw `User-Agent` header value
- * @returns Friendly bot name, or `null` for non-bot UAs.
+ * True when the User-Agent belongs to a machine. An empty one counts too:
+ * real browsers always send something.
  */
-function identifyBot(userAgent: string): string | null {
-  // Empty UA → always a bot. We give it a dedicated name so dashboards
-  // can see how much "stealth scraper" volume we get separately from the
-  // chatty named ones.
-  if (!userAgent || userAgent.trim() === "") return "Empty UA Bot";
-
-  for (const { pattern, name } of KNOWN_BOTS) {
-    if (pattern.test(userAgent)) return name;
-  }
-  return null;
-}
+const isBotUserAgent = (userAgent: string): boolean =>
+  userAgent.trim() === "" || KNOWN_BOTS.some(({ pattern }) => pattern.test(userAgent));
 
 /**
  * Normalize a page path so `/services/foo` and `/services/foo/` (same
@@ -213,8 +147,7 @@ function identifyBot(userAgent: string): string | null {
  * trailing slash — because it serves a different job: matching a raw
  * `location.pathname` for the redirects table, not building an SEO
  * canonical URL. Don't reuse that one here.) Duplicated here (rather
- * than imported) because edge functions can't reach into `src/` — see
- * `sanitizeAttribution` above for the same pattern.
+ * than imported) because edge functions can't reach into `src/`.
  */
 function normalizePath(path: string): string {
   let out = path.split("?")[0].split("#")[0].trim();
@@ -280,275 +213,62 @@ function classifyPathCategory(path: string): "blog" | "page" | "manifest" | "oth
   return "other";
 }
 
-/**
- * Hash an IP address with a project-specific salt and truncate to 24 hex
- * chars. Enough entropy to deduplicate within a session, not enough to
- * reverse to the original IP.
- *
- * REMINDER: ip_hash is a SECONDARY dedup key. Always prefer visitor_id
- * (which the client persists in localStorage and re-sends on every
- * beacon) — see the file header for why.
- */
-async function hashIpAddress(ipAddress: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(`${ipAddress}|magiccoffin-analytics-salt`);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.slice(0, 12).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * Coerce an arbitrary string to a max length while preserving UTF-8.
- */
-function truncate(value: unknown, max: number): string {
-  if (typeof value !== "string") return "";
-  return value.length > max ? value.slice(0, max) : value;
-}
-
-/**
- * Coerce an arbitrary client-supplied attribution blob into a flat
- * `Record<string, string>` we can safely store as JSONB. Drops anything
- * that isn't a string, clips long values, and caps the total number of
- * keys so a malicious payload can't bloat the analytics table.
- *
- * Returns `null` for an empty / invalid blob — we want JSONB sparsity.
- */
-const ALLOWED_ATTR_KEYS = new Set([
-  "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
-  "gclid", "fbclid", "landing_path", "referrer", "first_seen_at",
-]);
-function sanitizeAttribution(raw: unknown): Record<string, string> | null {
-  if (!raw || typeof raw !== "object") return null;
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (!ALLOWED_ATTR_KEYS.has(k)) continue;
-    if (typeof v !== "string" || v.trim() === "") continue;
-    out[k] = v.length > 500 ? v.slice(0, 500) : v;
-  }
-  return Object.keys(out).length > 0 ? out : null;
-}
-
-/** Our own environments: never stored, whether they arrive as the page host or as a referrer. */
+/** Our own environments: never stored. The browser names the page's site in `Origin`. */
 const isPreviewHost = (host: string): boolean =>
   /(^|\.)lovable\.(dev|app)$|(^|\.)lovableproject\.com$|^localhost(:\d+)?$|^127\.0\.0\.1(:\d+)?$/i.test(host);
 const hostOf = (url: string): string => {
   try { return new URL(url).host; } catch { return ""; }
 };
 
-/** Signals the browser sent about itself; a scripted browser fails one. */
-const automationFromSignals = (signals: unknown): string | null => {
-  if (!signals || typeof signals !== "object") return null;
-  const s = signals as { webdriver?: boolean; language?: string; screen?: [number, number] };
-  if (s.webdriver === true) return "Automation (webdriver)";
-  if (typeof s.language === "string" && s.language === "") return "Automation (no language)";
-  if (Array.isArray(s.screen) && (s.screen[0] === 0 || s.screen[1] === 0)) return "Automation (no screen)";
-  return null;
-};
-
-/**
- * A human is someone who stayed. A view starts as "No engagement" and is
- * confirmed human by the engagement beacon (≥1 s in the foreground, or a
- * scroll / click / key). Views that never engage remain in the machine
- * bucket, which is where scanners that look like Chrome end up.
- */
-const ENGAGED_MIN_SECONDS = 1;
-const PENDING_LABEL = "No engagement";
-
-async function recordEngagement(body: Record<string, unknown>, supabaseAdmin: AdminClient): Promise<void> {
-  const viewId = truncate(body?.viewId, 64);
-  if (!viewId) return;
-  const seconds = Math.max(0, Math.min(86_400, Number(body?.seconds) || 0));
-  const scrollDepth = Math.max(0, Math.min(100, Math.round(Number(body?.scrollDepth) || 0)));
-  const interacted = body?.interacted === true;
-  const engaged = seconds >= ENGAGED_MIN_SECONDS || interacted;
-  const { data } = await supabaseAdmin
-    .from("unified_analytics_logs")
-    .select("id, duration_seconds, scroll_depth, engaged, entity_name")
-    .eq("view_id", viewId)
-    .maybeSingle();
-  if (!data) return;
-  const row = data as { id: string; duration_seconds: number | null; scroll_depth: number | null; engaged: boolean; entity_name: string | null };
-  const patch: Record<string, unknown> = {
-    duration_seconds: Math.max(row.duration_seconds ?? 0, seconds),
-    scroll_depth: Math.max(row.scroll_depth ?? 0, scrollDepth),
-    engaged: row.engaged || engaged,
-  };
-  if (engaged && row.entity_name === PENDING_LABEL) {
-    patch.is_bot = false;
-    patch.entity_name = "Human";
-  }
-  await supabaseAdmin.from("unified_analytics_logs").update(patch).eq("id", row.id);
-}
+/** Every answer looks the same: whether the view was counted. */
+const answer = (tracked: boolean, status = 200): Response =>
+  new Response(JSON.stringify({ tracked }), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
-  // ── Parse client body. We accept partial bodies so a malformed beacon
-  //    still produces a useful row instead of being dropped. ───────────
-  let pagePath = "/";
-  let clientBrowser = "";
-  let clientDevice = "";
-  let referrer = "";
-  let searchEngine: string | null = null;
-  let visitorId: string | null = null;
-  let attribution: Record<string, string> | null = null;
-  let pageHost = "";
-  let viewId: string | null = null;
-  let engagementToken: string | null = null;
-  let signals: unknown = null;
-  let timezone: string | null = null;
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return answer(false, 405);
+  if (isPreviewHost(hostOf(req.headers.get("origin") || ""))) return answer(false);
 
   try {
-    const body = await req.json();
-    // Second beacon of a view: how long it stayed and how far it read.
-    if (body?.kind === "engagement") {
-      try {
-        const url = Deno.env.get("SUPABASE_URL");
-        const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-        if (!url || !secret || !await verifyEngagementToken(body.viewId, body.engagementToken, secret)) {
-          return new Response(JSON.stringify({ tracked: false }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        }
-        const supabaseAdmin = createClient(url, secret);
-        await recordEngagement(body, supabaseAdmin);
-      } catch (e) {
-        console.error("track-visitor engagement failed:", e);
-      }
-      return new Response(JSON.stringify({ tracked: true, kind: "engagement" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-    pagePath = normalizePath(truncate(body?.pagePath, 500) || "/");
-    pageHost = truncate(body?.host, 200);
-    signals = body?.signals ?? null;
-    timezone = body?.signals?.timezone ? truncate(body.signals.timezone, 64) : null;
-    clientBrowser = truncate(body?.browser, 50);
-    clientDevice = truncate(body?.device, 30);
-    referrer = truncate(body?.referrer, 500);
-    searchEngine = body?.searchEngine ? truncate(body.searchEngine, 50) : null;
-    // visitor_id is the PRIMARY dedup key — see file header. We accept up
-    // to 64 chars to fit a UUID v4 (36 chars) plus any future namespace.
-    visitorId = body?.visitorId ? truncate(body.visitorId, 64) : null;
-    // Epic 4 / US 4.1 — marketing attribution snapshot from the client.
-    // We accept whatever keys the client sends but coerce values to
-    // strings of bounded length so a malicious 4MB blob can't pollute
-    // the analytics table.
-    attribution = sanitizeAttribution(body?.attribution);
-  } catch {
-    // Empty body is fine — fall back to defaults.
-  }
+    const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+    // Reading time from a page opened before the change: no longer kept.
+    if (body?.kind === "engagement") return answer(false);
 
-  // ── Identify caller from HEADERS (never trust the body for this). ─────
-  // Our own environments never make it into the table.
-  if ((pageHost && isPreviewHost(pageHost)) || (referrer && isPreviewHost(hostOf(referrer)))) {
-    return new Response(JSON.stringify({ tracked: false, reason: "preview" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-  }
-  const userAgent = req.headers.get("user-agent") || "";
-  const detectedBotName = identifyBot(userAgent) ?? automationFromSignals(signals);
-  const isBot = !!detectedBotName;
-
-  // Country: Cloudflare adds CF-IPCountry on every request that goes
-  // through their network. In Supabase Edge (Deno Deploy) this header
-  // is also populated for real production traffic. Local dev returns
-  // "Unknown" which is the right behaviour.
-  // Country: an edge header when one exists (never the case when the
-  // browser talks to Supabase directly), otherwise the browser's own time
-  // zone mapped to a country. No address is looked up or stored.
-  const headerCountry = req.headers.get("cf-ipcountry") || req.headers.get("x-vercel-ip-country") || null;
-  const tzCountry = headerCountry ? null : countryFromTimezone(timezone);
-  const country = headerCountry ?? tzCountry;
-  const countrySource = headerCountry ? "header" : tzCountry ? "timezone" : null;
-
-  const ipAddress =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "";
-
-  try {
     const url = Deno.env.get("SUPABASE_URL");
     const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !secret) throw new Error("Analytics is not configured");
     const supabaseAdmin = createClient(url, secret);
-    // Collapse CmsPage's bare-slug route alias (see canonicalizeCmsAlias
-    // above) before this path gets categorised/stored/throttled on.
-    pagePath = await canonicalizeCmsAlias(pagePath, supabaseAdmin);
-    const ipHash = ipAddress ? await hashIpAddress(ipAddress) : null;
 
-    // ── Throttle: abuse/cost protection, NOT accuracy filtering ─────────
-    // This endpoint is public, unauthenticated, and wildcard-CORS, so it
-    // can be hit directly (no SPA, no beacon pacing) by a scripted flood.
-    // is_bot already handles accuracy (keeping scrapers out of "human"
-    // counts); this just caps insert volume so a burst can't run up our
-    // database costs. The threshold is generous — legitimate SPA
-    // route-change beacons can legitimately fire several times in quick
-    // succession — and prefers visitor_id over ip_hash as the identity
-    // key, matching the dedup hierarchy described in the file header.
-    const throttleKey = visitorId ?? ipHash;
-    let throttled = false;
-    if (throttleKey) {
-      const identityColumn = visitorId ? "visitor_id" : "ip_hash";
-      const windowStart = new Date(Date.now() - 60_000).toISOString();
-      const { count } = await supabaseAdmin
-        .from("unified_analytics_logs")
-        .select("id", { count: "exact", head: true })
-        .eq(identityColumn, throttleKey)
-        .gte("created_at", windowStart);
-      throttled = (count ?? 0) >= 30;
-    }
+    const ipAddress =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "";
+    const { data: allowed, error: limitError } = await supabaseAdmin.rpc("analytics_allow_view", {
+      p_address_code: await addressCode(ipAddress, secret),
+    });
+    if (limitError) throw limitError;
+    if (allowed !== true) return answer(false);
 
-    // Fleet rule: one address and one browser string minting many fresh
-    // visitor ids in a day is a scanner, however human its string looks.
-    let fleet = false;
-    if (!isBot && ipHash) {
-      // The database answers yes or no; no analytics rows or visitor
-      // identifiers are read back into this public function.
-      const { data: isFleet, error: fleetError } = await supabaseAdmin.rpc("analytics_is_fleet", {
-        p_ip_hash: ipHash,
-        p_user_agent: userAgent.slice(0, 500),
-        p_visitor_id: visitorId,
-      });
-      fleet = !fleetError && isFleet === true;
-    }
-    const label = detectedBotName ?? (fleet ? "Fleet (fresh ids)" : PENDING_LABEL);
-    if (!throttled) {
-      // The caller cannot choose an existing view and obtain its capability.
-      const issuedViewId = crypto.randomUUID();
-      const { error } = await supabaseAdmin.from("unified_analytics_logs").insert({
-        is_bot: isBot || fleet || label === PENDING_LABEL,
-        entity_name: label,
-        view_id: issuedViewId,
-        engaged: false,
-        timezone,
-        path: pagePath,
-        category: classifyPathCategory(pagePath),
-        referrer: referrer || null,
-        search_engine: searchEngine,
-        browser: clientBrowser || null,
-        device: clientDevice || null,
-        country,
-        country_source: countrySource,
-        visitor_id: visitorId,
-        user_agent: userAgent.slice(0, 500),
-        ip_hash: ipHash,
-        source: "client",
-        attribution,
-      });
-      if (error) throw error;
-      viewId = issuedViewId;
-      engagementToken = await issueEngagementToken(issuedViewId, secret);
-    }
-  } catch (insertError) {
-    console.error("track-visitor insert failed:", insertError);
-    // Still 200 — analytics must not affect the visitor's experience.
+    const sentPath = typeof body?.pagePath === "string" ? body.pagePath.slice(0, 500) : "/";
+    const path = await canonicalizeCmsAlias(normalizePath(sentPath), supabaseAdmin);
+    const label = sourceLabel(body?.source);
+    const isMachine = isBotUserAgent(req.headers.get("user-agent") || "");
+
+    const { error } = await supabaseAdmin.from("unified_analytics_logs").insert({
+      path,
+      category: classifyPathCategory(path),
+      is_bot: isMachine,
+      entity_name: isMachine ? "Machine" : "Human",
+      source: "client",
+      attribution: label ? { utm_source: label } : null,
+    });
+    if (error) throw error;
+    return answer(true);
+  } catch (e) {
+    console.error("track-visitor failed:", e);
+    return answer(false);
   }
-
-  return new Response(
-    JSON.stringify({ tracked: viewId !== null, isBot, entityName: detectedBotName ?? PENDING_LABEL, viewId, engagementToken }),
-    { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-  );
 });

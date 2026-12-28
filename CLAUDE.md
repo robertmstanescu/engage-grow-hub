@@ -168,15 +168,23 @@ Rules that are easy to get wrong:
   (`seoChecks`: each check has label, detail, why, fix). The search title
   check measures the FULL title Google shows (`buildPageTitle` adds
   " | The Magic Coffin"), so the typed part may be 41 characters at most.
-- Analytics: the beacon (`hooks/useAnalyticsBeacon.ts`) fires only on
-  the production hosts (`services/analyticsGuards.ts`), never for a
-  device flagged "Exclude this device", and sends a `viewId` plus
-  browser signals; `services/engagement.ts` reports foreground seconds,
-  scroll depth and interaction on hide/pagehide/route change. In
-  `track-visitor` a view starts as "No engagement" (is_bot = true) and
-  becomes Human only when its engagement beacon arrives; previews are
-  dropped; a fleet (>5 fresh visitor ids from one address + browser
-  string in a day) is a bot. Do not count raw page views as humans.
+- Counting page openings (`hooks/useAnalyticsBeacon.ts`,
+  `services/pageCount.ts`) happens before any choice, so it may hold only
+  the page address without its query and the label of our own link
+  (`utm_source`, from the short `SOURCE_LABELS` list, kept in the site and
+  in `track-visitor/pageCount.ts`). It is sent once the page has been in
+  front of the reader for one second, only on the production hosts, and
+  never for a device flagged "Exclude this device". `track-visitor` saves
+  page, label, machine yes or no and time, whatever a page sends: no ID,
+  no address code, no browser name, no referrer, nothing about the device.
+  `pageCount.edge.test.ts` runs the real function and fails if more gets
+  through. Anything more needs the visitor's yes first. Insights counts
+  openings, never people; do not bring back "unique visitors".
+  The flood limit lives apart in `analytics_allow_view`
+  (`docs/analytics/2027-01_page-count_database.sql`), forgets addresses
+  every day and must exist before the function is deployed.
+- The booking calendar loads from Google only after a click on "Show the
+  calendar" (`ContactRow`). Never load it on scroll or on page load.
 - Every hero carries a "plain answer" (`content.answer`, edited on the
   hero block and under Insights → SEO checks, Home included): one or two
   plain sentences that say what the page is, for whom and how the work
@@ -228,9 +236,7 @@ Rules that are easy to get wrong:
   public table query; it returns only the destination and status.
 - Security: public CMS sections are allowlisted, reusable blocks require
   a live published reference, and icon catalogues/listings are admin-only.
-  Metered picture and SEO helpers verify admin sessions. Analytics engagement
-  uses the server-issued view receipt in `services/trackedEngagement.ts`;
-  never accept a caller-chosen view identifier alone as permission to update.
+  Metered picture and SEO helpers verify admin sessions.
 - `bun.lock` is the lockfile. Use `bun add` / `bun remove` for
   dependency changes so CI's `--frozen-lockfile` install passes.
 - `npm run build` rewrites `public/sitemap.xml`, `public/llms.txt` and
@@ -263,7 +269,7 @@ Rules that are easy to get wrong:
   hero's "In short" strip has the same fluid room above as below
   (`.answer-strip-wrap`).
 - The site sends no visitor email: contact is the Google Calendar booking
-  block (`ContactRow`: embedded calendar, no inner scroll, plus a
+  block (`ContactRow`: a calendar shown on request, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no
   newsletter/sign-up boxes, contacts or campaigns. Never add an email
   form back. Admin login emails (auth-email-hook + process-email-queue)

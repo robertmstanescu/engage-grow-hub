@@ -235,25 +235,31 @@ related-service card. The builder does not show it on saved rows.
 
 ## Analytics
 
-`unified_analytics_logs` is written only by the edge function
-`track-visitor`. The client (`hooks/useAnalyticsBeacon.ts`) beacons from
-production hosts only (`services/analyticsGuards.ts`), never for an
-excluded device or a logged-in admin, and sends a `viewId` plus browser
-signals; `services/engagement.ts` reports foreground seconds, scroll
-depth and interaction when the tab hides, on pagehide and on route
-change. The function drops previews, inserts a view as "No engagement"
-(a bot until it engages), flips it to Human on the engagement beacon,
-flags automation signals, Lighthouse strings and fleets, and derives
-the country from the browser time zone (`tzCountry.ts`). The dashboard
-(`src/pages/AdminInsights.tsx`) reads through `services/engagementStats.ts`
-(median time, read depth) and `services/channels.ts` (Search / Social /
-Referral / Direct, counted in people).
+The site counts how often a page is opened and saves nothing about the
+person. `hooks/useAnalyticsBeacon.ts` sends one message per page to the
+edge function `track-visitor`, after the page has been visible for one
+second: the page address and, if our own link brought the reader, its
+label (`services/pageCount.ts`). It sends nothing for the admin, a
+logged-in admin, an excluded device, a preview host
+(`services/analyticsGuards.ts`) or a browser that says a machine runs it.
 
-Security: the view endpoint creates a random view identifier and signs a
-short-lived engagement capability. `services/trackedEngagement.ts` keeps
-the receipt in that view's memory and queues engagement until it arrives;
-hide, pagehide and route changes share this path. The function verifies
-the capability before any privileged analytics update.
+The function reads the User-Agent header to decide machine or not, keeps
+only that answer and writes one row to `unified_analytics_logs`. Every
+other field a page sends is dropped, so pages opened before this change
+cannot slip an ID through. `services/__tests__/pageCount.edge.test.ts`
+runs the real function against a pretend database to hold that line.
+`llms-txt` logs the crawler's name and the file, without address or
+User-Agent.
+
+Floods are stopped by `analytics_allow_view` (1,000 openings per address
+and day) in two tables of its own, with a random key that changes daily.
+Its SQL is `docs/analytics/2027-01_page-count_database.sql`; run it before
+deploying the function, which saves nothing without it.
+
+The dashboard (`src/pages/AdminInsights.tsx`) counts openings.
+`services/channels.ts` reads the link label first and the referrer of
+older rows second. Country, device, time and read depth exist only on
+rows from before the change.
 
 Public site content is allowlisted, and public reusable blocks are limited
 to references in live published content. Icon catalogues and icon storage
