@@ -119,10 +119,16 @@ describe("track-visitor without a yes", () => {
     expect(fn.rows[0].attribution).toBeNull();
   });
 
-  it.each([["HeadlessChrome/143.0"], ["GPTBot/1.2"], [""]])("keeps only the answer 'machine' for %s", async (agent) => {
+  it.each([
+    ["Mozilla/5.0 (X11) HeadlessChrome/143.0", "HeadlessChrome"],
+    ["Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)", "GPTBot (OpenAI)"],
+    ["secret-crawler of Anna", "Generic crawler"],
+    ["", "Machine"],
+  ])("names the machine from our own list only: '%s'", async (agent, name) => {
     const fn = edge("track-visitor");
     await fn.call(post({ pagePath: "/" }, { "user-agent": agent }));
-    expect(fn.rows[0]).toMatchObject({ is_bot: true, entity_name: "Machine" });
+    expect(fn.rows[0]).toMatchObject({ is_bot: true, entity_name: name });
+    expect(JSON.stringify(fn.rows)).not.toMatch(/Mozilla|openai\.com|Anna/);
   });
 
   it("ignores reading time sent by pages opened before the change", async () => {
@@ -144,6 +150,19 @@ describe("track-visitor without a yes", () => {
     expect(fn.calls.map((c) => c.fn)).toEqual(["analytics_allow_view"]);
     expect(JSON.stringify(fn.calls)).not.toContain(ADDRESS);
     expect(await response.json()).toEqual({ tracked: true });
+  });
+
+  it("does not let a caller escape the limit with an invented address", async () => {
+    const codeFor = async (headers: Record<string, string>) => {
+      const fn = edge("track-visitor");
+      await fn.call(post({ pagePath: "/" }, headers));
+      return fn.calls[0].args.p_address_code;
+    };
+    const real = await codeFor({});
+    expect(await codeFor({ "x-forwarded-for": `1.1.1.1, ${ADDRESS}` })).toBe(real);
+    expect(await codeFor({ "x-forwarded-for": "2.2.2.2", "cf-connecting-ip": ADDRESS })).toBe(real);
+    expect(await codeFor({ "x-real-ip": "3.3.3.3" })).toBe(real);
+    expect(await codeFor({ "x-forwarded-for": "198.51.100.9" })).not.toBe(real);
   });
 
   it("stops at the flood limit, and also when the limit cannot be checked", async () => {

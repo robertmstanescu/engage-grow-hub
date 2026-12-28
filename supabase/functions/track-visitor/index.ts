@@ -5,14 +5,15 @@
  *
  * The page sends its address and, when one of OUR OWN links brought the
  * reader, that link's label (`?utm_source=linkedin`). One row is saved:
- * page, label, machine yes or no, time. Nothing else, whatever a page
+ * page, label, person or which machine, time. Nothing else, whatever a page
  * sends: pages opened before this change keep sending an ID, a referrer
  * and device details for a while, and all of that is dropped here.
  * `src/services/__tests__/pageCount.edge.test.ts` runs this file and
  * fails if anything more reaches the row.
  *
  * Machine or not is read from the User-Agent header that comes with every
- * request. Only the answer is kept, never the header.
+ * request. Only the answer is kept, with the crawler's name when it is on
+ * our own list ("GPTBot"), never the header itself.
  *
  * Floods: `analytics_allow_view` in the database counts requests per
  * address and day in a separate place, under a random key that is thrown
@@ -42,7 +43,7 @@ const corsHeaders = {
  * Master bot list — combines AI crawlers, search engine spiders, SEO
  * scrapers, headless automation runtimes, and generic HTTP clients.
  *
- * The names only document the patterns; no name is saved. Patterns are
+ * The first match names the machine in Insights. Patterns are
  * case-insensitive. When adding a new entry, prefer the most
  * specific token possible so we don't false-positive real browsers.
  */
@@ -129,11 +130,21 @@ const KNOWN_BOTS: { pattern: RegExp; name: string }[] = [
 ];
 
 /**
- * True when the User-Agent belongs to a machine. An empty one counts too:
- * real browsers always send something.
+ * The machine's name from the list above, or null for a person's browser.
+ * An empty User-Agent is a machine too: real browsers always send one.
  */
-const isBotUserAgent = (userAgent: string): boolean =>
-  userAgent.trim() === "" || KNOWN_BOTS.some(({ pattern }) => pattern.test(userAgent));
+const machineName = (userAgent: string): string | null =>
+  userAgent.trim() === "" ? "Machine" : KNOWN_BOTS.find(({ pattern }) => pattern.test(userAgent))?.name ?? null;
+
+/**
+ * The caller's address, for the flood limit only. Cloudflare sets
+ * `cf-connecting-ip` and adds the real address at the END of
+ * `x-forwarded-for`; anything before it can be made up by the caller.
+ */
+const callerAddress = (headers: Headers): string =>
+  headers.get("cf-connecting-ip")?.trim() ||
+  headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
+  "";
 
 /**
  * Normalize a page path so `/services/foo` and `/services/foo/` (same
@@ -242,12 +253,8 @@ Deno.serve(async (req) => {
     if (!url || !secret) throw new Error("Analytics is not configured");
     const supabaseAdmin = createClient(url, secret);
 
-    const ipAddress =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "";
     const { data: allowed, error: limitError } = await supabaseAdmin.rpc("analytics_allow_view", {
-      p_address_code: await addressCode(ipAddress, secret),
+      p_address_code: await addressCode(callerAddress(req.headers), secret),
     });
     if (limitError) throw limitError;
     if (allowed !== true) return answer(false);
@@ -255,13 +262,13 @@ Deno.serve(async (req) => {
     const sentPath = typeof body?.pagePath === "string" ? body.pagePath.slice(0, 500) : "/";
     const path = await canonicalizeCmsAlias(normalizePath(sentPath), supabaseAdmin);
     const label = sourceLabel(body?.source);
-    const isMachine = isBotUserAgent(req.headers.get("user-agent") || "");
+    const machine = machineName(req.headers.get("user-agent") || "");
 
     const { error } = await supabaseAdmin.from("unified_analytics_logs").insert({
       path,
       category: classifyPathCategory(path),
-      is_bot: isMachine,
-      entity_name: isMachine ? "Machine" : "Human",
+      is_bot: machine !== null,
+      entity_name: machine ?? "Human",
       source: "client",
       attribution: label ? { utm_source: label } : null,
     });

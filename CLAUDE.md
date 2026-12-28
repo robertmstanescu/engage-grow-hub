@@ -175,8 +175,8 @@ Rules that are easy to get wrong:
   in `track-visitor/pageCount.ts`). It is sent once the page has been in
   front of the reader for one second, only on the production hosts, and
   never for a device flagged "Exclude this device". `track-visitor` saves
-  page, label, machine yes or no and time, whatever a page sends: no ID,
-  no address code, no browser name, no referrer, nothing about the device.
+  page, label, person or machine (a crawler by its name from `KNOWN_BOTS`,
+  never its own text) and time, whatever a page sends: no ID, no address code, no browser name, no referrer, nothing about the device.
   `pageCount.edge.test.ts` runs the real function and fails if more gets
   through. Anything more needs the visitor's yes first. Insights counts
   openings, never people; do not bring back "unique visitors".

@@ -244,7 +244,7 @@ logged-in admin, an excluded device, a preview host
 (`services/analyticsGuards.ts`) or a browser that says a machine runs it.
 
 The function reads the User-Agent header to decide machine or not, keeps
-only that answer and writes one row to `unified_analytics_logs`. Every
+only that answer (a crawler by its name from our own list) and writes one row to `unified_analytics_logs`. Every
 other field a page sends is dropped, so pages opened before this change
 cannot slip an ID through. `services/__tests__/pageCount.edge.test.ts`
 runs the real function against a pretend database to hold that line.
@@ -252,7 +252,8 @@ runs the real function against a pretend database to hold that line.
 User-Agent.
 
 Floods are stopped by `analytics_allow_view` (1,000 openings per address
-and day) in two tables of its own, with a random key that changes daily.
+and day; the address comes from `cf-connecting-ip`, else the last part of
+`x-forwarded-for`) in two tables of its own, with a random key that changes daily.
 Its SQL is `docs/analytics/2027-01_page-count_database.sql`; run it before
 deploying the function, which saves nothing without it.
 
