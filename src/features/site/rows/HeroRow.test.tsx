@@ -27,14 +27,14 @@ const draw = (content: Record<string, unknown>) =>
   );
 
 describe("HeroRow In short strip", () => {
-  it("leaves fluid room above the strip, matching the room below", () => {
+  it("keeps the same gap above the strip as between rows", () => {
     const { container } = draw({ title_lines: ["Hi"], answer: "A plain answer.", answer_strip: true });
     const wrapper = container.querySelector("[data-answer-strip]")?.parentElement as HTMLElement;
     expect(wrapper.classList.contains("answer-strip-wrap")).toBe(true);
     // jsdom drops clamp() from inline styles, so the rule lives in CSS.
     const rule = /\.answer-strip-wrap\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
-    expect(rule).toContain("margin-top: clamp(24px, 3vw, 40px)");
-    expect(rule).toContain("padding-bottom: clamp(24px, 3vw, 40px)");
+    expect(rule).toContain("margin-top: calc(2 * var(--row-half))");
+    expect(rule).toContain("padding-bottom: 0");
   });
 
   it("draws no strip when it is off", () => {

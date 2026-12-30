@@ -2439,26 +2439,36 @@ ol.checklist > li::before {
 .tmc-zoom-btn:hover:not(:disabled) { background: hsl(var(--primary) / .08); }
 .tmc-zoom-btn:disabled { opacity: .4; cursor: default; }
 
-/* ── Space above and below a row (Style ▸ Space). The page rhythm is
-      `py-row-fluid`; a row can ask for less, as the canvas does for a
-      section that follows another one. ── */
-/* "lead" is the first row of a page: the navigation's own zone, then the
-   canvas gap under it. The Style tab offers it on a hero only
-   ("Under menu"). */
-section.snap-section[data-space-top="lead"] { padding-top: calc(90px + clamp(40px, 5vw, 72px)); }
-section.snap-section[data-space-top="mid"] { padding-top: clamp(64px, 7vw, 112px); }
-section.snap-section[data-space-bottom="mid"] { padding-bottom: clamp(64px, 7vw, 112px); }
-section.snap-section[data-space-top="near"] { padding-top: clamp(48px, 5vw, 80px); }
-section.snap-section[data-space-bottom="near"] { padding-bottom: clamp(48px, 5vw, 80px); }
-section.snap-section[data-space-top="tight"] { padding-top: clamp(40px, 4vw, 64px); }
-section.snap-section[data-space-top="none"] { padding-top: 0; }
-section.snap-section[data-space-bottom="tight"] { padding-bottom: clamp(40px, 4vw, 64px); }
-section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
+/* ── One rhythm between rows (owner, 30 Dec 2026: even space
+      throughout). Every row keeps the same room above and below, so the
+      gap between any two is twice --row-half, everywhere. A row's saved
+      mid / near / tight / none space is ignored. `:where` keeps this below
+      columns that space their own rows (.case-body, .document-card). ── */
+:root { --row-half: clamp(40px, 4vw, 64px); --lead-top: clamp(96px, 12vh, 144px); }
+section.snap-section:where(:not(.scope-hero)) { padding-top: var(--row-half); padding-bottom: var(--row-half); }
+/* "lead" is the first row of a page: just clear of the menu. */
+section.snap-section[data-space-top="lead"] { padding-top: var(--lead-top); }
+
+/* ── The hero with a side picture fits one screen (owner, 30 Dec 2026):
+      headline, text, buttons and price line show without scrolling, and
+      the picture is as tall as the words. ── */
+.scope-hero.hero-half-bleed { min-height: 0; }
+.hero-half-copy { padding: clamp(32px, 5vw, 80px) clamp(16px, 5vw, 64px) clamp(48px, 6vw, 96px) var(--page-gutter); }
+@media (max-width: 1023px) {
+  :root { --lead-top: 88px; }
+  .hero-half-copy { padding-top: 12px; }
+}
+@media (min-width: 1024px) {
+  .scope-hero.hero-half-bleed { min-height: min(800px, calc(100svh - var(--lead-top) - 20px)); }
+  .hero-half-bleed .hero-half-body { flex: 1 0 auto; }
+  .hero-half-bleed .hero-half-copy { padding-block: clamp(4px, 1vh, 48px); gap: clamp(10px, 1.5vh, 28px); }
+  .hero-hug > div:first-child { gap: clamp(10px, 1.8vh, 28px); }
+}
 
 /* ── Deep proof band (artboard Main, "Track record"): one deep plum panel
       wider than the column, a gold rule beside each number. ── */
 .proof-deep {
-  margin: clamp(40px, 5vw, 72px) clamp(16px, 3vw, 48px) 0;
+  margin: 0 clamp(16px, 3vw, 48px);
   padding: clamp(48px, 5vw, 72px) clamp(24px, 5vw, 80px);
   border-radius: 32px;
   background: hsl(var(--deep));
@@ -2761,7 +2771,7 @@ section.snap-section[data-space-bottom="none"] { padding-bottom: 0; }
 /* "In short" strip under a hero: the same fluid room above as below, so
    it never sits on the hero picture (owner, 4 Dec 2026: 6px was "very
    close and I don't like it"). */
-.answer-strip-wrap { margin-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
+.answer-strip-wrap { margin-top: calc(2 * var(--row-half)); padding-bottom: 0; }
 
 /* Work showcase (owner, 4 Dec 2026): one large card on the left, four
    small ones in a 2x2 grid on the right, the same height. Each card is
@@ -3298,20 +3308,34 @@ section.snap-section .contact-title[data-row-part="title"] {
    links stay easy to read over any row. */
 .lg-light[data-solid="true"] { background: var(--lg-light-bg-solid); }
 /* The menu bar is more see-through than other glass (a strong blur keeps
-   its links readable) and the services dropdown nearly solid, so its
-   links never mix with the row behind (owner, 25 Nov 2026). */
+   its links readable). The blur sits on a layer behind the bar, not on
+   the bar itself, so the dropdown inside it can blur the page too. */
 .nav-bar.lg-light {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.3));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.nav-bar.lg-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   -webkit-backdrop-filter: blur(32px) saturate(180%);
   backdrop-filter: blur(32px) saturate(180%);
 }
 .nav-bar.lg-light[data-solid="true"] { background: linear-gradient(180deg, rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.52)); }
+/* The dropdown is a little see-through and tinted, so the solid white
+   pill under the pointer stands out (owner, 30 Dec 2026). The heavy blur
+   stops the words behind from showing through. */
 [data-nav-dropdown].lg-light {
-  /* Fully solid: even 3% see-through let the words behind ghost through. */
-  background: #fff;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: rgb(228 213 235 / 0.78);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
 }
+[data-nav-dropdown] .nav-sub:hover,
+[data-nav-dropdown] .nav-sub:focus-visible,
+[data-nav-dropdown] .nav-sub[data-active="true"] { background: #fff; }
 .btn-ghost-ink:hover,
 .work-pill:hover,
 .work-select:hover,

@@ -269,9 +269,8 @@ const ImageTextRow = memo(({ row, rowIndex, align = "center", vAlign = "middle" 
       <RowSection
         row={row}
         vAlign={vAlign}
-        bleed
         innerRef={(el) => { (ref as React.MutableRefObject<HTMLElement | null>).current = el; }}
-        style={{ padding: "clamp(24px, 3vw, 48px) clamp(16px, 3vw, 48px)" }}
+        style={{ paddingInline: "clamp(16px, 3vw, 48px)" }}
       >
         <div
           className="lg-dark relative z-10 w-full flex flex-wrap items-end text-left"

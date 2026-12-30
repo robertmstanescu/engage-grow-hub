@@ -258,10 +258,11 @@ Rules that are easy to get wrong:
   covers the whole card so white text stays AA). The prerender prints
   all five with title, summary and link
   (`workShowcaseCards`). Service pages keep `work_teaser`.
-  Home keeps one rhythm (owner, 4 Dec 2026): every row after the hero
-  has `spaceTop` and `spaceBottom` "tight", so section gaps match; the
-  hero's "In short" strip has the same fluid room above as below
-  (`.answer-strip-wrap`).
+  One rhythm on every page (owner, 30 Dec 2026): each row has
+  `--row-half` above and below (`src/index.css`), the "In short" strip
+  included; a row's saved `spaceTop`/`spaceBottom` is ignored and there
+  is no Space control. A hero with a side picture fits one screen, the
+  picture as tall as the words; `--lead-top` is the room under the menu.
 - The site sends no visitor email: contact is the Google Calendar booking
   block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no

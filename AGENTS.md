@@ -15,3 +15,4 @@
 - The administrator-status function checks only the current account (or trusted service requests), so callers cannot enumerate other accounts.
 - Scheduled blog updates retain their migration contract in the service's client type while database-generated definitions lag; never hand-edit generated integration files to repair this mismatch.
 - Count visits in the database (one per person per 24 hours; `analytics_record_view`) and keep identifiers only after analytics consent in `lib/consent.ts`, so reports never depend on device storage and every page shares one consent answer.
+- Row spacing comes from the single rhythm in `src/index.css` (`--row-half`), never per row or from saved row settings, so gaps stay even on every page.

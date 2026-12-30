@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fit the top section on a laptop screen, one even gap between rows, softer menu dropdown (30 Dec 2026, not published)
+
 - [ ] Accurate visitor numbers, returning people and a clearer cookie banner (plan approved 30 Dec 2026)
   - [x] New counting: one visit per person per 24 hours, nothing identifying before "Accept all" (counting service deployed)
   - [x] Wide bottom cookie banner (code only)
