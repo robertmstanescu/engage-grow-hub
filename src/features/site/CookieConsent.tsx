@@ -1,7 +1,8 @@
 /**
  * CookieConsent — the wide bottom banner and the Cookie settings panel
- * (owner, 30 Dec 2026). "Only necessary" and "Accept all" are the same size
- * and colour; nothing is switched on by ignoring it. The answer lives in
+ * (owner, 30 Dec 2026). "Only necessary" and "Accept all" are the same size,
+ * both solid, in two brand colours; nothing is switched on by ignoring it.
+ * Everything starts on the page title's left edge (`.consent-inner`). The answer lives in
  * `lib/consent.ts`, which also tells Google Consent Mode, so Lovable's
  * analytics follows it. The footer's "Cookie Settings" reopens the panel
  * through the `tmc:open-consent` event.
@@ -22,8 +23,9 @@ const STORED = [
 ];
 
 const buttonClass =
-  "lg-tag min-h-11 flex-1 sm:flex-none sm:w-44 px-5 py-2.5 rounded-full font-display text-micro uppercase tracking-[0.12em] font-bold transition-opacity hover:opacity-90";
-const buttonStyle = { backgroundColor: "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" };
+  "lg-tag min-h-11 flex-1 basis-0 sm:flex-none sm:w-60 whitespace-nowrap px-2 sm:px-6 py-2.5 rounded-full font-display text-micro uppercase tracking-[0.06em] sm:tracking-[0.12em] font-bold transition-opacity hover:opacity-90";
+const acceptStyle = { backgroundColor: "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" };
+const necessaryStyle = { backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" };
 
 const privacyLink = (
   <a href={PRIVACY_URL} className="underline underline-offset-2">Privacy policy</a>
@@ -66,13 +68,19 @@ const CookieConsent = () => {
   useEffect(() => {
     const bar = barRef.current;
     if (view !== "banner" || !bar) return;
-    const pad = () => { document.body.style.paddingBottom = `${bar.offsetHeight}px`; };
+    // `--consent-height` lifts the admin's floating button above the bar.
+    const root = document.documentElement;
+    const pad = () => {
+      document.body.style.paddingBottom = `${bar.offsetHeight}px`;
+      root.style.setProperty("--consent-height", `${bar.offsetHeight}px`);
+    };
     pad();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(pad);
     observer?.observe(bar);
     return () => {
       observer?.disconnect();
       document.body.style.paddingBottom = "";
+      root.style.removeProperty("--consent-height");
     };
   }, [view]);
 
@@ -135,7 +143,7 @@ const CookieConsent = () => {
           </div>
 
           <div className="px-5 py-3 flex justify-end flex-shrink-0" style={{ borderTop: "1px solid hsl(var(--border))" }}>
-            <button type="button" className={buttonClass} style={buttonStyle} onClick={() => answer(!blocked && analyticsOn ? "granted" : "denied")}>
+            <button type="button" className={buttonClass} style={acceptStyle} onClick={() => answer(!blocked && analyticsOn ? "granted" : "denied")}>
               Save choice
             </button>
           </div>
@@ -148,32 +156,32 @@ const CookieConsent = () => {
     <div ref={barRef} role="dialog" aria-labelledby="cookie-banner-title" className="fixed inset-x-0 bottom-0 z-[60]">
       <div
         data-solid="true"
-        className="lg-light rounded-t-xl px-5 pt-4 sm:px-8 sm:pt-5"
+        className="lg-light rounded-t-xl pt-4 sm:pt-5"
         style={{ color: "hsl(var(--foreground))", paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto max-w-6xl flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+        <div className="consent-inner flex flex-col items-start gap-3">
           <div className="min-w-0">
             <h2 id="cookie-banner-title" className="font-display text-base font-bold leading-tight" style={{ fontFamily: "var(--font-title)" }}>
               Your visit, your choice
             </h2>
-            <p className="font-body text-mini leading-relaxed mt-1 max-w-[68ch]">
+            <p className="font-body text-mini leading-relaxed mt-1 max-w-[96ch]">
               We count visits without identifying you. If you accept, we also remember this browser to see when people
               come back, and measure what gets clicked. This helps us improve the site. You can change your mind any time
               under Cookie settings at the bottom of any page. {privacyLink}
             </p>
           </div>
-          <div className="flex flex-col items-stretch gap-2 flex-shrink-0 lg:items-end">
-            <div className="flex gap-3">
-              <button type="button" className={buttonClass} style={buttonStyle} onClick={() => answer("denied")}>
+          <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-1">
+            <div className="flex w-full gap-3 sm:w-auto">
+              <button type="button" className={buttonClass} style={necessaryStyle} onClick={() => answer("denied")}>
                 Only necessary
               </button>
-              <button type="button" className={buttonClass} style={buttonStyle} onClick={() => answer("granted")}>
+              <button type="button" className={buttonClass} style={acceptStyle} onClick={() => answer("granted")}>
                 Accept all
               </button>
             </div>
             <button
               type="button"
-              className="self-center lg:self-end min-h-8 px-2 font-body text-mini underline underline-offset-2"
+              className="min-h-8 font-body text-mini underline underline-offset-2"
               onClick={() => { setAnalyticsOn(readChoice("analytics") === "granted"); setView("settings"); }}
             >
               Cookie settings

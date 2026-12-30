@@ -51,7 +51,7 @@ const AdminToolbar = () => {
       aria-label="Open admin dashboard"
       style={{
         position: "fixed",
-        bottom: "20px",
+        bottom: "calc(20px + var(--consent-height, 0px))",
         left: "20px",
         zIndex: 9999,
         width: 40,

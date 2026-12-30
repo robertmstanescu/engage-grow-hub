@@ -1312,6 +1312,15 @@
   .row-container[class*="max-w-[1280px]"] {
     max-width: calc(1280px + 2 * var(--page-gutter));
   }
+  /* The cookie bar starts where the page title starts: a picture hero
+     sits on the bare gutter, every other row on the capped column. */
+  .consent-inner {
+    width: 100%;
+    max-width: calc(1280px + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  body:has(.hero-half-bleed) .consent-inner { max-width: none; }
   /* Widgets placed side by side in one row each keep their own gutter,
      which doubled up BETWEEN the columns (64px + 64px at 1280 wide, on
      top of the grid gap). Halve the gutter on the inner sides only, so
