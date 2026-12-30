@@ -1,10 +1,11 @@
 # Roadmap
 
 - [ ] Accurate visitor numbers, returning people and a clearer cookie banner (plan approved 30 Dec 2026)
-  - [ ] New counting: one visit per person per 24 hours, nothing identifying before "Accept all"
-  - [ ] Wide bottom cookie banner
-  - [ ] Insights: visits, returning people, page reads, campaigns, cookie answers, languages
-  - [ ] Tests and desktop/phone checks
+  - [x] New counting: one visit per person per 24 hours, nothing identifying before "Accept all" (counting service deployed)
+  - [x] Wide bottom cookie banner (code only)
+  - [x] Insights: visits, returning people, page reads, campaigns, cookie answers, languages (code only)
+  - [x] Counting and consent rule tests
+  - [ ] Browser checks not yet run: banner and Insights at desktop and phone widths, nothing stored before acceptance, footer not covered, page speed; ARCHITECTURE.md still describes the old fleet rule and time-zone country
   - [ ] Owner publishes; update the privacy page text at the same moment
   - [ ] After publishing: clean past records (merge repeats within 24h, drop old IDs and address codes incl. the 2026-09-09 archive, 30-day locked backup), then check Insights against the records
 
