@@ -24,8 +24,10 @@ const STORED = [
 
 const buttonClass =
   "lg-tag min-h-11 flex-1 basis-0 sm:flex-none sm:w-60 whitespace-nowrap px-2 sm:px-6 py-2.5 rounded-full font-display text-micro uppercase tracking-[0.06em] sm:tracking-[0.12em] font-bold transition-opacity hover:opacity-90";
-const acceptStyle = { backgroundColor: "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" };
-const necessaryStyle = { backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" };
+/* "Accept all" wears the deep violet so the eye goes there first; "Only
+   necessary" is the same shape in gold (owner, 30 Dec 2026). */
+const acceptStyle = { backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" };
+const necessaryStyle = { backgroundColor: "hsl(var(--accent))", color: "hsl(var(--accent-foreground))" };
 
 const privacyLink = (
   <a href={PRIVACY_URL} className="underline underline-offset-2">Privacy policy</a>
