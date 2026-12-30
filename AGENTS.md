@@ -14,3 +14,4 @@
 - Metered picture descriptions and search suggestions require a verified administrator session before processing input; diagnostic authentication-email logs omit recipients to protect personal data.
 - The administrator-status function checks only the current account (or trusted service requests), so callers cannot enumerate other accounts.
 - Scheduled blog updates retain their migration contract in the service's client type while database-generated definitions lag; never hand-edit generated integration files to repair this mismatch.
+- Count visits in the database (one per person per 24 hours; `analytics_record_view`) and keep identifiers only after analytics consent in `lib/consent.ts`, so reports never depend on device storage and every page shares one consent answer.

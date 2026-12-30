@@ -26,10 +26,8 @@ describe("analytics guards", () => {
     expect(isDeviceExcluded()).toBe(false);
   });
 
-  it("collects signals without throwing", () => {
-    const s = collectSignals();
-    expect(typeof s.webdriver).toBe("boolean");
-    expect(Array.isArray(s.screen)).toBe(true);
+  it("reads only whether the browser is automated", () => {
+    expect(Object.keys(collectSignals())).toEqual(["webdriver"]);
   });
 });
 

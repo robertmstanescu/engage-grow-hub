@@ -358,7 +358,7 @@ const GlobalMetadata = () => {
             className="w-full px-3 py-2 rounded-lg font-body text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-secondary"
           />
         </Field>
-        <Field label="Meta Pixel ID" hint="Numeric ID from Meta Events Manager (e.g., 1234567890)">
+        <Field label="Meta Pixel ID" hint="Stays off: the cookie banner does not ask for advertising consent.">
           <input
             type="text"
             value={tracking.meta_pixel}
@@ -368,7 +368,7 @@ const GlobalMetadata = () => {
             className="w-full px-3 py-2 rounded-lg font-body text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-secondary"
           />
         </Field>
-        <Field label="LinkedIn Partner ID" hint="From LinkedIn Campaign Manager → Insight Tag">
+        <Field label="LinkedIn Partner ID" hint="Stays off: the cookie banner does not ask for advertising consent.">
           <input
             type="text"
             value={tracking.linkedin_partner}

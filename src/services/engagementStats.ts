@@ -1,6 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
-import type { AnalyticsRangeFilter } from "./unifiedAnalytics";
-
 /**
  * engagementStats — what the engagement beacons add up to.
  *
@@ -48,23 +45,6 @@ export const summariseByPage = (rows: EngagementRow[]): PageEngagement[] => {
   return Array.from(byPath, ([path, list]) => ({ path, ...summarise(list) }))
     .filter((p) => p.engagedViews > 0)
     .sort((a, b) => b.engagedViews - a.engagedViews);
-};
-
-const ROW_CAP = 5000;
-
-/** Engaged human views in the window, overall and per page. */
-export const fetchEngagement = async (filters: AnalyticsRangeFilter) => {
-  let q = supabase
-    .from("unified_analytics_logs")
-    .select("path, duration_seconds, scroll_depth, engaged")
-    .eq("is_bot", false)
-    .gte("created_at", filters.since)
-    .lte("created_at", filters.until);
-  if (filters.category) q = q.eq("category", filters.category);
-  if (filters.country) q = q.eq("country", filters.country);
-  const { data, error } = await q.limit(ROW_CAP);
-  const rows = (data ?? []) as EngagementRow[];
-  return { overall: summarise(rows), pages: summariseByPage(rows), error, truncated: rows.length >= ROW_CAP };
 };
 
 /** "Romania" for "RO"; the code itself when the browser cannot name it. */

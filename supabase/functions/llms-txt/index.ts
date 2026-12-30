@@ -89,18 +89,6 @@ function identifyAiCrawler(userAgent: string): string | null {
 }
 
 /**
- * Hash an IP address with a salt so we can deduplicate visitors without
- * storing PII. Uses Web Crypto SHA-256, base64-encoded, truncated to 16 chars.
- */
-async function hashIpAddress(ipAddress: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(`${ipAddress}|magiccoffin-ai-salt`);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/**
  * Persist a single AI crawler hit. Wrapped in try/catch — logging must
  * never break manifest delivery.
  *
@@ -108,17 +96,14 @@ async function hashIpAddress(ipAddress: string): Promise<string> {
  * @param botName       - Name returned by `identifyAiCrawler`
  * @param userAgent     - Raw UA header
  * @param pagePath      - The path the bot requested (`/llms.txt`, etc.)
- * @param ipAddress     - Client IP from the request
  */
 async function recordAiBotActivity(
   supabaseAdmin: ReturnType<typeof createClient>,
   botName: string,
   userAgent: string,
   pagePath: string,
-  ipAddress: string,
 ): Promise<void> {
   try {
-    const ipHash = ipAddress ? await hashIpAddress(ipAddress) : null;
     await supabaseAdmin.from("unified_analytics_logs").insert({
       is_bot: true,
       entity_name: botName,
@@ -126,7 +111,6 @@ async function recordAiBotActivity(
       category: "manifest",
       user_agent: userAgent.slice(0, 500),
       source: "server",
-      ip_hash: ipHash,
     });
   } catch (logError) {
     // Tracking PerplexityBot et al. is *useful* for analytics, but it must
@@ -275,10 +259,6 @@ Deno.serve(async (req) => {
   // ── Identify the requester (best effort) ───────────────────────────────
   const userAgent = req.headers.get("user-agent") || "unknown";
   const detectedBotName = identifyAiCrawler(userAgent);
-  const ipAddress =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "";
 
   // ── Fetch site data (admin client to bypass RLS for draft fields) ──────
   const supabaseAdmin = createClient(
@@ -366,7 +346,6 @@ Deno.serve(async (req) => {
       detectedBotName,
       userAgent,
       wantsFull ? "/llms-full.txt" : "/llms.txt",
-      ipAddress,
     );
   }
 

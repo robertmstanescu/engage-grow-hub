@@ -15,16 +15,20 @@ describe("channels", () => {
     expect(referrerHost("not a url")).toBe("not a url");
   });
 
-  it("counts people once per source and sorts channels by people", () => {
-    const rows = [
-      { referrer: "https://www.linkedin.com/", search_engine: null, visitor_id: "a", ip_hash: null },
-      { referrer: "https://www.linkedin.com/", search_engine: null, visitor_id: "a", ip_hash: null },
-      { referrer: "android-app://com.linkedin.android", search_engine: null, visitor_id: "b", ip_hash: null },
-      { referrer: "https://www.google.com/", search_engine: "Google", visitor_id: "c", ip_hash: null },
-      { referrer: null, search_engine: null, visitor_id: null, ip_hash: "h1" },
-    ];
-    const out = summariseSources(rows);
-    expect(out.map((c) => [c.channel, c.visitors, c.hits])).toEqual([["Social", 2, 3], ["Search", 1, 1], ["Direct", 1, 1]]);
-    expect(out[0].sources).toEqual([{ label: "LinkedIn", visitors: 2, hits: 3 }]);
+  it("counts visits and their page reads, sorted by visits", () => {
+    const out = summariseSources([
+      { referrer: "https://www.linkedin.com/", search_engine: null, reads: 3 },
+      { referrer: "android-app://com.linkedin.android", search_engine: null, reads: 1 },
+      { referrer: "https://www.google.com/", search_engine: "Google", reads: 1 },
+      { referrer: null, search_engine: null, reads: 2 },
+    ]);
+    expect(out.map((c) => [c.channel, c.visits, c.reads])).toEqual([["Social", 2, 4], ["Search", 1, 1], ["Direct", 1, 2]]);
+    expect(out[0].sources).toEqual([{ label: "LinkedIn", visits: 2, reads: 4 }]);
+  });
+
+  it("uses the campaign label on the link, and never our own site", () => {
+    expect(classifyReferrer(null, null, { utm_source: "linkedin", utm_medium: "social" })).toEqual({ channel: "Social", label: "LinkedIn" });
+    expect(classifyReferrer("https://mail.google.com/", null, { utm_source: "newsletter" })).toEqual({ channel: "Referral", label: "newsletter" });
+    expect(classifyReferrer("https://themagiccoffin.com/blog/")).toEqual({ channel: "Direct", label: "Direct or typed" });
   });
 });

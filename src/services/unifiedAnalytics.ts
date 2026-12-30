@@ -102,29 +102,6 @@ export const countAnalyticsRows = async (filters: AnalyticsRangeFilter) => {
 const ROW_CAP = 5000;
 
 /**
- * Count distinct human visitors in the window. We approximate "unique"
- * by counting distinct `visitor_id`s when present, falling back to
- * distinct `ip_hash` for anonymous-while-not-consented rows.
- *
- * @returns approximate unique-visitor count
- */
-export const countUniqueHumanVisitors = async (filters: AnalyticsRangeFilter) => {
-  const humanFilters: AnalyticsRangeFilter = { ...filters, trafficType: "human" };
-  const base = supabase
-    .from("unified_analytics_logs")
-    .select("visitor_id, ip_hash");
-  const { data, error } = await applyAnalyticsFilters(base as never, humanFilters)
-    .limit(ROW_CAP);
-  if (error || !data) return { count: 0, error, truncated: false };
-  const seen = new Set<string>();
-  for (const row of data as Array<{ visitor_id: string | null; ip_hash: string | null }>) {
-    seen.add(row.visitor_id || row.ip_hash || "");
-  }
-  seen.delete("");
-  return { count: seen.size, error: null, truncated: data.length >= ROW_CAP };
-};
-
-/**
  * Group bot hits by entity_name (which doubles as the bot family) and
  * return the leaderboard. Used by both the "AI Mindshare" stat card and
  * the "Bot Leaderboard" panel.
@@ -142,56 +119,6 @@ export const fetchBotLeaderboard = async (filters: AnalyticsRangeFilter) => {
     data: Array.from(counts, ([entity_name, count]) => ({ entity_name, count })).sort(
       (a, b) => b.count - a.count,
     ),
-    error: null,
-    truncated: data.length >= ROW_CAP,
-  };
-};
-
-/**
- * Aggregate device + browser counts (humans only). Powers the donut chart.
- */
-export const fetchDeviceBrowserBreakdown = async (filters: AnalyticsRangeFilter) => {
-  const humanFilters: AnalyticsRangeFilter = { ...filters, trafficType: "human" };
-  const base = supabase.from("unified_analytics_logs").select("device, browser");
-  const { data, error } = await applyAnalyticsFilters(base as never, humanFilters).limit(ROW_CAP);
-  if (error || !data) {
-    return {
-      devices: [] as Array<{ name: string; count: number }>,
-      browsers: [] as Array<{ name: string; count: number }>,
-      error,
-      truncated: false,
-    };
-  }
-  const deviceMap = new Map<string, number>();
-  const browserMap = new Map<string, number>();
-  for (const row of data as Array<{ device: string | null; browser: string | null }>) {
-    const d = row.device || "Unknown";
-    const b = row.browser || "Unknown";
-    deviceMap.set(d, (deviceMap.get(d) ?? 0) + 1);
-    browserMap.set(b, (browserMap.get(b) ?? 0) + 1);
-  }
-  const toArr = (m: Map<string, number>) =>
-    Array.from(m, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
-  return { devices: toArr(deviceMap), browsers: toArr(browserMap), error: null, truncated: data.length >= ROW_CAP };
-};
-
-/**
- * Top countries by human visit count. Used by the geographic strip.
- */
-export const fetchTopCountries = async (filters: AnalyticsRangeFilter, topN = 5) => {
-  const humanFilters: AnalyticsRangeFilter = { ...filters, trafficType: "human" };
-  const base = supabase.from("unified_analytics_logs").select("country");
-  const { data, error } = await applyAnalyticsFilters(base as never, humanFilters).limit(ROW_CAP);
-  if (error || !data) return { data: [] as Array<{ country: string; count: number }>, error, truncated: false };
-  const counts = new Map<string, number>();
-  for (const row of data as Array<{ country: string | null }>) {
-    if (!row.country) continue;
-    counts.set(row.country, (counts.get(row.country) ?? 0) + 1);
-  }
-  return {
-    data: Array.from(counts, ([country, count]) => ({ country, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, topN),
     error: null,
     truncated: data.length >= ROW_CAP,
   };
@@ -252,18 +179,6 @@ export interface JourneyRecord {
   first_seen: string;
   converted_at: string;
 }
-
-/**
- * Count rows in the leads table for the same window — needed to compute
- * the "Conversion Index" stat (leads / unique humans).
- */
-export const countLeadsInWindow = async (filters: AnalyticsRangeFilter) => {
-  return supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .gte("created_at", filters.since)
-    .lte("created_at", filters.until);
-};
 
 /* ══════════════════════════════════════════════════════════════════════
  * Server-side aggregation (Postgres RPCs)

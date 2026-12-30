@@ -1,5 +1,13 @@
 # Roadmap
 
+- [ ] Accurate visitor numbers, returning people and a clearer cookie banner (plan approved 30 Dec 2026)
+  - [ ] New counting: one visit per person per 24 hours, nothing identifying before "Accept all"
+  - [ ] Wide bottom cookie banner
+  - [ ] Insights: visits, returning people, page reads, campaigns, cookie answers, languages
+  - [ ] Tests and desktop/phone checks
+  - [ ] Owner publishes; update the privacy page text at the same moment
+  - [ ] After publishing: clean past records (merge repeats within 24h, drop old IDs and address codes incl. the 2026-09-09 archive, 30-day locked backup), then check Insights against the records
+
 - [x] Improve CLS from the 15–22 December visitor readings
   - [x] Measure page-level readings and reproduce the guides library jump
   - [x] Reserve loading space so booking content does not briefly appear above the library

@@ -75,6 +75,15 @@ const NotFound = () => {
         >
           {content.cta_label}
         </a>
+        <p className="mt-8">
+          <button
+            type="button"
+            className="font-body text-xs underline underline-offset-2"
+            onClick={() => window.dispatchEvent(new CustomEvent("tmc:open-consent"))}
+          >
+            Cookie Settings
+          </button>
+        </p>
       </div>
     </div>
   );
