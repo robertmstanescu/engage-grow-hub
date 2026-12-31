@@ -9,23 +9,26 @@ describe("channels", () => {
     expect(classifyReferrer("https://m.facebook.com/")).toEqual({ channel: "Social", label: "Facebook" });
     expect(classifyReferrer("https://www.google.com/")).toEqual({ channel: "Search", label: "Google" });
     expect(classifyReferrer("https://www.google.co.uk/")).toEqual({ channel: "Search", label: "Google" });
-    expect(classifyReferrer("")).toEqual({ channel: "Direct", label: "Direct or unknown" });
+    expect(classifyReferrer("")).toEqual({ channel: "Direct", label: "Direct or typed" });
     expect(classifyReferrer("https://www.example.org/post")).toEqual({ channel: "Referral", label: "example.org" });
     expect(classifyReferrer("https://search.brave.com/", "Brave")).toEqual({ channel: "Search", label: "Brave" });
     expect(referrerHost("not a url")).toBe("not a url");
   });
 
-  it("counts page openings, and lets the label of our own link win", () => {
-    const row = (referrer: string | null, attribution: unknown = null) => ({ referrer, search_engine: null, attribution });
+  it("counts visits and their page reads, sorted by visits", () => {
     const out = summariseSources([
-      row("https://www.linkedin.com/"),
-      row("android-app://com.linkedin.android"),
-      row(null, { utm_source: "linkedin" }),
-      row("https://www.google.com/"),
-      row(null, { utm_source: "toString" }),
-      row(null),
+      { referrer: "https://www.linkedin.com/", search_engine: null, reads: 3 },
+      { referrer: "android-app://com.linkedin.android", search_engine: null, reads: 1 },
+      { referrer: "https://www.google.com/", search_engine: "Google", reads: 1 },
+      { referrer: null, search_engine: null, reads: 2 },
     ]);
-    expect(out.map((c) => [c.channel, c.hits])).toEqual([["Social", 3], ["Direct", 2], ["Search", 1]]);
-    expect(out[0].sources).toEqual([{ label: "LinkedIn", hits: 3 }]);
+    expect(out.map((c) => [c.channel, c.visits, c.reads])).toEqual([["Social", 2, 4], ["Search", 1, 1], ["Direct", 1, 2]]);
+    expect(out[0].sources).toEqual([{ label: "LinkedIn", visits: 2, reads: 4 }]);
+  });
+
+  it("uses the campaign label on the link, and never our own site", () => {
+    expect(classifyReferrer(null, null, { utm_source: "linkedin", utm_medium: "social" })).toEqual({ channel: "Social", label: "LinkedIn" });
+    expect(classifyReferrer("https://mail.google.com/", null, { utm_source: "newsletter" })).toEqual({ channel: "Referral", label: "newsletter" });
+    expect(classifyReferrer("https://themagiccoffin.com/blog/")).toEqual({ channel: "Direct", label: "Direct or typed" });
   });
 });

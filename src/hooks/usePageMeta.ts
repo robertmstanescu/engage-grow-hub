@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { fetchPublicSiteContentValue } from "@/services/publicSiteContent";
 import { fetchBrandIdentity } from "@/hooks/useBrandSettings";
 import { buildPageTitle } from "../../scripts/lib/seoTitle.mjs";
-import { getConsentStatus } from "@/services/analytics";
+import { onConsentChange, readChoice } from "@/lib/consent";
 
 /**
  * Resolve the canonical origin for outbound links / meta tags. We
@@ -89,7 +89,8 @@ interface GlobalTags {
 
 let globalTagsCache: GlobalTags | null = null;
 let globalTagsPromise: Promise<GlobalTags> | null = null;
-let scriptsInjected = false;
+let analyticsTagsInjected = false;
+let adTagsInjected = false;
 
 const loadGlobalTags = (): Promise<GlobalTags> => {
   if (globalTagsCache) return Promise.resolve(globalTagsCache);
@@ -118,16 +119,23 @@ const injectScript = (id: string, attrs: Record<string, string>, body?: string) 
 };
 
 /**
- * US07: GA4, the Meta Pixel and the LinkedIn tag load only after the
- * visitor presses Accept on the cookie panel. "Reject" (or no answer yet)
- * loads nothing; the choice is kept in localStorage by `setConsentStatus`.
- * Accepting later, on any page, loads them at once through the panel's
- * `tmc:consent-changed` event.
+ * US07: GA4 loads only after analytics is accepted; the Meta Pixel and
+ * LinkedIn tag only after advertising is, which the banner does not offer
+ * today, so they stay off (owner, 30 Dec 2026). Accepting later, on any
+ * page, loads GA4 at once.
  */
 export const injectTrackers = (tags: GlobalTags) => {
-  if (scriptsInjected || getConsentStatus() !== "accepted") return;
-  scriptsInjected = true;
+  if (!analyticsTagsInjected && readChoice("analytics") === "granted") {
+    analyticsTagsInjected = true;
+    injectAnalyticsTags(tags);
+  }
+  if (!adTagsInjected && readChoice("advertising") === "granted") {
+    adTagsInjected = true;
+    injectAdTags(tags);
+  }
+};
 
+const injectAnalyticsTags = (tags: GlobalTags) => {
   const ga4 = tags.tracking?.ga4?.trim();
   if (ga4) {
     injectScript("mc-ga4-loader", { async: "", src: `https://www.googletagmanager.com/gtag/js?id=${ga4}` });
@@ -137,7 +145,9 @@ export const injectTrackers = (tags: GlobalTags) => {
       `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga4}');`,
     );
   }
+};
 
+const injectAdTags = (tags: GlobalTags) => {
   const pixel = tags.tracking?.meta_pixel?.trim();
   if (pixel) {
     injectScript(
@@ -160,7 +170,6 @@ export const injectTrackers = (tags: GlobalTags) => {
       `(function(l){if(!l){window.lintrk=function(a,b){window.lintrk.q.push([a,b])};window.lintrk.q=[]}var s=document.getElementsByTagName("script")[0];var b=document.createElement("script");b.type="text/javascript";b.async=true;b.src="https://snap.licdn.com/li.lms-analytics/insight.min.js";s.parentNode.insertBefore(b,s)})(window.lintrk);`,
     );
   }
-
 };
 
 let consentListening = false;
@@ -168,7 +177,7 @@ let consentListening = false;
 const listenForConsent = () => {
   if (consentListening || typeof window === "undefined") return;
   consentListening = true;
-  window.addEventListener("tmc:consent-changed", () => {
+  onConsentChange(() => {
     if (globalTagsCache) injectTrackers(globalTagsCache);
   });
 };

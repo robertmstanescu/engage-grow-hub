@@ -89,17 +89,18 @@ function identifyAiCrawler(userAgent: string): string | null {
 }
 
 /**
- * Persist a single AI crawler hit: its name, the file and the time. No
- * address code and no full User-Agent. Wrapped in try/catch — logging
- * must never break manifest delivery.
+ * Persist a single AI crawler hit. Wrapped in try/catch — logging must
+ * never break manifest delivery.
  *
  * @param supabaseAdmin - Supabase service-role client
  * @param botName       - Name returned by `identifyAiCrawler`
+ * @param userAgent     - Raw UA header
  * @param pagePath      - The path the bot requested (`/llms.txt`, etc.)
  */
 async function recordAiBotActivity(
   supabaseAdmin: ReturnType<typeof createClient>,
   botName: string,
+  userAgent: string,
   pagePath: string,
 ): Promise<void> {
   try {
@@ -108,6 +109,7 @@ async function recordAiBotActivity(
       entity_name: botName,
       path: pagePath,
       category: "manifest",
+      user_agent: userAgent.slice(0, 500),
       source: "server",
     });
   } catch (logError) {
@@ -342,6 +344,7 @@ Deno.serve(async (req) => {
       // deno-lint-ignore no-explicit-any
       supabaseAdmin as any,
       detectedBotName,
+      userAgent,
       wantsFull ? "/llms-full.txt" : "/llms.txt",
     );
   }

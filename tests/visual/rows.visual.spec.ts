@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }) => {
   // Decide the cookie question up front so the consent dialog never
   // overlaps a row, and so the run sets no tracking cookie.
   await page.addInitScript(() => {
-    window.localStorage.setItem("tmc_analytics_consent_v1", "rejected");
+    window.localStorage.setItem("cookie_consent_analytics", JSON.stringify({ choice: "denied", at: Date.now() }));
   });
 });
 

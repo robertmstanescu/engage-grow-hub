@@ -1,27 +1,18 @@
 /**
  * Edge Function: track-visitor
  * ──────────────────────────────────────────────────────────────────────────
- * Counts how often a page is opened, and saves nothing about the person.
+ * One beacon per page view. The function identifies crawlers from the
+ * request's User-Agent, reads browser, device and language from the request
+ * headers, and hands everything to `analytics_record_view`, which finds or
+ * creates the visit (one per person per 24 hours) and the page read.
  *
- * The page sends its address and, when one of OUR OWN links brought the
- * reader, that link's label (`?utm_source=linkedin`). One row is saved:
- * page, label, person or which machine, time. Nothing else, whatever a page
- * sends: pages opened before this change keep sending an ID, a referrer
- * and device details for a while, and all of that is dropped here.
- * `src/services/__tests__/pageCount.edge.test.ts` runs this file and
- * fails if anything more reaches the row.
+ * No address, browser string or visitor id is stored for someone who has
+ * not pressed "Accept all". The address is only used inside the database
+ * call to make a daily code that is deleted within days.
  *
- * Machine or not is read from the User-Agent header that comes with every
- * request. Only the answer is kept, with the crawler's name when it is on
- * our own list ("GPTBot"), never the header itself.
- *
- * Floods: `analytics_allow_view` in the database counts requests per
- * address and day in a separate place, under a random key that is thrown
- * away each day. That code never reaches the row and never counts people.
- * No limit means no row, so run its SQL before deploying this function.
- *
- * Errors are swallowed and a 200 returned: counting must never get in the
- * way of reading.
+ * Errors are swallowed and a 200 returned: analytics must never block a
+ * page. Older copies of the site may still send other fields; they are
+ * ignored.
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
@@ -29,7 +20,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // The service client as createClient(url, key) returns it (untyped schema).
 // deno-lint-ignore no-explicit-any
 type AdminClient = ReturnType<typeof createClient<any, "public", any>>;
-import { addressCode, sourceLabel } from "./pageCount.ts";
+import { countryFromTimezone } from "./tzCountry.ts";
+import { browserOf, campaignTags, countryOf, deviceOf, isOwnSite, languageOf } from "./requestDetails.ts";
+import { issueEngagementToken, verifyEngagementToken } from "./engagementToken.ts";
 
 // ── CORS — every browser-originating call needs this preflight. ──────────
 const corsHeaders = {
@@ -43,8 +36,8 @@ const corsHeaders = {
  * Master bot list — combines AI crawlers, search engine spiders, SEO
  * scrapers, headless automation runtimes, and generic HTTP clients.
  *
- * The first match names the machine in Insights. Patterns are
- * case-insensitive. When adding a new entry, prefer the most
+ * ORDER MATTERS for the friendly name only (first match wins). Patterns
+ * are case-insensitive. When adding a new entry, prefer the most
  * specific token possible so we don't false-positive real browsers.
  */
 const KNOWN_BOTS: { pattern: RegExp; name: string }[] = [
@@ -130,21 +123,26 @@ const KNOWN_BOTS: { pattern: RegExp; name: string }[] = [
 ];
 
 /**
- * The machine's name from the list above, or null for a person's browser.
- * An empty User-Agent is a machine too: real browsers always send one.
+ * Identify a User-Agent against our master bot list.
+ *
+ * Special-case: an empty / whitespace-only User-Agent is itself a strong
+ * bot signal. Real browsers send something. Empty UA is almost always a
+ * scripted client (custom HTTP, half-broken integration, network probe).
+ *
+ * @param userAgent - Raw `User-Agent` header value
+ * @returns Friendly bot name, or `null` for non-bot UAs.
  */
-const machineName = (userAgent: string): string | null =>
-  userAgent.trim() === "" ? "Machine" : KNOWN_BOTS.find(({ pattern }) => pattern.test(userAgent))?.name ?? null;
+function identifyBot(userAgent: string): string | null {
+  // Empty UA → always a bot. We give it a dedicated name so dashboards
+  // can see how much "stealth scraper" volume we get separately from the
+  // chatty named ones.
+  if (!userAgent || userAgent.trim() === "") return "Empty UA Bot";
 
-/**
- * The caller's address, for the flood limit only. Cloudflare sets
- * `cf-connecting-ip` and adds the real address at the END of
- * `x-forwarded-for`; anything before it can be made up by the caller.
- */
-const callerAddress = (headers: Headers): string =>
-  headers.get("cf-connecting-ip")?.trim() ||
-  headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
-  "";
+  for (const { pattern, name } of KNOWN_BOTS) {
+    if (pattern.test(userAgent)) return name;
+  }
+  return null;
+}
 
 /**
  * Normalize a page path so `/services/foo` and `/services/foo/` (same
@@ -224,58 +222,190 @@ function classifyPathCategory(path: string): "blog" | "page" | "manifest" | "oth
   return "other";
 }
 
-/** Our own environments: never stored. The browser names the page's site in `Origin`. */
+/**
+ * Coerce an arbitrary string to a max length while preserving UTF-8.
+ */
+function truncate(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  return value.length > max ? value.slice(0, max) : value;
+}
+
+/** Our own environments: never stored, whether they arrive as the page host or as a referrer. */
 const isPreviewHost = (host: string): boolean =>
   /(^|\.)lovable\.(dev|app)$|(^|\.)lovableproject\.com$|^localhost(:\d+)?$|^127\.0\.0\.1(:\d+)?$/i.test(host);
 const hostOf = (url: string): string => {
   try { return new URL(url).host; } catch { return ""; }
 };
 
-/** Every answer looks the same: whether the view was counted. */
-const answer = (tracked: boolean, status = 200): Response =>
-  new Response(JSON.stringify({ tracked }), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
+/** Signals the browser sent about itself; a scripted browser fails one. */
+const automationFromSignals = (signals: unknown): string | null => {
+  if (!signals || typeof signals !== "object") return null;
+  const s = signals as { webdriver?: boolean; language?: string; screen?: [number, number] };
+  if (s.webdriver === true) return "Automation (webdriver)";
+  if (typeof s.language === "string" && s.language === "") return "Automation (no language)";
+  if (Array.isArray(s.screen) && (s.screen[0] === 0 || s.screen[1] === 0)) return "Automation (no screen)";
+  return null;
+};
+
+/**
+ * A human is someone who stayed. A view starts as "No engagement" and is
+ * confirmed human by the engagement beacon (≥1 s in the foreground, or a
+ * scroll / click / key). Views that never engage remain in the machine
+ * bucket, which is where scanners that look like Chrome end up.
+ */
+const ENGAGED_MIN_SECONDS = 1;
+const PENDING_LABEL = "No engagement";
+
+async function recordEngagement(body: Record<string, unknown>, supabaseAdmin: AdminClient): Promise<void> {
+  const viewId = truncate(body?.viewId, 64);
+  if (!viewId) return;
+  const seconds = Math.max(0, Math.min(86_400, Number(body?.seconds) || 0));
+  const scrollDepth = Math.max(0, Math.min(100, Math.round(Number(body?.scrollDepth) || 0)));
+  const interacted = body?.interacted === true;
+  const engaged = seconds >= ENGAGED_MIN_SECONDS || interacted;
+  const { data } = await supabaseAdmin
+    .from("unified_analytics_logs")
+    .select("id, duration_seconds, scroll_depth, engaged, entity_name")
+    .eq("view_id", viewId)
+    .maybeSingle();
+  if (!data) return;
+  const row = data as { id: string; duration_seconds: number | null; scroll_depth: number | null; engaged: boolean; entity_name: string | null };
+  const patch: Record<string, unknown> = {
+    duration_seconds: Math.max(row.duration_seconds ?? 0, seconds),
+    scroll_depth: Math.max(row.scroll_depth ?? 0, scrollDepth),
+    engaged: row.engaged || engaged,
+  };
+  if (engaged && row.entity_name === PENDING_LABEL) {
+    patch.is_bot = false;
+    patch.entity_name = "Human";
+  }
+  await supabaseAdmin.from("unified_analytics_logs").update(patch).eq("id", row.id);
+}
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return answer(false, 405);
-  if (isPreviewHost(hostOf(req.headers.get("origin") || ""))) return answer(false);
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // ── Parse client body. We accept partial bodies so a malformed beacon
+  //    still produces a useful row instead of being dropped. ───────────
+  let pagePath = "/";
+  let referrer = "";
+  let searchEngine: string | null = null;
+  let visitorId: string | null = null;
+  let consent = "none";
+  let attribution: Record<string, string> | null = null;
+  let pageHost = "";
+  let pageCountry: unknown = null;
+  let signals: unknown = null;
 
   try {
-    const body = await req.json().catch(() => null) as Record<string, unknown> | null;
-    // Reading time from a page opened before the change: no longer kept.
-    if (body?.kind === "engagement") return answer(false);
+    const body = await req.json();
+    // Second beacon of a view: how long it stayed and how far it read.
+    if (body?.kind === "engagement") {
+      try {
+        const url = Deno.env.get("SUPABASE_URL");
+        const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+        if (!url || !secret || !await verifyEngagementToken(body.viewId, body.engagementToken, secret)) {
+          return new Response(JSON.stringify({ tracked: false }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        const supabaseAdmin = createClient(url, secret);
+        await recordEngagement(body, supabaseAdmin);
+      } catch (e) {
+        console.error("track-visitor engagement failed:", e);
+      }
+      return new Response(JSON.stringify({ tracked: true, kind: "engagement" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    pagePath = normalizePath(truncate(body?.pagePath, 500) || "/");
+    pageHost = truncate(body?.host, 200);
+    signals = body?.signals ?? null;
+    referrer = truncate(body?.referrer, 500);
+    searchEngine = body?.searchEngine ? truncate(body.searchEngine, 50) : null;
+    consent = body?.consent === "accepted" || body?.consent === "necessary" ? body.consent : "none";
+    visitorId = consent === "accepted" && body?.visitorId ? truncate(body.visitorId, 64) : null;
+    attribution = campaignTags(body?.attribution);
+    pageCountry = body?.country;
+  } catch {
+    // Empty body is fine — fall back to defaults.
+  }
 
+  // ── Identify caller from HEADERS (never trust the body for this). ─────
+  // Our own environments never make it into the table.
+  if ((pageHost && isPreviewHost(pageHost)) || (referrer && isPreviewHost(hostOf(referrer)))) {
+    return new Response(JSON.stringify({ tracked: false, reason: "preview" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+  if (referrer && isOwnSite(referrer)) {
+    referrer = "";
+    searchEngine = null;
+  }
+  const userAgent = req.headers.get("user-agent") || "";
+  const detectedBotName = identifyBot(userAgent) ?? automationFromSignals(signals);
+  const isBot = !!detectedBotName;
+  let { country, source: countrySource } = countryOf(
+    req.headers.get("cf-ipcountry") || req.headers.get("x-vercel-ip-country"),
+    pageCountry,
+  );
+  // Copies of the site published before 30 Dec 2026 send a time zone instead.
+  const oldTimezone = (signals as { timezone?: unknown } | null)?.timezone;
+  if (!country && typeof oldTimezone === "string") {
+    country = countryFromTimezone(oldTimezone.slice(0, 64));
+    countrySource = country ? "timezone" : null;
+  }
+  const ipAddress =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "";
+
+  let viewId: string | null = null;
+  let engagementToken: string | null = null;
+  try {
     const url = Deno.env.get("SUPABASE_URL");
     const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !secret) throw new Error("Analytics is not configured");
     const supabaseAdmin = createClient(url, secret);
+    // Collapse CmsPage's bare-slug route alias (see canonicalizeCmsAlias
+    // above) before this path gets categorised and stored.
+    pagePath = await canonicalizeCmsAlias(pagePath, supabaseAdmin);
 
-    const { data: allowed, error: limitError } = await supabaseAdmin.rpc("analytics_allow_view", {
-      p_address_code: await addressCode(callerAddress(req.headers), secret),
-    });
-    if (limitError) throw limitError;
-    if (allowed !== true) return answer(false);
-
-    const sentPath = typeof body?.pagePath === "string" ? body.pagePath.slice(0, 500) : "/";
-    const path = await canonicalizeCmsAlias(normalizePath(sentPath), supabaseAdmin);
-    const label = sourceLabel(body?.source);
-    const machine = machineName(req.headers.get("user-agent") || "");
-
-    const { error } = await supabaseAdmin.from("unified_analytics_logs").insert({
-      path,
-      category: classifyPathCategory(path),
-      is_bot: machine !== null,
-      entity_name: machine ?? "Human",
-      source: "client",
-      attribution: label ? { utm_source: label } : null,
+    const { data, error } = await supabaseAdmin.rpc("analytics_record_view", {
+      p: {
+        ip: ipAddress,
+        user_agent: userAgent.slice(0, 500),
+        path: pagePath,
+        category: classifyPathCategory(pagePath),
+        consent,
+        visitor_id: visitorId,
+        is_bot: isBot,
+        bot_name: detectedBotName,
+        referrer: referrer || null,
+        search_engine: searchEngine,
+        attribution,
+        browser: browserOf(userAgent),
+        device: deviceOf(userAgent),
+        language: languageOf(req.headers.get("accept-language")),
+        country,
+        country_source: countrySource,
+      },
     });
     if (error) throw error;
-    return answer(true);
-  } catch (e) {
-    console.error("track-visitor failed:", e);
-    return answer(false);
+    const recorded = (data as Array<{ view_id: string | null; recorded: boolean }> | null)?.[0];
+    if (recorded?.recorded && recorded.view_id) {
+      viewId = recorded.view_id;
+      engagementToken = await issueEngagementToken(viewId, secret);
+    }
+  } catch (insertError) {
+    console.error("track-visitor insert failed:", insertError);
+    // Still 200 — analytics must not affect the visitor's experience.
   }
+
+  return new Response(
+    JSON.stringify({ tracked: viewId !== null, isBot, entityName: detectedBotName ?? PENDING_LABEL, viewId, engagementToken }),
+    { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
 });

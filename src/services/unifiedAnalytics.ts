@@ -125,55 +125,6 @@ export const fetchBotLeaderboard = async (filters: AnalyticsRangeFilter) => {
 };
 
 /**
- * Aggregate device + browser counts (humans only). Powers the donut chart.
- */
-export const fetchDeviceBrowserBreakdown = async (filters: AnalyticsRangeFilter) => {
-  const humanFilters: AnalyticsRangeFilter = { ...filters, trafficType: "human" };
-  const base = supabase.from("unified_analytics_logs").select("device, browser");
-  const { data, error } = await applyAnalyticsFilters(base as never, humanFilters).limit(ROW_CAP);
-  if (error || !data) {
-    return {
-      devices: [] as Array<{ name: string; count: number }>,
-      browsers: [] as Array<{ name: string; count: number }>,
-      error,
-      truncated: false,
-    };
-  }
-  const deviceMap = new Map<string, number>();
-  const browserMap = new Map<string, number>();
-  // Openings counted since January 2027 hold neither, so they are left out.
-  for (const { device, browser } of data as Array<{ device: string | null; browser: string | null }>) {
-    if (device) deviceMap.set(device, (deviceMap.get(device) ?? 0) + 1);
-    if (browser) browserMap.set(browser, (browserMap.get(browser) ?? 0) + 1);
-  }
-  const toArr = (m: Map<string, number>) =>
-    Array.from(m, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
-  return { devices: toArr(deviceMap), browsers: toArr(browserMap), error: null, truncated: data.length >= ROW_CAP };
-};
-
-/**
- * Top countries by human visit count. Used by the geographic strip.
- */
-export const fetchTopCountries = async (filters: AnalyticsRangeFilter, topN = 5) => {
-  const humanFilters: AnalyticsRangeFilter = { ...filters, trafficType: "human" };
-  const base = supabase.from("unified_analytics_logs").select("country");
-  const { data, error } = await applyAnalyticsFilters(base as never, humanFilters).limit(ROW_CAP);
-  if (error || !data) return { data: [] as Array<{ country: string; count: number }>, error, truncated: false };
-  const counts = new Map<string, number>();
-  for (const row of data as Array<{ country: string | null }>) {
-    if (!row.country) continue;
-    counts.set(row.country, (counts.get(row.country) ?? 0) + 1);
-  }
-  return {
-    data: Array.from(counts, ([country, count]) => ({ country, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, topN),
-    error: null,
-    truncated: data.length >= ROW_CAP,
-  };
-};
-
-/**
  * Pull every visitor whose journey ended with a stitched email — i.e.
  * the people who actually converted. Returns one row per visitor with
  * an array of paths in the order they viewed them.
@@ -229,18 +180,6 @@ export interface JourneyRecord {
   converted_at: string;
 }
 
-/**
- * Count rows in the leads table for the same window — needed to compute
- * the "Conversion Index" stat (leads / page openings).
- */
-export const countLeadsInWindow = async (filters: AnalyticsRangeFilter) => {
-  return supabase
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .gte("created_at", filters.since)
-    .lte("created_at", filters.until);
-};
-
 /* ══════════════════════════════════════════════════════════════════════
  * Server-side aggregation (Postgres RPCs)
  * ══════════════════════════════════════════════════════════════════════
@@ -254,8 +193,28 @@ export const countLeadsInWindow = async (filters: AnalyticsRangeFilter) => {
 export interface PageStatRow {
   path: string;
   views: number;
+  unique_visitors: number;
   avg_duration: number | null;
   avg_scroll: number | null;
+}
+
+export interface ReferrerStatRow {
+  label: string;
+  kind: "search" | "campaign" | "direct" | "referral";
+  visits: number;
+  unique_visitors: number;
+}
+
+export interface VisitorDepthRow {
+  total_visitors: number;
+  multi_page_visitors: number;
+  avg_pages_per_visitor: number;
+}
+
+export interface TransitionRow {
+  from_path: string;
+  to_path: string;
+  transitions: number;
 }
 
 export interface LabelCountRow {
@@ -266,9 +225,10 @@ export interface LabelCountRow {
 export interface PageTrendRow {
   day: string;
   views: number;
+  unique_visitors: number;
 }
 
-/** Per-page openings and engagement for the filter window. */
+/** Per-page views / unique visitors / engagement for the filter window. */
 export const fetchPageStats = async (filters: AnalyticsRangeFilter) => {
   const { data, error } = await supabase.rpc("analytics_page_stats", {
     p_since: filters.since,
@@ -278,6 +238,40 @@ export const fetchPageStats = async (filters: AnalyticsRangeFilter) => {
     p_category: filters.category ?? undefined,
   });
   return { data: (data ?? []) as PageStatRow[], error };
+};
+
+/** Where the traffic came from (search engine, campaign, referral, direct). */
+export const fetchReferrerStats = async (filters: AnalyticsRangeFilter) => {
+  const { data, error } = await supabase.rpc("analytics_referrer_stats", {
+    p_since: filters.since,
+    p_until: filters.until,
+    p_traffic: filters.trafficType,
+  });
+  return { data: (data ?? []) as ReferrerStatRow[], error };
+};
+
+/** How many visitors read more than one page, and the average depth. */
+export const fetchVisitorDepth = async (filters: AnalyticsRangeFilter) => {
+  const { data, error } = await supabase.rpc("analytics_visitor_depth", {
+    p_since: filters.since,
+    p_until: filters.until,
+  });
+  const row = (data as VisitorDepthRow[] | null)?.[0] ?? {
+    total_visitors: 0,
+    multi_page_visitors: 0,
+    avg_pages_per_visitor: 0,
+  };
+  return { data: row, error };
+};
+
+/** Most common page-to-page hops (which page leads to which). */
+export const fetchPageTransitions = async (filters: AnalyticsRangeFilter, limit = 12) => {
+  const { data, error } = await supabase.rpc("analytics_page_transitions", {
+    p_since: filters.since,
+    p_until: filters.until,
+    p_limit: limit,
+  });
+  return { data: (data ?? []) as TransitionRow[], error };
 };
 
 /** Drill-down for one page: referrers / devices / browsers / countries. */
@@ -295,7 +289,7 @@ export const fetchPageBreakdown = async (
   return { data: (data ?? []) as LabelCountRow[], error };
 };
 
-/** Daily openings of one page. */
+/** Daily views / unique visitors for one page. */
 export const fetchPageTrend = async (path: string, filters: AnalyticsRangeFilter) => {
   const { data, error } = await supabase.rpc("analytics_page_trend", {
     p_path: path,

@@ -58,6 +58,22 @@ export type Database = {
         }
         Relationships: []
       }
+      analytics_daily_salts: {
+        Row: {
+          day: string
+          salt: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          salt: string
+        }
+        Update: {
+          day?: string
+          salt?: string
+        }
+        Relationships: []
+      }
       blog_post_updates: {
         Row: {
           applied_at: string | null
@@ -904,6 +920,7 @@ export type Database = {
           attribution: Json | null
           browser: string | null
           category: string
+          consent: string | null
           country: string | null
           country_source: string | null
           created_at: string
@@ -914,6 +931,8 @@ export type Database = {
           id: string
           ip_hash: string | null
           is_bot: boolean
+          is_returning: boolean
+          language: string | null
           path: string
           referrer: string | null
           scroll_depth: number | null
@@ -923,6 +942,9 @@ export type Database = {
           timezone: string | null
           user_agent: string
           view_id: string | null
+          visit_id: string | null
+          visit_key: string | null
+          visit_started_at: string | null
           visitor_id: string | null
         }
         ComputedFields: never
@@ -930,6 +952,7 @@ export type Database = {
           attribution?: Json | null
           browser?: string | null
           category?: string
+          consent?: string | null
           country?: string | null
           country_source?: string | null
           created_at?: string
@@ -940,6 +963,8 @@ export type Database = {
           id?: string
           ip_hash?: string | null
           is_bot?: boolean
+          is_returning?: boolean
+          language?: string | null
           path: string
           referrer?: string | null
           scroll_depth?: number | null
@@ -949,12 +974,16 @@ export type Database = {
           timezone?: string | null
           user_agent?: string
           view_id?: string | null
+          visit_id?: string | null
+          visit_key?: string | null
+          visit_started_at?: string | null
           visitor_id?: string | null
         }
         Update: {
           attribution?: Json | null
           browser?: string | null
           category?: string
+          consent?: string | null
           country?: string | null
           country_source?: string | null
           created_at?: string
@@ -965,6 +994,8 @@ export type Database = {
           id?: string
           ip_hash?: string | null
           is_bot?: boolean
+          is_returning?: boolean
+          language?: string | null
           path?: string
           referrer?: string | null
           scroll_depth?: number | null
@@ -974,6 +1005,9 @@ export type Database = {
           timezone?: string | null
           user_agent?: string
           view_id?: string | null
+          visit_id?: string | null
+          visit_key?: string | null
+          visit_started_at?: string | null
           visitor_id?: string | null
         }
         Relationships: []
@@ -1204,6 +1238,7 @@ export type Database = {
       }
     }
     Functions: {
+      analytics_housekeeping: { Args: { p_now?: string }; Returns: undefined }
       analytics_is_fleet: {
         Args: { p_ip_hash: string; p_user_agent: string; p_visitor_id?: string }
         Returns: boolean
@@ -1250,6 +1285,13 @@ export type Database = {
           day: string
           unique_visitors: number
           views: number
+        }[]
+      }
+      analytics_record_view: {
+        Args: { p: Json; p_now?: string }
+        Returns: {
+          recorded: boolean
+          view_id: string
         }[]
       }
       analytics_referrer_stats: {

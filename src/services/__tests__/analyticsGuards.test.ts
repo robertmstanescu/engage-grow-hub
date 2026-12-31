@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isDeviceExcluded, isPreviewHost, isTrackableHost, setDeviceExcluded } from "../analyticsGuards";
+import { collectSignals, isDeviceExcluded, isPreviewHost, isTrackableHost, setDeviceExcluded } from "../analyticsGuards";
 import { startEngagement } from "../engagement";
 
 describe("analytics guards", () => {
@@ -24,6 +24,10 @@ describe("analytics guards", () => {
     expect(isDeviceExcluded()).toBe(true);
     setDeviceExcluded(false);
     expect(isDeviceExcluded()).toBe(false);
+  });
+
+  it("reads only whether the browser is automated", () => {
+    expect(Object.keys(collectSignals())).toEqual(["webdriver"]);
   });
 });
 

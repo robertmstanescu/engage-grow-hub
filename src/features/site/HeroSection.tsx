@@ -398,6 +398,10 @@ export const HeroView = ({
      content container and bleeds off the right edge with a 28px left
      radius; the text column keeps the page gutter. Stacks on phones. */
   const halfBleed = c.visual_layout === "half_bleed" && hasVisual;
+  /* A hero with no picture behind or beside it, inside a row, is only as
+     tall as its words, so the gap under it matches every other gap. */
+  const hugs = insideRowSurface && !hasBg && !halfBleed;
+  const blockPadding = hugs ? "hero-hug pt-8 lg:pt-2" : "py-20";
   const chipSplit = Boolean(taglineText) && !c.tagline_handwritten && c.tagline_style === "chips";
 
   /* Admin alignment (Style ▸ Hero alignment). A hero with a foreground
@@ -448,12 +452,14 @@ export const HeroView = ({
     <section
       data-section="hero"
       data-snap-enabled="true"
-      className="scope-hero snap-section grain relative flex flex-col justify-center overflow-hidden"
+      /* A hugging hero must not clip its button shadow. */
+      className={`scope-hero snap-section grain relative flex flex-col justify-center${hugs ? "" : " overflow-hidden"}${halfBleed ? " hero-half-bleed" : ""}`}
       /* Hugs its content by default (the About page look). Style ▸ Height
          on a hero row still wins through `sectionStyle`: "Full screen"
          restores the viewport-filling opener. The inline 0 also beats the
          `.snap-section[data-snap-enabled]` min-height rule in index.css. */
-      style={{ minHeight: standardMinHeight, ...standardRowPadding, ...sectionStyle }}
+      /* A picture hero takes its height from index.css (.hero-half-bleed). */
+      style={{ ...(halfBleed ? null : { minHeight: hugs ? 0 : standardMinHeight }), ...standardRowPadding, ...sectionStyle }}
     >
       {/*
         LAYERING ORDER (bottom → top):
@@ -567,17 +573,17 @@ export const HeroView = ({
       <div
         className={
           halfBleed
-            ? "relative z-10 w-full flex flex-col lg:flex-row lg:items-stretch"
+            ? "hero-half-body relative z-10 w-full flex flex-col lg:flex-row lg:items-stretch"
             : hasVisual
             ? // A fixed (not fr-based) width for the visual, and `lg:` for
               // the breakpoint. The title uses a shrink-to-fit floor, so
               // the text side needs real room: a fixed ~340px visual keeps
               // the text column comfortably above that floor at every
               // width the two-column layout is active.
-              "relative z-10 w-full max-w-[1280px] mx-auto row-container py-20 flex flex-col items-center lg:flex-row lg:items-center gap-10 lg:gap-16"
+              `relative z-10 w-full max-w-[1280px] mx-auto row-container ${blockPadding} flex flex-col items-center lg:flex-row lg:items-center gap-10 lg:gap-16`
             : // No picture: the copy starts on the same left edge as every
               // section under it (centred copy keeps its own narrower box).
-              `relative z-10 w-full max-w-[1280px] mx-auto row-container py-20 flex min-h-0 flex-1 flex-col justify-center ${c.align === "left" ? "items-start" : "items-center"}`
+              `relative z-10 w-full max-w-[1280px] mx-auto row-container ${blockPadding} flex min-h-0 flex-1 flex-col justify-center ${c.align === "left" ? "items-start" : "items-center"}`
         }
       >
         {/*
@@ -587,8 +593,7 @@ export const HeroView = ({
           every breakpoint while the headline stays poster-sized.
         */}
         <div
-          className={`flex w-full min-w-0 flex-col gap-7 ${alignClass} ${halfBleed ? "justify-center lg:flex-[999_1_560px]" : hasVisual ? "lg:flex-1" : ""}`}
-          style={halfBleed ? { padding: "clamp(32px, 5vw, 80px) clamp(16px, 5vw, 64px) clamp(48px, 6vw, 96px) var(--page-gutter)" } : undefined}
+          className={`flex w-full min-w-0 flex-col gap-7 ${alignClass} ${halfBleed ? "hero-half-copy justify-center lg:flex-[999_1_560px]" : hasVisual ? "lg:flex-1" : ""}`}
         >
 
           {leading}
@@ -751,7 +756,7 @@ export const HeroView = ({
 
         {halfBleed && (
           <div
-            className="mc-rise relative w-full lg:flex-[1_1_420px] min-h-[clamp(420px,46vw,700px)]" style={{ "--rise-y": "20px", "--rise-dur": "0.8s", "--rise-delay": "0.65s" } as React.CSSProperties}>
+            className="mc-rise relative w-full lg:flex-[1_1_420px] min-h-[clamp(420px,46vw,700px)] lg:min-h-0" style={{ "--rise-y": "20px", "--rise-dur": "0.8s", "--rise-delay": "0.65s" } as React.CSSProperties}>
             <img
               src={transformImageUrl(c.visual_image_url!, { width: 1200 })}
               srcSet={buildImageSrcSet(c.visual_image_url)}

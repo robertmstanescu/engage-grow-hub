@@ -1,132 +1,62 @@
 /**
- * The visitor's choice, and the one ID it allows.
- * ──────────────────────────────────────────────────────────────────────────
- * Counting a page opening needs no choice and saves nothing in the
- * browser: see `services/pageCount.ts`. This file keeps the answer to the
- * cookie question and the `tmc_visitor_id` cookie, which exists only after
- * a yes and goes with a no. Nothing sends that ID anywhere today.
+ * Visitor analytics — client-side helpers.
+ *
+ * Every page view sends a beacon to `track-visitor`. Until the visitor
+ * presses "Accept all", nothing is stored on their device for counting and
+ * no identifier is sent: the server counts one visit per 24 hours with a
+ * code that changes daily. After "Accept all" a visitor cookie is set so
+ * return visits can be recognised; refusing or withdrawing deletes it.
  */
+import { readChoice } from "@/lib/consent";
 
-const CONSENT_STORAGE_KEY = "tmc_analytics_consent_v1";
-const VISITOR_COOKIE_NAME = "tmc_visitor_id";
+export const VISITOR_COOKIE_NAME = "tmc_visitor_id";
 const VISITOR_COOKIE_TTL_DAYS = 365;
 
-export type ConsentStatus = "unknown" | "accepted" | "rejected";
+/** Browser storage used before 30 Dec 2026; removed from returning visitors. */
+const OLD_STORAGE_KEYS = ["mh_visitor_id", "tmc_attribution", "tmc_analytics_consent_v1"];
 
-/**
- * Read the user's consent decision from localStorage. Returns "unknown"
- * when they haven't seen the gate yet — that's the cue to show it.
- */
-export function getConsentStatus(): ConsentStatus {
-  if (typeof window === "undefined") return "unknown";
-  try {
-    const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (raw === "accepted" || raw === "rejected") return raw;
-    return "unknown";
-  } catch {
-    return "unknown";
-  }
-}
+export type ConsentState = "accepted" | "necessary" | "none";
 
-/**
- * Persist the user's consent decision. When they accept, also mint the
- * cross-session visitor cookie.
- *
- * @param status - "accepted" enables session stitching, "rejected" keeps things anonymous
- */
-export function setConsentStatus(status: "accepted" | "rejected"): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, status);
-  } catch {
-    /* private mode — ignore */
-  }
-  if (status === "accepted") {
-    ensureVisitorIdCookie();
-  } else {
-    clearVisitorIdCookie();
-    // Withdrawing (or never having granted) consent should also wipe any
-    // marketing attribution (UTM/GCLID/FBCLID) already captured while
-    // previously accepted — see clearAttribution()'s own doc comment.
-    // Dynamic import avoids a circular dependency: attribution.ts doesn't
-    // import from here, but this keeps it that way structurally too.
-    import("./attribution").then(({ clearAttribution }) => clearAttribution());
-  }
-}
+export const getConsentState = (): ConsentState => {
+  const choice = readChoice("analytics");
+  return choice === "granted" ? "accepted" : choice === "denied" ? "necessary" : "none";
+};
 
-/** Read the consent-gated visitor cookie, or `null` when there is none. */
-export function getVisitorId(): string | null {
+export const readVisitorCookie = (): string | null => {
   if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp(`(?:^|; )${VISITOR_COOKIE_NAME}=([^;]+)`));
   return match ? decodeURIComponent(match[1]) : null;
-}
+};
+
+const writeVisitorCookie = (value: string, expires: Date): void => {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${VISITOR_COOKIE_NAME}=${encodeURIComponent(value)}; Expires=${expires.toUTCString()}; Path=/; SameSite=Lax${secure}`;
+};
 
 /**
- * Mint a visitor_id cookie if one doesn't exist. Only call this AFTER
- * the user has clicked "Accept" — calling it without consent would
- * defeat the privacy gate.
+ * The visitor id to send: only for someone who accepted, renewed on every
+ * visit. For anyone else the cookie is deleted and nothing is sent.
  */
-function ensureVisitorIdCookie(): void {
-  if (getVisitorId()) return;
-  const newId = generateRandomVisitorId();
-  const expires = new Date(Date.now() + VISITOR_COOKIE_TTL_DAYS * 24 * 60 * 60 * 1000).toUTCString();
-  document.cookie =
-    `${VISITOR_COOKIE_NAME}=${encodeURIComponent(newId)};` +
-    ` Expires=${expires}; Path=/; SameSite=Lax`;
-}
+export const visitorIdFor = (consent: ConsentState): string | null => {
+  if (typeof document === "undefined") return null;
+  if (consent !== "accepted") {
+    if (readVisitorCookie()) writeVisitorCookie("", new Date(0));
+    return null;
+  }
+  const id = readVisitorCookie() ?? crypto.randomUUID();
+  writeVisitorCookie(id, new Date(Date.now() + VISITOR_COOKIE_TTL_DAYS * 86_400_000));
+  return id;
+};
 
-/**
- * Wipe the visitor_id cookie. Used when the user clicks "Reject" after
- * having previously accepted — they get a fresh anonymous slate.
- */
-function clearVisitorIdCookie(): void {
-  if (typeof document === "undefined") return;
-  document.cookie = `${VISITOR_COOKIE_NAME}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax`;
-}
+export const forgetOldTracking = (): void => {
+  try {
+    for (const key of OLD_STORAGE_KEYS) window.localStorage.removeItem(key);
+  } catch {
+    /* storage blocked: nothing was kept */
+  }
+};
 
-/**
- * Generate a 16-char base36 visitor identifier. We don't need uuids —
- * the only requirement is "extremely unlikely to collide across our
- * userbase". This is also nicer to read in the database.
- */
-function generateRandomVisitorId(): string {
-  const random = crypto.getRandomValues(new Uint8Array(12));
-  return Array.from(random, (byte) => byte.toString(36).padStart(2, "0")).join("").slice(0, 16);
-}
-
-/**
- * Parse the browser's User-Agent string into coarse buckets for analytics.
- * We intentionally do NOT use a heavy library like ua-parser-js — the
- * dashboard only cares about Chrome/Safari/Firefox/Edge and Mobile/Tablet/Desktop.
- *
- * @returns `{ browser, device }` strings safe to store in the analytics table.
- */
-export function parseUserAgentForAnalytics(): { browser: string; device: string } {
-  if (typeof navigator === "undefined") return { browser: "Unknown", device: "Unknown" };
-  const userAgentString = navigator.userAgent || "";
-
-  // Browser detection — order matters (Edge contains "Chrome", Chrome contains "Safari").
-  let browser = "Other";
-  if (/Edg\//i.test(userAgentString)) browser = "Edge";
-  else if (/OPR\/|Opera/i.test(userAgentString)) browser = "Opera";
-  else if (/Firefox/i.test(userAgentString)) browser = "Firefox";
-  else if (/Chrome/i.test(userAgentString) && !/Edg\//i.test(userAgentString)) browser = "Chrome";
-  else if (/Safari/i.test(userAgentString) && !/Chrome/i.test(userAgentString)) browser = "Safari";
-
-  // Device detection — coarse on purpose. iPad is a tablet even though
-  // modern iPadOS sometimes lies and reports MacOS.
-  let device = "Desktop";
-  if (/iPad|Tablet/i.test(userAgentString)) device = "Tablet";
-  else if (/Mobi|Android|iPhone|iPod/i.test(userAgentString)) device = "Mobile";
-
-  return { browser, device };
-}
-
-/**
- * Classify the referrer string into a human-readable search engine name,
- * or `null` if it isn't a search engine. The dashboard uses this to
- * populate "How did people find us?".
- */
+/** Search engine name for a referrer, or `null` when it is not one. */
 export function detectSearchEngine(referrerUrl: string): string | null {
   if (!referrerUrl) return null;
   try {
@@ -145,15 +75,4 @@ export function detectSearchEngine(referrerUrl: string): string | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Classify the path into one of the dashboard's content categories.
- * Centralised so /llms.txt logging and route logging agree.
- */
-export function classifyPathCategory(path: string): "blog" | "page" | "manifest" | "other" {
-  if (path.startsWith("/blog/")) return "blog";
-  if (path.startsWith("/p/")) return "page";
-  if (path === "/llms.txt" || path === "/llms-full.txt") return "manifest";
-  return "other";
 }

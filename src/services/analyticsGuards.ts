@@ -1,7 +1,7 @@
 /**
  * analyticsGuards — who and where we do NOT count.
  *
- * Two guards, both decided in the browser before a beacon leaves:
+ * Three guards, all decided in the browser before a beacon leaves:
  *
  *  1. Host: only the production site records traffic. Previews inside
  *     Lovable run on lovableproject.com / lovable.app, the dev server on
@@ -10,6 +10,8 @@
  *  2. "Exclude this device": a flag in localStorage, set from Insights.
  *     No address needed; it works logged out and on any path. (Same idea
  *     as Plausible's `plausible_ignore`.)
+ *  3. Automation signal: `navigator.webdriver` marks a scripted browser. It
+ *     is SENT with the beacon so the server can classify.
  */
 
 export const PRODUCTION_HOSTS = ["themagiccoffin.com", "www.themagiccoffin.com"];
@@ -33,3 +35,12 @@ export const setDeviceExcluded = (excluded: boolean): void => {
     else window.localStorage.removeItem(IGNORE_KEY);
   } catch { /* storage blocked: nothing to remember */ }
 };
+
+export interface ClientSignals {
+  webdriver: boolean;
+}
+
+/** Only whether the browser says it is automated; nothing else is read. */
+export const collectSignals = (): ClientSignals => ({
+  webdriver: typeof navigator !== "undefined" && (navigator as Navigator & { webdriver?: boolean }).webdriver === true,
+});

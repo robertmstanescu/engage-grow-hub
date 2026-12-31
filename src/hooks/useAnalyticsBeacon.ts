@@ -1,54 +1,95 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { onConsentChange } from "@/lib/consent";
+import { detectSearchEngine, forgetOldTracking, getConsentState, visitorIdFor } from "@/services/analytics";
+import { LANDING_TAGS, networkCountry } from "@/services/landingTags";
 import { useAdminStatus } from "@/hooks/useAdminStatus";
-import { isDeviceExcluded, isTrackableHost } from "@/services/analyticsGuards";
-import { COUNT_AFTER_MS, forgetOldVisitorId, isAutomated, onceInFront, readSourceLabel } from "@/services/pageCount";
+import { collectSignals, isDeviceExcluded, isTrackableHost } from "@/services/analyticsGuards";
+import { startEngagement } from "@/services/engagement";
+import { applyViewReceipt, flushTrackedView, type TrackedView } from "@/services/trackedEngagement";
 
+const TRACK_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-visitor`;
 /** Hosts allowed to record traffic; VITE_ANALYTICS_HOSTS overrides for a staging domain. */
 const ALLOWED_HOSTS = (import.meta.env.VITE_ANALYTICS_HOSTS as string | undefined)?.split(",").map((h) => h.trim()).filter(Boolean);
 
 /**
- * useAnalyticsBeacon — counts each page opening, whatever the visitor chose.
- * ──────────────────────────────────────────────────────────────────────────
- * One message per page, sent after the page has been in front of the
- * reader for one second. It holds the page address without its query and
- * the label of our own link, if one brought the reader here. Nothing else:
- * no ID, no referrer, nothing about the browser or the device. Do not add
- * a field here; anything more needs the visitor's yes first.
+ * useAnalyticsBeacon — one beacon per page view.
  *
- * Never counted: the admin, a logged-in admin's own visits to public pages
- * (`useAdminStatus` reads the session already in this browser), hosts other
- * than the live site, a device flagged "Exclude this device" and a browser
- * that says a machine runs it.
+ * What is sent: the page, where the visit came from (referrer and campaign
+ * labels on the landing link), the cookie answer and, only after "Accept
+ * all", the visitor cookie. The server turns this into one visit per person
+ * per 24 hours. Answering the cookie banner sends the same page again so
+ * the answer covers the whole visit; the server does not count it twice.
  *
- * Failure is silent: a missed count must never disturb the page.
+ * Only the live site counts; logged-in admins and excluded devices never do.
+ * Failure is silent: analytics must never affect the page.
  */
 export function useAnalyticsBeacon(): void {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const { isAdmin, loading: adminStatusLoading } = useAdminStatus();
-  // The page counted last, so a re-run of the effect never counts it twice.
-  const lastCountedRef = useRef<string | null>(null);
+  const lastSentRef = useRef<{ path: string; consent: string } | null>(null);
+  // The view being measured right now: its id and its engagement clock.
+  const viewRef = useRef<TrackedView | null>(null);
+  const [consent, setConsent] = useState(getConsentState);
 
-  useEffect(() => { forgetOldVisitorId(); }, []);
+  useEffect(() => onConsentChange(() => setConsent(getConsentState())), []);
 
   useEffect(() => {
-    if (pathname.startsWith("/admin")) return;
-    // Wait for the session check, so an admin's first page is left out too.
-    if (adminStatusLoading || isAdmin) return;
-    if (!isTrackableHost(window.location.hostname, ALLOWED_HOSTS)) return;
-    if (isDeviceExcluded() || isAutomated()) return;
-    if (lastCountedRef.current === pathname) return;
+    forgetOldTracking();
+    // Sets the visitor cookie after acceptance and deletes it otherwise.
+    const visitorId = visitorIdFor(consent);
 
-    return onceInFront(COUNT_AFTER_MS, () => {
-      lastCountedRef.current = pathname;
-      const source = readSourceLabel(search);
-      const body = source ? { pagePath: pathname, source } : { pagePath: pathname };
-      try {
-        void Promise.resolve(supabase.functions.invoke("track-visitor", { body })).catch(() => {});
-      } catch {
-        // A synchronous throw is extremely rare; also silent.
-      }
-    });
-  }, [pathname, search, isAdmin, adminStatusLoading]);
+    if (pathname.startsWith("/admin")) return;
+    if (adminStatusLoading || isAdmin) return;
+    if (typeof window !== "undefined" && !isTrackableHost(window.location.hostname, ALLOWED_HOSTS)) return;
+    if (isDeviceExcluded()) return;
+
+    const last = lastSentRef.current;
+    if (last?.path === pathname && last.consent === consent) return;
+    // Only the answer changed: tell the server, keep measuring this view.
+    const samePage = last?.path === pathname;
+    lastSentRef.current = { path: pathname, consent };
+
+    let view: TrackedView | null = null;
+    if (!samePage) {
+      flushTrackedView(TRACK_URL, viewRef.current);
+      view = { id: null, token: null, tracker: startEngagement(), pending: false };
+      viewRef.current = view;
+    }
+
+    const referrer = document.referrer || "";
+    void networkCountry().then((country) =>
+      supabase.functions.invoke("track-visitor", {
+        body: {
+          pagePath: pathname,
+          host: window.location.host,
+          referrer,
+          searchEngine: detectSearchEngine(referrer),
+          consent,
+          visitorId,
+          attribution: LANDING_TAGS,
+          country,
+          signals: collectSignals(),
+        },
+      }),
+    ).then(
+      (result) => { if (view) applyViewReceipt(TRACK_URL, view, result?.data); },
+      () => {},
+    );
+  }, [pathname, isAdmin, adminStatusLoading, consent]);
+
+  // Engagement leaves with the page: when the tab goes hidden and on
+  // pagehide (tab close, navigation away). Totals are cumulative, so
+  // sending twice is harmless; the server keeps the greatest values.
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") flushTrackedView(TRACK_URL, viewRef.current); };
+    const onPageHide = () => flushTrackedView(TRACK_URL, viewRef.current);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, []);
 }

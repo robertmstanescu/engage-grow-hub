@@ -1,13 +1,10 @@
-import { supabase } from "@/integrations/supabase/client";
-import type { AnalyticsRangeFilter } from "./unifiedAnalytics";
-
 /**
- * channels — where people came from, in words a person uses.
+ * channels — where visits came from, in words a person uses.
  *
  * Raw referrers arrive as hosts (www.linkedin.com, l.instagram.com,
- * android-app://com.linkedin.android). Here they become a channel
- * (Search, Social, Referral, Direct) and a named source (LinkedIn,
- * Google…), counted in page openings.
+ * android-app://com.linkedin.android) and campaign links carry labels
+ * (utm_source, utm_medium). Here they become a channel (Search, Social,
+ * Referral, Direct) and a named source, counted in visits.
  */
 
 export type Channel = "Search" | "Social" | "Referral" | "Direct";
@@ -29,6 +26,9 @@ const SOURCES: Array<{ test: RegExp; label: string; channel: Channel }> = [
   { test: /(^|\.)t\.me$|(^|\.)telegram\.org$/i, label: "Telegram", channel: "Social" },
 ];
 
+/** Our own pages are not a source. */
+const OWN_SITE = /^(www\.)?themagiccoffin\.com$/i;
+
 /** Host of a referrer, incl. `android-app://com.linkedin.android` → `com.linkedin.android`. */
 export const referrerHost = (referrer: string | null | undefined): string => {
   if (!referrer) return "";
@@ -37,60 +37,44 @@ export const referrerHost = (referrer: string | null | undefined): string => {
   try { return new URL(referrer).host.toLowerCase(); } catch { return referrer.replace(/^https?:\/\//, "").split("/")[0].toLowerCase(); }
 };
 
-/** Labels our own links carry (`?utm_source=`), as they read in Insights. */
-const LINK_LABELS = new Map<unknown, { channel: Channel; label: string }>([
-  ["linkedin", { channel: "Social", label: "LinkedIn" }],
-]);
+export type Tags = Record<string, string> | null | undefined;
 
-export const classifyReferrer = (referrer: string | null | undefined, searchEngine?: string | null): { channel: Channel; label: string } => {
+export const classifyReferrer = (referrer: string | null | undefined, searchEngine?: string | null, tags?: Tags): { channel: Channel; label: string } => {
+  // A campaign label on the link is what the owner chose to call it.
+  const tagged = tags?.utm_source?.trim();
+  if (tagged) {
+    const known = SOURCES.find((s) => s.label.toLowerCase() === tagged.toLowerCase());
+    if (known) return { channel: known.channel, label: known.label };
+    return { channel: /social/i.test(tags?.utm_medium ?? "") ? "Social" : "Referral", label: tagged };
+  }
   const host = referrerHost(referrer);
-  if (!host) return { channel: "Direct", label: "Direct or unknown" };
+  if (!host || OWN_SITE.test(host)) return { channel: "Direct", label: "Direct or typed" };
   for (const s of SOURCES) if (s.test.test(host)) return { channel: s.channel, label: s.label };
   if (searchEngine) return { channel: "Search", label: searchEngine };
   return { channel: "Referral", label: host.replace(/^www\./, "") };
 };
 
-export interface SourceCount { label: string; hits: number }
-export interface ChannelCount { channel: Channel; hits: number; sources: SourceCount[] }
+export interface SourceCount { label: string; visits: number; reads: number }
+export interface ChannelCount { channel: Channel; visits: number; reads: number; sources: SourceCount[] }
 
-interface SourceRow { referrer: string | null; search_engine: string | null; attribution: unknown }
+export interface VisitSource { referrer: string | null; search_engine: string | null; attribution?: Tags; reads: number }
 
-/** The label of our own link wins; older rows still hold a referrer. */
-const classifyRow = (row: SourceRow) =>
-  LINK_LABELS.get((row.attribution as { utm_source?: unknown } | null)?.utm_source)
-  ?? classifyReferrer(row.referrer, row.search_engine);
-
-/** Page openings per channel and per named source. Nobody is counted as a person. */
-export const summariseSources = (rows: SourceRow[]): ChannelCount[] => {
-  const byChannel = new Map<Channel, { hits: number; sources: Map<string, number> }>();
-  for (const row of rows) {
-    const { channel, label } = classifyRow(row);
-    const c = byChannel.get(channel) ?? { hits: 0, sources: new Map<string, number>() };
-    c.hits += 1;
-    c.sources.set(label, (c.sources.get(label) ?? 0) + 1);
-    byChannel.set(channel, c);
+/** Visits (and the pages read in them) per channel and per named source. */
+export const summariseSources = (visits: VisitSource[]): ChannelCount[] => {
+  const byChannel = new Map<Channel, { visits: number; reads: number; sources: Map<string, { visits: number; reads: number }> }>();
+  for (const v of visits) {
+    const { channel, label } = classifyReferrer(v.referrer, v.search_engine, v.attribution);
+    const c = byChannel.get(channel) ?? { visits: 0, reads: 0, sources: new Map() };
+    c.visits += 1; c.reads += v.reads;
+    const s = c.sources.get(label) ?? { visits: 0, reads: 0 };
+    s.visits += 1; s.reads += v.reads;
+    c.sources.set(label, s); byChannel.set(channel, c);
   }
   const order: Channel[] = ["Search", "Social", "Referral", "Direct"];
   return Array.from(byChannel, ([channel, c]) => ({
     channel,
-    hits: c.hits,
-    sources: Array.from(c.sources, ([label, hits]) => ({ label, hits })).sort((a, b) => b.hits - a.hits),
-  })).sort((a, b) => b.hits - a.hits || order.indexOf(a.channel) - order.indexOf(b.channel));
-};
-
-const ROW_CAP = 5000;
-
-/** Human views in the window, grouped into channels. */
-export const fetchSources = async (filters: AnalyticsRangeFilter) => {
-  let q = supabase
-    .from("unified_analytics_logs")
-    .select("referrer, search_engine, attribution")
-    .eq("is_bot", false)
-    .gte("created_at", filters.since)
-    .lte("created_at", filters.until);
-  if (filters.category) q = q.eq("category", filters.category);
-  if (filters.country) q = q.eq("country", filters.country);
-  const { data, error } = await q.limit(ROW_CAP);
-  const rows = (data ?? []) as SourceRow[];
-  return { channels: summariseSources(rows), error, truncated: rows.length >= ROW_CAP };
+    visits: c.visits,
+    reads: c.reads,
+    sources: Array.from(c.sources, ([label, s]) => ({ label, ...s })).sort((a, b) => b.visits - a.visits || b.reads - a.reads),
+  })).sort((a, b) => b.visits - a.visits || order.indexOf(a.channel) - order.indexOf(b.channel));
 };
