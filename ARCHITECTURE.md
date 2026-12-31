@@ -140,6 +140,10 @@ every PR, then runs the visual suite.
   Do not dispatch it while the PR-triggered run is still going: both
   try to push, and the second one fails with a rejected push (harmless,
   but it shows as a red `baseline` check).
+  The contact row shows Google's live booking calendar, so its shots
+  (`*-contact.png`) differ again as soon as the free times change. When
+  only those rows are red, the design is unchanged. The test stops at
+  the first difference on a page, so read every row after a refresh.
   Never refresh a baseline to make an unexpected red job green.
   `settle()` loads every face the site uses before a shot (Funnel
   Display, Inter and Literata for quotes and notes); a new face goes on
