@@ -177,9 +177,6 @@ Rules that are easy to get wrong:
   becomes Human only when its engagement beacon arrives; previews are
   dropped; a fleet (>5 fresh visitor ids from one address + browser
   string in a day) is a bot. Do not count raw page views as humans.
-- The booking calendar loads from Google only after a click on "Show the
-  calendar" (`ContactRow`; owner, 31 Dec 2026), because Google can save
-  cookies as soon as it loads. Never load it on scroll or on page load.
 - Every hero carries a "plain answer" (`content.answer`, edited on the
   hero block and under Insights → SEO checks, Home included): one or two
   plain sentences that say what the page is, for whom and how the work
@@ -267,7 +264,7 @@ Rules that are easy to get wrong:
   is no Space control. A hero with a side picture fits one screen, the
   picture as tall as the words; `--lead-top` is the room under the menu.
 - The site sends no visitor email: contact is the Google Calendar booking
-  block (`ContactRow`: a calendar shown on request, no inner scroll, plus a
+  block (`ContactRow`: embedded calendar, no inner scroll, plus a
   booking-page button), downloads are direct links, and there are no
   newsletter/sign-up boxes, contacts or campaigns. Never add an email
   form back. Admin login emails (auth-email-hook + process-email-queue)
