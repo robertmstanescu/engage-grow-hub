@@ -140,6 +140,10 @@ every PR, then runs the visual suite.
   Do not dispatch it while the PR-triggered run is still going: both
   try to push, and the second one fails with a rejected push (harmless,
   but it shows as a red `baseline` check).
+  The contact row shows Google's live booking calendar, so its shots
+  (`*-contact.png`) differ again as soon as the free times change. When
+  only those rows are red, the design is unchanged. The test stops at
+  the first difference on a page, so read every row after a refresh.
   Never refresh a baseline to make an unexpected red job green.
   `settle()` loads every face the site uses before a shot (Funnel
   Display, Inter and Literata for quotes and notes); a new face goes on
@@ -155,6 +159,11 @@ every PR, then runs the visual suite.
 - Supabase schema, RLS and edge-function changes go through Lovable.
 - `src/lib/mcp/` looks unused but is compiled into the MCP edge
   function by the Vite plugin.
+- The sitemap is live: the `sitemap` edge function reads the published
+  pages on each request, so a scheduled page is listed without a
+  publish. `public/robots.txt` names it, and `/sitemap.xml` stays as the
+  copy made at each publish. Both print the one list in
+  `supabase/functions/_shared/sitemap.mjs`: add a new kind of page there.
 - `scripts/prerender-seo.mjs` runs `postbuild` only. Do not wire it to
   `predev`/`prebuild`; it needs `dist/` and hits the database.
   It bakes the copy from the database into the HTML at build time, so

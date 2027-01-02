@@ -23,7 +23,8 @@
  * so the tags always match what the CMS/SEO admin panels wrote. Tags are
  * baked at publish time: a metadata edit reaches crawlers on next publish.
  *
- * This script also emits the authoritative `sitemap.xml` and `llms.txt`.
+ * This script also emits `llms.txt` and the publish-time copy of the sitemap
+ * (the live one is the `sitemap` edge function; both use _shared/sitemap.mjs).
  * The static copies in `public/` were deleted — do not reintroduce them.
  */
 
@@ -39,6 +40,7 @@ import {
 import { htmlToBlocks, linkListHtml, readableMain, rowsHeading, rowsToHtml } from "./lib/readableHtml.mjs";
 import { relatedServiceFor } from "./lib/relatedService.mjs";
 import { buildPageTitle } from "./lib/seoTitle.mjs";
+import { canonicalOrigin, cmsPagePath, sitemapEntries, sitemapXml } from "../supabase/functions/_shared/sitemap.mjs";
 import { buildLlmsTxt } from "./lib/llmsTxt.mjs";
 /** The public booking page (ContactRow DEFAULT_BOOKING_URL). */
 const BOOKING_URL = "https://calendar.app.google/rCZX6w2RUWKpsKfRA";
@@ -89,26 +91,9 @@ async function rest(path) {
 const escapeHtml = (v = "") =>
   String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const escapeXml = (v = "") =>
-  String(v)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-
 const trailing = (p) => (p.endsWith("/") ? p : `${p}/`);
 
-/**
- * Public URL path for a CMS page slug. Mirrors the router and
- * src/lib/cmsPagePath.ts: the services and the free guides (`services`,
- * `services/...`, `guides`, `guides/...`) live at the site root,
- * everything else is served from `/p/`.
- */
-const ROOT_SECTIONS = ["services", "guides"];
-const isRootSectionSlug = (slug) => ROOT_SECTIONS.some((s) => slug === s || slug.startsWith(`${s}/`));
 const isGuideSlug = (slug) => slug.startsWith("guides/") && slug.length > "guides/".length;
-const cmsPagePath = (slug) => (isRootSectionSlug(slug) ? `/${trailing(slug)}` : `/p/${trailing(slug)}`);
 
 /** Strip HTML/markdown noise down to a plain-text snippet. */
 const plain = (v, max = 200) => {
@@ -298,17 +283,7 @@ async function main() {
     .map((s) => String(s).trim())
     .filter(Boolean);
 
-  /** Most recent published post's timestamp — the blog index's real
-   *  content is "the list of posts", so a new post is what actually
-   *  changes that page, not edits to the `blog_page` header row. */
-  const latestPostTimestamp = blogPosts.reduce((latest, post) => {
-    // revised_at: the day a real content update went live (owner, 6 Dec
-    // 2026). A cover or search-field save stamps updated_at but is not news.
-    const t = post.revised_at || post.published_at;
-    return t && (!latest || new Date(t) > new Date(latest)) ? t : latest;
-  }, undefined);
-
-  const origin = String(identity.canonicalOrigin || "").trim().replace(/\/+$/, "");
+  const origin = canonicalOrigin(brand);
   if (!origin) {
     throw new Error(
       "[prerender-seo] brand_settings.identity.canonicalOrigin is not set. Refusing to emit a sitemap/canonical set for an unknown domain.",
@@ -416,7 +391,7 @@ async function main() {
     };
   };
 
-  /** Every route we emit: { path, meta, sitemap } */
+  /** Every route we emit: { path, meta } */
   const routes = [];
 
   // Homepage — its rows live in the site_content `page_rows` row.
@@ -432,7 +407,6 @@ async function main() {
       jsonLd: [faqLd(homeRows)].filter(Boolean),
       readable: readableMain(rowsHeading(homeRows) || brandName, [rowsToHtml(homeRows, rowsOpts)]),
     },
-    sitemap: { lastmod: sectionUpdatedAt("main_page_seo"), changefreq: "weekly", priority: "1.0" },
   });
 
   // Blog index
@@ -459,7 +433,6 @@ async function main() {
         ),
       ]),
     },
-    sitemap: { lastmod: latestPostTimestamp, changefreq: "weekly", priority: "0.8" },
   });
 
   // CMS pages
@@ -471,7 +444,7 @@ async function main() {
   // instead of real content. `fallbackRoutes` below writes that file,
   // but its <link rel="canonical"> still points at the /p/ version (via
   // `meta.url`, decoupled from the file's own path) and it's deliberately
-  // NOT added to `routes` — the sitemap should only ever list the one
+  // NOT added to `routes`: the sitemap should only ever list the one
   // preferred URL per page, not the fallback duplicate.
   const fallbackRoutes = [];
   for (const page of cmsPages) {
@@ -543,7 +516,6 @@ async function main() {
     routes.push({
       path,
       meta,
-      sitemap: { lastmod: page.updated_at, changefreq: "monthly", priority: "0.7" },
     });
     if (path !== `/${trailing(page.slug)}`) {
       fallbackRoutes.push({ path: `/${trailing(page.slug)}`, meta });
@@ -595,24 +567,11 @@ async function main() {
           relatedServiceLink(post.category),
         ]),
       },
-
-      sitemap: {
-        // Last real update (revised_at), else the publication date. A cover
-        // change or other non-content save does not move it (owner, 6 Dec 2026).
-        lastmod: post.revised_at || post.published_at,
-        changefreq: "monthly",
-        priority: "0.6",
-      },
-
     });
   }
 
   // Work (portfolio) — index + one route per published case study.
   if (Array.isArray(workItems) && workItems.length > 0) {
-    const latestWorkTimestamp = workItems.reduce((latest, item) => {
-      const t = item.updated_at || "";
-      return t > latest ? t : latest;
-    }, "");
     routes.push({
       path: "/work/",
       meta: {
@@ -654,7 +613,6 @@ async function main() {
           rowsToHtml(workPage.rows_below, rowsOpts),
         ]),
       },
-      sitemap: { lastmod: latestWorkTimestamp, changefreq: "weekly", priority: "0.8" },
     });
 
     const workGuideHtml = (slug) => {
@@ -691,7 +649,6 @@ async function main() {
           ].filter(Boolean),
           readable: readableMain(item.title, [htmlToBlocks(item.summary), rowsToHtml(rows, rowsOpts), workGuideHtml(item.slug)]),
         },
-        sitemap: { lastmod: item.updated_at, changefreq: "monthly", priority: "0.6" },
       });
     }
   }
@@ -704,21 +661,14 @@ async function main() {
   }
 
   // ── 1. sitemap.xml ─────────────────────────────────────────────────
-  const urls = routes.map(({ path, sitemap }) => {
-    const parts = [`    <loc>${escapeXml(abs(path))}</loc>`];
-    if (sitemap.lastmod) {
-      parts.push(`    <lastmod>${new Date(sitemap.lastmod).toISOString().split("T")[0]}</lastmod>`);
-    }
-    if (sitemap.changefreq) parts.push(`    <changefreq>${escapeXml(String(sitemap.changefreq))}</changefreq>`);
-    if (sitemap.priority) parts.push(`    <priority>${escapeXml(String(sitemap.priority))}</priority>`);
-    return `  <url>\n${parts.join("\n")}\n  </url>`;
-  });
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+  // The same list as the live `sitemap` function, as it stands at this publish.
+  const entries = sitemapEntries({ homeUpdatedAt: sectionUpdatedAt("main_page_seo"), cmsPages, blogPosts, workItems });
+  const sitemapFile = sitemapXml(origin, entries);
 
   // Write to public/ so the file exists in source for dev previews and SEO scanners.
-  writeFileSync(resolve("public", "sitemap.xml"), sitemapXml);
+  writeFileSync(resolve("public", "sitemap.xml"), sitemapFile);
   // Write to dist/ after a build so the deployed site serves the authoritative version.
-  if (existsSync(DIST)) writeFileSync(resolve(DIST, "sitemap.xml"), sitemapXml);
+  if (existsSync(DIST)) writeFileSync(resolve(DIST, "sitemap.xml"), sitemapFile);
 
   // ── 2. llms.txt ────────────────────────────────────────────────────
   // US09: the company definition first, then the founder, the place and
@@ -796,7 +746,7 @@ async function main() {
   }
 
   console.log(
-    `[prerender-seo] wrote ${routes.length} pages (+${fallbackRoutes.length} bare-slug fallback mirrors), sitemap.xml (${routes.length} urls) and llms.txt for ${origin}`,
+    `[prerender-seo] wrote ${routes.length} pages (+${fallbackRoutes.length} bare-slug fallback mirrors), sitemap.xml (${entries.length} urls) and llms.txt for ${origin}`,
   );
 }
 

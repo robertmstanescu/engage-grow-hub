@@ -14,4 +14,7 @@ Disallow: /admin
 Disallow: /.lovable/
 
 Host: https://themagiccoffin.com
+# Always up to date: written from the database on each request.
+Sitemap: https://mbxqjjmjywsxibttjrgr.supabase.co/functions/v1/sitemap
+# The copy made at the last publish.
 Sitemap: https://themagiccoffin.com/sitemap.xml
