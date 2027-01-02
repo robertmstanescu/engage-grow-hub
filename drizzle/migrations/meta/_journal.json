@@ -64,6 +64,13 @@
       "when": 1798629633749,
       "tag": "0008_analytics_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798897317222,
+      "tag": "0009_protect_source_notes_and_revision_history",
+      "breakpoints": true
     }
   ]
 }

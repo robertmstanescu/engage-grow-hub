@@ -4,8 +4,9 @@
  * Every page view sends a beacon to `track-visitor`. Until the visitor
  * presses "Accept all", nothing is stored on their device for counting and
  * no identifier is sent: the server counts one visit per 24 hours with a
- * code that changes daily. After "Accept all" a visitor cookie is set so
- * return visits can be recognised; refusing or withdrawing deletes it.
+ * code that changes daily. After "Accept all" the server issues a signed
+ * visitor id, kept in a cookie so return visits can be recognised;
+ * refusing or withdrawing deletes it.
  */
 import { readChoice } from "@/lib/consent";
 
@@ -33,19 +34,31 @@ const writeVisitorCookie = (value: string, expires: Date): void => {
   document.cookie = `${VISITOR_COOKIE_NAME}=${encodeURIComponent(value)}; Expires=${expires.toUTCString()}; Path=/; SameSite=Lax${secure}`;
 };
 
+/** "<id>.<signature>", as issued by `track-visitor`. */
+const SIGNED_ID = /^[0-9a-f-]{36}\.[0-9a-f]{64}$/;
+
+/** Stores or renews the server's signed id, only while the visitor accepts. */
+export const keepVisitorToken = (token: unknown): void => {
+  if (typeof document === "undefined" || getConsentState() !== "accepted") return;
+  if (typeof token !== "string" || !SIGNED_ID.test(token)) return;
+  writeVisitorCookie(token, new Date(Date.now() + VISITOR_COOKIE_TTL_DAYS * 86_400_000));
+};
+
 /**
- * The visitor id to send: only for someone who accepted, renewed on every
- * visit. For anyone else the cookie is deleted and nothing is sent.
+ * What to send with a beacon. Someone who accepted: the signed id, renewed
+ * on every visit, or "" to ask the server for one. Anyone else: null, and
+ * the cookie is deleted.
  */
-export const visitorIdFor = (consent: ConsentState): string | null => {
+export const visitorTokenFor = (consent: ConsentState): string | null => {
   if (typeof document === "undefined") return null;
   if (consent !== "accepted") {
     if (readVisitorCookie()) writeVisitorCookie("", new Date(0));
     return null;
   }
-  const id = readVisitorCookie() ?? crypto.randomUUID();
-  writeVisitorCookie(id, new Date(Date.now() + VISITOR_COOKIE_TTL_DAYS * 86_400_000));
-  return id;
+  const stored = readVisitorCookie();
+  if (!stored || !SIGNED_ID.test(stored)) return "";
+  keepVisitorToken(stored);
+  return stored;
 };
 
 export const forgetOldTracking = (): void => {

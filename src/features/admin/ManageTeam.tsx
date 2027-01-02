@@ -85,7 +85,7 @@ const ManageTeam = () => {
       action: () => supabase.functions.invoke("invite-admin", { body: { email } }),
       setLoading: setSending,
       successMessage: `Invite sent to ${email}`,
-      errorMessage: "Could not send invite",
+      errorMessage: "Could not send invite. Check that the address is approved.",
     });
     if (result) {
       setEmail("");
@@ -145,6 +145,9 @@ const ManageTeam = () => {
             Send invite
           </SpinnerButton>
         </div>
+        <p className="font-body text-xs" style={{ color: "hsl(var(--muted-foreground))" }}>
+          Invitations go only to @themagiccoffin.com addresses and addresses you have approved in advance.
+        </p>
       </div>
 
       {/* Current admins */}

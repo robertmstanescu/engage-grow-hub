@@ -6,6 +6,9 @@
  * headers, and hands everything to `analytics_record_view`, which finds or
  * creates the visit (one per person per 24 hours) and the page read.
  *
+ * Visitor ids are issued and signed here (`visitorToken.ts`); an id the
+ * caller made up is ignored.
+ *
  * No address, browser string or visitor id is stored for someone who has
  * not pressed "Accept all". The address is only used inside the database
  * call to make a daily code that is deleted within days.
@@ -23,6 +26,7 @@ type AdminClient = ReturnType<typeof createClient<any, "public", any>>;
 import { countryFromTimezone } from "./tzCountry.ts";
 import { browserOf, campaignTags, countryOf, deviceOf, isOwnSite, languageOf } from "./requestDetails.ts";
 import { issueEngagementToken, verifyEngagementToken } from "./engagementToken.ts";
+import { issueVisitorToken, readVisitorToken } from "./visitorToken.ts";
 
 // ── CORS — every browser-originating call needs this preflight. ──────────
 const corsHeaders = {
@@ -298,7 +302,8 @@ Deno.serve(async (req) => {
   let pagePath = "/";
   let referrer = "";
   let searchEngine: string | null = null;
-  let visitorId: string | null = null;
+  // null: send no id. Any string: the visitor accepted and can hold a token.
+  let visitorToken: string | null = null;
   let consent = "none";
   let attribution: Record<string, string> | null = null;
   let pageHost = "";
@@ -328,7 +333,8 @@ Deno.serve(async (req) => {
     referrer = truncate(body?.referrer, 500);
     searchEngine = body?.searchEngine ? truncate(body.searchEngine, 50) : null;
     consent = body?.consent === "accepted" || body?.consent === "necessary" ? body.consent : "none";
-    visitorId = consent === "accepted" && body?.visitorId ? truncate(body.visitorId, 64) : null;
+    // Older copies of the site send an unsigned `visitorId`; it is ignored.
+    visitorToken = consent === "accepted" && typeof body?.visitorToken === "string" ? truncate(body.visitorToken, 120) : null;
     attribution = campaignTags(body?.attribution);
     pageCountry = body?.country;
   } catch {
@@ -364,6 +370,7 @@ Deno.serve(async (req) => {
 
   let viewId: string | null = null;
   let engagementToken: string | null = null;
+  let issuedVisitorToken: string | null = null;
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -372,6 +379,16 @@ Deno.serve(async (req) => {
     // Collapse CmsPage's bare-slug route alias (see canonicalizeCmsAlias
     // above) before this path gets categorised and stored.
     pagePath = await canonicalizeCmsAlias(pagePath, supabaseAdmin);
+
+    let visitorId: string | null = null;
+    if (visitorToken !== null && !isBot) {
+      visitorId = await readVisitorToken(visitorToken, secret);
+      if (visitorId) {
+        issuedVisitorToken = visitorToken;
+      } else {
+        ({ id: visitorId, token: issuedVisitorToken } = await issueVisitorToken(secret));
+      }
+    }
 
     const { data, error } = await supabaseAdmin.rpc("analytics_record_view", {
       p: {
@@ -405,7 +422,7 @@ Deno.serve(async (req) => {
   }
 
   return new Response(
-    JSON.stringify({ tracked: viewId !== null, isBot, entityName: detectedBotName ?? PENDING_LABEL, viewId, engagementToken }),
+    JSON.stringify({ tracked: viewId !== null, isBot, entityName: detectedBotName ?? PENDING_LABEL, viewId, engagementToken, visitorToken: issuedVisitorToken }),
     { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
   );
 });

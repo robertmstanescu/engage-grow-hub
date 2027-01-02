@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { onConsentChange } from "@/lib/consent";
-import { detectSearchEngine, forgetOldTracking, getConsentState, visitorIdFor } from "@/services/analytics";
+import { detectSearchEngine, forgetOldTracking, getConsentState, keepVisitorToken, visitorTokenFor } from "@/services/analytics";
 import { LANDING_TAGS, networkCountry } from "@/services/landingTags";
 import { useAdminStatus } from "@/hooks/useAdminStatus";
 import { collectSignals, isDeviceExcluded, isTrackableHost } from "@/services/analyticsGuards";
@@ -18,7 +18,7 @@ const ALLOWED_HOSTS = (import.meta.env.VITE_ANALYTICS_HOSTS as string | undefine
  *
  * What is sent: the page, where the visit came from (referrer and campaign
  * labels on the landing link), the cookie answer and, only after "Accept
- * all", the visitor cookie. The server turns this into one visit per person
+ * all", the signed visitor id the server issued. The server turns this into one visit per person
  * per 24 hours. Answering the cookie banner sends the same page again so
  * the answer covers the whole visit; the server does not count it twice.
  *
@@ -31,14 +31,16 @@ export function useAnalyticsBeacon(): void {
   const lastSentRef = useRef<{ path: string; consent: string } | null>(null);
   // The view being measured right now: its id and its engagement clock.
   const viewRef = useRef<TrackedView | null>(null);
+  // Beacons leave in order, so a first visit is given one visitor id only.
+  const queueRef = useRef<Promise<void>>(Promise.resolve());
   const [consent, setConsent] = useState(getConsentState);
 
   useEffect(() => onConsentChange(() => setConsent(getConsentState())), []);
 
   useEffect(() => {
     forgetOldTracking();
-    // Sets the visitor cookie after acceptance and deletes it otherwise.
-    const visitorId = visitorIdFor(consent);
+    // Renews the visitor cookie after acceptance and deletes it otherwise.
+    visitorTokenFor(consent);
 
     if (pathname.startsWith("/admin")) return;
     if (adminStatusLoading || isAdmin) return;
@@ -59,24 +61,34 @@ export function useAnalyticsBeacon(): void {
     }
 
     const referrer = document.referrer || "";
-    void networkCountry().then((country) =>
-      supabase.functions.invoke("track-visitor", {
-        body: {
-          pagePath: pathname,
-          host: window.location.host,
-          referrer,
-          searchEngine: detectSearchEngine(referrer),
-          consent,
-          visitorId,
-          attribution: LANDING_TAGS,
-          country,
-          signals: collectSignals(),
-        },
-      }),
-    ).then(
-      (result) => { if (view) applyViewReceipt(TRACK_URL, view, result?.data); },
-      () => {},
-    );
+    const send = async () => {
+      const country = await networkCountry();
+      const visitorToken = visitorTokenFor(consent);
+      const request = supabase.functions
+        .invoke("track-visitor", {
+          body: {
+            pagePath: pathname,
+            host: window.location.host,
+            referrer,
+            searchEngine: detectSearchEngine(referrer),
+            consent,
+            visitorToken,
+            attribution: LANDING_TAGS,
+            country,
+            signals: collectSignals(),
+          },
+        })
+        .then(
+          (result) => {
+            keepVisitorToken(result?.data?.visitorToken);
+            if (view) applyViewReceipt(TRACK_URL, view, result?.data);
+          },
+          () => {},
+        );
+      // Only a request for a new id holds the next beacon back.
+      if (visitorToken === "") await request;
+    };
+    queueRef.current = queueRef.current.then(send).catch(() => {});
   }, [pathname, isAdmin, adminStatusLoading, consent]);
 
   // Engagement leaves with the page: when the tab goes hidden and on

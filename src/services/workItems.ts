@@ -57,6 +57,14 @@ export interface WorkItemRecord {
 export const WORK_CARD_SELECT =
   "id, slug, type, pillar, title, summary, metric, metric_label, proof_point_id, card_style, pull_line, honesty_label, role_title, year, cover_image, cover_image_alt, link_out, has_case_study, sort_order, published_at";
 
+/**
+ * Every column a published case study page may read. Not `*`: unpublished
+ * draft columns are for administrators, and visitors are to lose the right
+ * to read them.
+ */
+export const WORK_PAGE_SELECT =
+  `${WORK_CARD_SELECT}, tags, gallery, case_rows, case_proof_ids, featured_home, status, publish_at, expiry_at, meta_title, meta_description, og_image, ai_summary, created_at, updated_at`;
+
 export const fetchAllWorkItems = () =>
   supabase.from("work_items").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
 
@@ -69,7 +77,7 @@ export const fetchPublishedWorkItems = () =>
     .order("published_at", { ascending: false });
 
 export const fetchWorkItemBySlug = (slug: string) =>
-  supabase.from("work_items").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
+  supabase.from("work_items").select(WORK_PAGE_SELECT).eq("slug", slug).eq("status", "published").maybeSingle();
 
 export const insertWorkItem = (payload: Record<string, unknown>) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

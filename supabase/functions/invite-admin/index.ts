@@ -8,6 +8,8 @@
  * promotes them to admin automatically.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { siteHost } from "../_shared/adminGuard.ts";
+import { isApprovedRecipient } from "./recipients.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,6 +86,13 @@ Deno.serve(async (req) => {
     if (!isEmailAddress(cleanEmail)) {
       return new Response(JSON.stringify({ error: "Invalid email" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Both emails below (invitation and sign-in fallback) go only here.
+    if (!isApprovedRecipient(cleanEmail, siteHost(), Deno.env.get("INVITE_ALLOWED_EMAILS") ?? "")) {
+      return new Response(JSON.stringify({ error: "That address is not on the approved list for invitations." }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 

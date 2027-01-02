@@ -9,7 +9,8 @@
 - Prerendered article image preloads must match BlogPost's cover src, never its social-preview image; restrict them to desktop so below-fold phone covers do not compete with initial content.
 
 - Keep redirect records administrator-only and resolve public links through an exact-path lookup returning only destination and status; visitors must not receive the management list or its metadata.
-- Issue analytics view identifiers and signed engagement capabilities on the server; keep receipts per view in memory so another visitor's measurements cannot be overwritten.
+- Issue and sign analytics visitor ids, view identifiers and engagement capabilities on the server; keep view receipts in memory, so no caller can choose whose records are updated.
+- Public queries name their columns, and a new visitor-readable column needs its own grant: visitors hold column grants so private notes and drafts cannot be read directly.
 - Public site content uses an explicit section allowlist; public global blocks must be referenced by live published content, while icon catalogues and storage listings remain administrator-only to avoid exposing unpublished material.
 - Metered picture descriptions and search suggestions require a verified administrator session before processing input; diagnostic authentication-email logs omit recipients to protect personal data.
 - The administrator-status function checks only the current account (or trusted service requests), so callers cannot enumerate other accounts.

@@ -1,27 +1,30 @@
 /** Nothing identifying is stored before "Accept all" (owner, 30 Dec 2026). */
 import { beforeEach, describe, expect, it } from "vitest";
 import { saveChoices } from "@/lib/consent";
-import { forgetOldTracking, getConsentState, readVisitorCookie, visitorIdFor } from "@/services/analytics";
+import { forgetOldTracking, getConsentState, keepVisitorToken, readVisitorCookie, visitorTokenFor } from "@/services/analytics";
+
+const SIGNED = `11111111-2222-4333-8444-555555555555.${"a".repeat(64)}`;
 
 describe("visitor cookie follows the cookie answer", () => {
   beforeEach(() => {
     localStorage.clear();
-    visitorIdFor("necessary");
+    visitorTokenFor("necessary");
   });
 
   it("sends no id and sets no cookie before an answer", () => {
     expect(getConsentState()).toBe("none");
-    expect(visitorIdFor(getConsentState())).toBeNull();
+    expect(visitorTokenFor(getConsentState())).toBeNull();
+    keepVisitorToken(SIGNED);
     expect(readVisitorCookie()).toBeNull();
   });
 
-  it("keeps one id after Accept all and deletes it on withdrawal", () => {
+  it("keeps the server's id after Accept all and deletes it on withdrawal", () => {
     saveChoices({ analytics: "granted" });
-    const id = visitorIdFor(getConsentState());
-    expect(id).toBeTruthy();
-    expect(visitorIdFor(getConsentState())).toBe(id);
+    expect(visitorTokenFor(getConsentState())).toBe("");
+    keepVisitorToken(SIGNED);
+    expect(visitorTokenFor(getConsentState())).toBe(SIGNED);
     saveChoices({ analytics: "denied" });
-    expect(visitorIdFor(getConsentState())).toBeNull();
+    expect(visitorTokenFor(getConsentState())).toBeNull();
     expect(readVisitorCookie()).toBeNull();
   });
 
