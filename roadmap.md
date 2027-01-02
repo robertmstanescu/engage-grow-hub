@@ -1,9 +1,7 @@
 # Roadmap
 
-- [ ] Fix the seven selected security findings (2 Jan 2027)
-  - [x] Visitor ids signed by the server; invitations only to approved addresses (deployed)
-  - [x] Private source notes hidden from visitors; version history written only by saves
-  - [ ] Owner publishes, then remove visitors' read access to `work_items` draft columns (`draft_meta_title`, `draft_meta_description`, `draft_ai_summary`, `draft_case_rows`): revoke anon SELECT, grant the other columns, drop the authenticated published-read policy. Waits on publishing: the live case study page still reads every column
+- [x] Fix the seven selected security findings (2 Jan 2027): signed visitor ids, approved-address invitations, private source notes, protected version history, work drafts hidden from visitors (live site checked)
+- [ ] Open: also hide unpublished page and post text from signed-in non-admin accounts? (offered, unanswered; only the owner's account exists)
 
 - [x] Fit the top section on a laptop screen, one even gap between rows, softer menu dropdown (30 Dec 2026, not published)
 

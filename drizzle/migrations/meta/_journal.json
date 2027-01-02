@@ -71,6 +71,13 @@
       "when": 1798897317222,
       "tag": "0009_protect_source_notes_and_revision_history",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798897896602,
+      "tag": "0010_hide_work_item_drafts_from_visitors",
+      "breakpoints": true
     }
   ]
 }
